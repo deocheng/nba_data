@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 历史得分趋势 · 30 年演变 | Day 3</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root { --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
+.header { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border-bottom:1px solid rgba(255,255,255,0.08); padding: 16px 24px; }
+.header h1 { font-size: 20px; }
+.header h1 span { color: #f59e0b; }
+.header .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.chart-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+.chart-header { padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 600; font-size: 15px; }
+.chart-body { padding: 10px; }
+.chart-body .echart { width: 100%; height: 550px; }
+.insight { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px; }
+.insight-card { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; text-align: center; }
+.insight-card .val { font-size: 28px; font-weight: 700; }
+.insight-card .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.viz-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+.viz-nav a { padding: 8px 18px; border-radius: 8px; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid rgba(255,255,255,0.06); text-decoration: none; transition: all .2s; }
+.viz-nav a:hover, .viz-nav a.active { color: var(--text); border-color: #3b82f6; }
+.footer { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
+@media (max-width: 640px) { .insight { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1><span>NBA</span> Data Platform · 可视化 Day 3</h1>
+  <div class="meta">联盟历史得分趋势 · 1997-2026 三十年演变 · 三分革命追踪</div>
+</header>
+
+<main class="main">
+  <nav class="viz-nav">
+    <a href="nba-viz-01-player-efficiency.html">Day 1 · 球员效率</a>
+    <a href="nba-viz-02-team-standings.html">Day 2 · 球队战绩</a>
+    <a href="nba-viz-03-scoring-trend.html" class="active">Day 3 · 得分趋势</a>
+    <a href="/">返回仪表盘</a>
+  </nav>
+
+  <div class="insight">
+    <div class="insight-card">
+      <div class="val" style="color:#3b82f6">+20.0</div>
+      <div class="lbl">1997→2026 PPG 增幅</div>
+    </div>
+    <div class="insight-card">
+      <div class="val" style="color:#f59e0b">+24.3</div>
+      <div class="lbl">1997→2026 3PA 增幅</div>
+    </div>
+    <div class="insight-card">
+      <div class="val" style="color:#22c55e">2018</div>
+      <div class="lbl">PPG 突破 110 元年</div>
+    </div>
+    <div class="insight-card">
+      <div class="val" style="color:#f472b6">3.1x</div>
+      <div class="lbl">三分出手增长倍数</div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">联盟场均得分 + 三分出手 · 1997-98 至 2025-26</div>
+    <div class="chart-body"><div class="echart" id="chart"></div></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>NBA Data Platform · 每日可视化自动化 Day 3 · 2026-06-17</p>
+</footer>
+
+<script>
+(function() {
+  var chart = echarts.init(document.getElementById('chart'), 'dark');
+
+  var data = [
+    { season:'1997-98', ppg:95.6, tpa:12.7 },
+    { season:'1998-99', ppg:91.6, tpa:13.2 },
+    { season:'1999-00', ppg:97.5, tpa:13.7 },
+    { season:'2000-01', ppg:94.8, tpa:13.7 },
+    { season:'2001-02', ppg:95.5, tpa:14.7 },
+    { season:'2002-03', ppg:95.1, tpa:14.7 },
+    { season:'2003-04', ppg:93.4, tpa:14.9 },
+    { season:'2004-05', ppg:97.2, tpa:15.8, event:'Handcheck 规则修改\n禁止手部接触防守' },
+    { season:'2005-06', ppg:97.0, tpa:16.0 },
+    { season:'2006-07', ppg:98.7, tpa:16.9 },
+    { season:'2007-08', ppg:99.9, tpa:18.1 },
+    { season:'2008-09', ppg:100.0, tpa:18.1 },
+    { season:'2009-10', ppg:100.4, tpa:18.2 },
+    { season:'2010-11', ppg:99.6, tpa:18.0 },
+    { season:'2011-12', ppg:96.3, tpa:18.4, event:'缩水赛季\n(66 场)' },
+    { season:'2012-13', ppg:98.1, tpa:20.0 },
+    { season:'2013-14', ppg:101.0, tpa:21.5 },
+    { season:'2014-15', ppg:100.0, tpa:22.4, event:'勇士崛起\n小球时代开启' },
+    { season:'2015-16', ppg:102.7, tpa:24.1, event:'Curry 全票 MVP\n402 记三分' },
+    { season:'2016-17', ppg:105.6, tpa:27.0 },
+    { season:'2017-18', ppg:106.3, tpa:29.0 },
+    { season:'2018-19', ppg:111.2, tpa:32.0, event:'Moreyball 高峰\n火箭极端魔球' },
+    { season:'2019-20', ppg:111.8, tpa:34.1 },
+    { season:'2020-21', ppg:112.1, tpa:34.6 },
+    { season:'2021-22', ppg:110.6, tpa:35.2 },
+    { season:'2022-23', ppg:114.7, tpa:34.2 },
+    { season:'2023-24', ppg:114.2, tpa:35.1 },
+    { season:'2024-25', ppg:113.8, tpa:37.6 },
+    { season:'2025-26', ppg:115.6, tpa:37.0, event:'历史最高得分\n115.6 PPG ➚' }
+  ];
+
+  var seasons = data.map(function(d) { return d.season; });
+  var ppgData = data.map(function(d) { return d.ppg; });
+  var tpaData = data.map(function(d) { return d.tpa; });
+
+  // Mark events
+  var markPoints = [];
+  data.forEach(function(d, i) {
+    if (d.event) {
+      markPoints.push({
+        name: d.event,
+        coord: [d.season, d.ppg],
+        value: d.event,
+        symbol: 'pin',
+        symbolSize: 40,
+        itemStyle: { color: '#f59e0b' },
+        label: { show: true, formatter: d.event }
+      });
+    }
+  });
+
+  var option = {
+    tooltip: {
+      trigger: 'axis',
+      formatter: function(params) {
+        var s = data[params[0].dataIndex];
+        var html = '<strong>' + s.season + '</strong><br/>';
+        html += '场均得分: <b style="color:#3b82f6">' + s.ppg + '</b> PPG<br/>';
+        html += '三分出手: <b style="color:#f59e0b">' + s.tpa + '</b> 次<br/>';
+        if (s.event) html += '<i style="color:#f472b6">' + s.event.replace(/\n/g, '<br/>') + '</i>';
+        return html;
+      }
+    },
+    legend: {
+      data: ['场均得分 PPG', '三分出手 3PA'],
+      textStyle: { color: '#94a3b8' },
+      top: 5
+    },
+    grid: { left: 60, right: 60, top: 80, bottom: 60 },
+    xAxis: {
+      type: 'category',
+      data: seasons,
+      axisLabel: { color: '#64748b', fontSize: 10, rotate: 45 },
+      axisTick: { alignWithLabel: true }
+    },
+    yAxis: [{
+      type: 'value',
+      name: 'PPG',
+      nameTextStyle: { color: '#3b82f6' },
+      min: 85, max: 120,
+      axisLabel: { color: '#3b82f6' },
+      splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } }
+    }, {
+      type: 'value',
+      name: '3PA',
+      nameTextStyle: { color: '#f59e0b' },
+      min: 8, max: 42,
+      axisLabel: { color: '#f59e0b' },
+      splitLine: { show: false }
+    }],
+    series: [{
+      name: '场均得分 PPG',
+      type: 'line',
+      data: ppgData,
+      smooth: true,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: { color: '#3b82f6', width: 2.5 },
+      itemStyle: { color: '#3b82f6' },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: 'rgba(59,130,246,0.3)' },
+          { offset: 1, color: 'rgba(59,130,246,0.02)' }
+        ])
+      },
+      markLine: {
+        silent: true,
+        symbol: 'none',
+        label: { color: '#64748b', fontSize: 11, formatter: '{b}' },
+        lineStyle: { color: 'rgba(148,163,184,0.3)', type: 'dashed' },
+        data: [{ yAxis: 100, name: '100 PPG 线' }]
+      }
+    }, {
+      name: '三分出手 3PA',
+      type: 'line',
+      yAxisIndex: 1,
+      data: tpaData,
+      smooth: true,
+      symbol: 'diamond',
+      symbolSize: 6,
+      lineStyle: { color: '#f59e0b', width: 2.5, type: 'dashed' },
+      itemStyle: { color: '#f59e0b' },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: 'rgba(245,158,11,0.2)' },
+          { offset: 1, color: 'rgba(245,158,11,0.02)' }
+        ])
+      }
+    }]
+  };
+
+  chart.setOption(option);
+  window.addEventListener('resize', function() { chart.resize(); });
+})();
+</script>
+</body>
+</html>

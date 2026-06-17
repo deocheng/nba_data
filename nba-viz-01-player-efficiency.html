@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 | 球员效率-使用率象限图</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card2: #1c2230;
+    --accent: #e8421a;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+    --gold: #f5c518;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a0a2e 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo {
+    width: 42px; height: 42px; background: var(--accent);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; color: #fff;
+    box-shadow: 0 0 16px rgba(232,66,26,0.4);
+  }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
+  header .sub { color: var(--muted); font-size: 0.8rem; }
+
+  .container { max-width: 1300px; margin: 0 auto; padding: 28px 28px 40px; width: 100%; }
+  
+  .intro {
+    display: flex; gap: 20px; margin-bottom: 28px; flex-wrap: wrap;
+  }
+  .intro-text {
+    flex: 1; min-width: 280px;
+  }
+  .intro-text h2 {
+    font-size: 1.15rem; font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .intro-text p {
+    color: var(--muted); font-size: 0.85rem; line-height: 1.6; max-width: 600px;
+  }
+  .legend-box {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 16px;
+    margin-top: 14px; font-size: 0.78rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  
+  .controls {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+  }
+  .controls label { font-size: 0.8rem; color: var(--muted); margin-right: 2px; }
+  .controls select {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer;
+    outline: none;
+  }
+  .controls select:focus { border-color: var(--accent); }
+  .btn {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 6px; padding: 6px 14px; font-size: 0.8rem;
+    cursor: pointer; font-weight: 600; transition: opacity .2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+  }
+
+  .chart-area {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 16px 12px;
+  }
+  #main-chart { width: 100%; height: 600px; }
+
+  .quadrant-legend {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 16px; font-size: 0.78rem;
+  }
+  .quad-box {
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .quad-icon { font-size: 1.2rem; margin-top: 1px; }
+  .quad-box h4 { font-size: 0.8rem; font-weight: 600; margin-bottom: 3px; }
+  .quad-box p { color: var(--muted); font-size: 0.75rem; line-height: 1.5; }
+
+  footer {
+    margin-top: auto; padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    text-align: center; font-size: 0.75rem; color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .container { padding: 16px 12px; }
+    #main-chart { height: 450px; }
+    .quadrant-legend { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">NB</div>
+  <div>
+    <h1>球员效率 × 使用率象限图</h1>
+    <div class="sub">NBA 2025-26 · Day 1 — 球员效率-使用率象限图</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="intro">
+    <div class="intro-text">
+      <h2><span style="color:var(--accent)">▸</span> 如何阅读此图</h2>
+      <p>
+        X轴为<strong style="color:var(--blue)">使用率 (USG%)</strong>——球员在场时终结进攻的占比。
+        Y轴为<strong style="color:var(--purple)">效率值 (PER)</strong>——衡量球员每分钟产出的综合指标。
+        气泡大小 = <strong style="color:var(--green)">胜利贡献值 (WS)</strong>。
+        虚线为中位数，将空间分为四个象限。悬停查看详细数据，拖拽可缩放。
+      </p>
+      <div class="legend-box">
+        <div class="legend-item"><span class="legend-dot" style="background:#58a6ff"></span>PG 控卫</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#e8421a"></span>SG 分卫</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f5a623"></span>SF 小前</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#3fb950"></span>PF 大前</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#bc8cff"></span>C 中锋</div>
+      </div>
+    </div>
+    <div class="controls">
+      <div>
+        <label>气泡大小</label>
+        <select id="size-metric" onchange="redraw()">
+          <option value="ws" selected>WS · 胜利贡献值</option>
+          <option value="vorp">VORP · 不可替代值</option>
+          <option value="bpm">BPM · 正负值</option>
+        </select>
+      </div>
+      <div>
+        <label>最少出场</label>
+        <select id="min-games" onchange="redraw()">
+          <option value="30">30场</option>
+          <option value="41">41场</option>
+          <option value="58" selected>58场 (70%)</option>
+        </select>
+      </div>
+      <div>
+        <label>位置</label>
+        <select id="pos-filter" onchange="redraw()">
+          <option value="ALL" selected>全部</option>
+          <option value="G">后卫 (PG,SG)</option>
+          <option value="F">锋线 (SF,PF)</option>
+          <option value="C">中锋</option>
+        </select>
+      </div>
+      <button class="btn btn-outline" onclick="resetZoom()" title="重置缩放">↺ 重置</button>
+    </div>
+  </div>
+
+  <div class="chart-area">
+    <div id="main-chart"></div>
+  </div>
+
+  <div class="quadrant-legend">
+    <div class="quad-box">
+      <span class="quad-icon">⭐</span>
+      <div>
+        <h4 style="color:var(--purple)">右上 · 超级巨星</h4>
+        <p>高使用率 + 高效率。攻防两端的主力核心，MVP候选常居此象限。</p>
+      </div>
+    </div>
+    <div class="quad-box">
+      <span class="quad-icon">🎯</span>
+      <div>
+        <h4 style="color:var(--green)">左上 · 高效配角</h4>
+        <p>低使用但高效率。完美的球队拼图，低出手高回报的典范。</p>
+      </div>
+    </div>
+    <div class="quad-box">
+      <span class="quad-icon">🔥</span>
+      <div>
+        <h4 style="color:var(--accent)">右下 · 高产低效</h4>
+        <p>高球权但效率偏低。可能在弱队刷分，或承担过重的进攻任务。</p>
+      </div>
+    </div>
+    <div class="quad-box">
+      <span class="quad-icon">🔄</span>
+      <div>
+        <h4 style="color:var(--blue)">左下 · 角色轮换</h4>
+        <p>低使用 + 中低效率。角色球员/伤病恢复期/新秀适应期常见位置。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  NBA Data Platform · 数据来源: Basketball-Reference & NBA API 2025-26 赛季 · 自动化图表设计 Day 1
+</footer>
+
+<script>
+// ═══════════ DATA ═══════════
+const PLAYERS = [{"player":"Luka Dončić","team":"LAL","pos":"PG","g":64,"mp":35.8,"pts":33.5,"ast":8.3,"trb":7.7,"per":27.9,"ts_pct":0.616,"usg":38.1,"ws":9.5,"bpm":9.3,"vorp":6.6},{"player":"Shai Gilgeous-Alexander","team":"OKC","pos":"PG","g":68,"mp":33.2,"pts":31.1,"ast":6.6,"trb":4.3,"per":30.8,"ts_pct":0.665,"usg":33.4,"ws":15.2,"bpm":11.7,"vorp":7.8},{"player":"Anthony Edwards","team":"MIN","pos":"SG","g":61,"mp":35.0,"pts":28.8,"ast":3.7,"trb":5.0,"per":21.8,"ts_pct":0.617,"usg":31.5,"ws":6.5,"bpm":4.5,"vorp":3.5},{"player":"Jaylen Brown","team":"BOS","pos":"SF","g":71,"mp":34.4,"pts":28.7,"ast":5.1,"trb":6.9,"per":22.0,"ts_pct":0.573,"usg":36.2,"ws":6.9,"bpm":3.3,"vorp":3.3},{"player":"Tyrese Maxey","team":"PHI","pos":"PG","g":70,"mp":38.0,"pts":28.3,"ast":6.6,"trb":4.1,"per":21.9,"ts_pct":0.588,"usg":29.4,"ws":8.7,"bpm":5.4,"vorp":4.9},{"player":"Donovan Mitchell","team":"CLE","pos":"SG","g":70,"mp":33.5,"pts":27.9,"ast":5.7,"trb":4.5,"per":22.9,"ts_pct":0.613,"usg":32.2,"ws":8.2,"bpm":5.1,"vorp":4.2},{"player":"Kawhi Leonard","team":"LAC","pos":"SF","g":65,"mp":32.1,"pts":27.9,"ast":3.6,"trb":6.4,"per":27.9,"ts_pct":0.629,"usg":33.5,"ws":9.2,"bpm":8.0,"vorp":5.3},{"player":"Nikola Jokić","team":"DEN","pos":"C","g":65,"mp":34.8,"pts":27.7,"ast":10.7,"trb":12.9,"per":32.3,"ts_pct":0.670,"usg":30.4,"ws":14.9,"bpm":14.2,"vorp":9.2},{"player":"Giannis Antetokounmpo","team":"MIL","pos":"PF","g":36,"mp":28.9,"pts":27.6,"ast":5.4,"trb":9.8,"per":32.6,"ts_pct":0.658,"usg":37.0,"ws":5.0,"bpm":9.5,"vorp":3.0},{"player":"Joel Embiid","team":"PHI","pos":"C","g":38,"mp":31.6,"pts":26.9,"ast":3.9,"trb":7.7,"per":24.7,"ts_pct":0.605,"usg":33.5,"ws":4.1,"bpm":4.9,"vorp":2.1},{"player":"Lauri Markkanen","team":"UTA","pos":"PF","g":42,"mp":34.4,"pts":26.7,"ast":2.1,"trb":6.9,"per":21.1,"ts_pct":0.608,"usg":28.1,"ws":3.5,"bpm":2.6,"vorp":1.6},{"player":"Stephen Curry","team":"GSW","pos":"PG","g":43,"mp":30.9,"pts":26.6,"ast":4.7,"trb":3.6,"per":22.6,"ts_pct":0.637,"usg":32.5,"ws":4.1,"bpm":5.4,"vorp":2.5},{"player":"Devin Booker","team":"PHO","pos":"SG","g":64,"mp":33.5,"pts":26.1,"ast":6.0,"trb":3.9,"per":20.4,"ts_pct":0.585,"usg":32.2,"ws":6.5,"bpm":2.2,"vorp":2.3},{"player":"Jalen Brunson","team":"NYK","pos":"PG","g":74,"mp":35.0,"pts":26.0,"ast":6.8,"trb":3.3,"per":20.1,"ts_pct":0.580,"usg":30.4,"ws":8.8,"bpm":3.1,"vorp":3.3},{"player":"Kevin Durant","team":"HOU","pos":"SF","g":78,"mp":36.4,"pts":26.0,"ast":4.8,"trb":5.5,"per":21.1,"ts_pct":0.641,"usg":27.1,"ws":10.7,"bpm":4.5,"vorp":4.7},{"player":"Jamal Murray","team":"DEN","pos":"PG","g":75,"mp":35.4,"pts":25.4,"ast":7.1,"trb":4.4,"per":21.8,"ts_pct":0.622,"usg":27.9,"ws":9.5,"bpm":4.1,"vorp":4.1},{"player":"James Harden","team":"LAC","pos":"PG","g":44,"mp":35.4,"pts":25.4,"ast":8.1,"trb":4.8,"per":21.7,"ts_pct":0.598,"usg":31.2,"ws":4.8,"bpm":3.8,"vorp":2.3},{"player":"Victor Wembanyama","team":"SAS","pos":"C","g":64,"mp":29.2,"pts":25.0,"ast":3.1,"trb":11.5,"per":29.9,"ts_pct":0.626,"usg":32.4,"ws":10.0,"bpm":10.7,"vorp":6.0},{"player":"Deni Avdija","team":"POR","pos":"SF","g":66,"mp":33.3,"pts":24.2,"ast":6.7,"trb":6.9,"per":20.3,"ts_pct":0.600,"usg":29.3,"ws":7.0,"bpm":4.3,"vorp":3.5},{"player":"Michael Porter Jr.","team":"BRK","pos":"SF","g":52,"mp":32.5,"pts":24.2,"ast":3.0,"trb":7.1,"per":19.9,"ts_pct":0.595,"usg":30.5,"ws":2.9,"bpm":3.0,"vorp":2.1},{"player":"Pascal Siakam","team":"IND","pos":"PF","g":62,"mp":33.2,"pts":24.0,"ast":3.8,"trb":6.6,"per":18.6,"ts_pct":0.562,"usg":30.1,"ws":2.6,"bpm":0.7,"vorp":1.4},{"player":"Cade Cunningham","team":"DET","pos":"PG","g":64,"mp":33.9,"pts":23.9,"ast":9.9,"trb":5.5,"per":21.6,"ts_pct":0.564,"usg":30.5,"ws":7.9,"bpm":6.3,"vorp":4.6},{"player":"Keyonte George","team":"UTA","pos":"PG","g":54,"mp":33.1,"pts":23.6,"ast":6.1,"trb":3.7,"per":18.5,"ts_pct":0.609,"usg":27.9,"ws":3.3,"bpm":0.9,"vorp":1.3},{"player":"Austin Reaves","team":"LAL","pos":"SG","g":51,"mp":34.5,"pts":23.3,"ast":5.5,"trb":4.7,"per":20.2,"ts_pct":0.641,"usg":26.7,"ws":5.6,"bpm":2.8,"vorp":2.1},{"player":"Jalen Johnson","team":"ATL","pos":"SF","g":72,"mp":35.2,"pts":22.5,"ast":7.9,"trb":10.3,"per":20.4,"ts_pct":0.581,"usg":27.0,"ws":7.5,"bpm":4.2,"vorp":4.0},{"player":"Paolo Banchero","team":"ORL","pos":"PF","g":72,"mp":34.8,"pts":22.2,"ast":5.2,"trb":8.4,"per":17.6,"ts_pct":0.566,"usg":27.6,"ws":5.0,"bpm":1.4,"vorp":2.1},{"player":"Norman Powell","team":"MIA","pos":"SG","g":58,"mp":29.6,"pts":21.7,"ast":2.5,"trb":3.5,"per":17.5,"ts_pct":0.609,"usg":27.2,"ws":4.0,"bpm":1.6,"vorp":1.5},{"player":"Trey Murphy III","team":"NOP","pos":"SF","g":66,"mp":35.5,"pts":21.5,"ast":3.8,"trb":5.7,"per":18.3,"ts_pct":0.613,"usg":22.7,"ws":6.0,"bpm":2.4,"vorp":2.6},{"player":"Brandon Ingram","team":"TOR","pos":"SF","g":77,"mp":33.8,"pts":21.5,"ast":3.7,"trb":5.6,"per":16.3,"ts_pct":0.573,"usg":26.9,"ws":4.6,"bpm":0.5,"vorp":1.7},{"player":"Julius Randle","team":"MIN","pos":"PF","g":79,"mp":33.0,"pts":21.1,"ast":5.0,"trb":6.7,"per":18.4,"ts_pct":0.585,"usg":26.5,"ws":7.4,"bpm":1.5,"vorp":2.3},{"player":"Zion Williamson","team":"NOP","pos":"PF","g":62,"mp":29.7,"pts":21.0,"ast":3.2,"trb":5.7,"per":22.6,"ts_pct":0.644,"usg":25.7,"ws":6.1,"bpm":2.9,"vorp":2.3},{"player":"Cooper Flagg","team":"DAL","pos":"SF","g":70,"mp":33.5,"pts":21.0,"ast":4.5,"trb":6.7,"per":17.9,"ts_pct":0.548,"usg":26.9,"ws":3.8,"bpm":1.4,"vorp":2.0},{"player":"LeBron James","team":"LAL","pos":"SF","g":60,"mp":33.2,"pts":20.9,"ast":7.2,"trb":6.1,"per":20.8,"ts_pct":0.594,"usg":27.2,"ws":5.4,"bpm":3.5,"vorp":2.8},{"player":"Shaedon Sharpe","team":"POR","pos":"SG","g":50,"mp":29.4,"pts":20.8,"ast":2.6,"trb":4.3,"per":15.3,"ts_pct":0.546,"usg":30.5,"ws":1.3,"bpm":-1.4,"vorp":0.2},{"player":"Nickeil Alexander-Walker","team":"ATL","pos":"SG","g":78,"mp":33.4,"pts":20.8,"ast":3.7,"trb":3.4,"per":16.5,"ts_pct":0.610,"usg":23.9,"ws":6.3,"bpm":1.2,"vorp":2.1},{"player":"Franz Wagner","team":"ORL","pos":"SF","g":34,"mp":30.0,"pts":20.6,"ast":3.3,"trb":5.2,"per":19.2,"ts_pct":0.588,"usg":27.0,"ws":2.8,"bpm":2.5,"vorp":1.2},{"player":"Tyler Herro","team":"MIA","pos":"SG","g":33,"mp":31.3,"pts":20.5,"ast":4.1,"trb":4.8,"per":17.1,"ts_pct":0.602,"usg":24.7,"ws":2.4,"bpm":2.0,"vorp":1.1},{"player":"Alperen Şengün","team":"HOU","pos":"C","g":72,"mp":33.3,"pts":20.4,"ast":6.2,"trb":8.9,"per":21.4,"ts_pct":0.569,"usg":26.6,"ws":8.0,"bpm":4.2,"vorp":3.7},{"player":"Dillon Brooks","team":"PHO","pos":"SF","g":56,"mp":30.4,"pts":20.2,"ast":1.8,"trb":3.6,"per":14.1,"ts_pct":0.540,"usg":28.6,"ws":2.1,"bpm":-2.3,"vorp":-0.1},{"player":"Brandon Miller","team":"CHO","pos":"SF","g":65,"mp":30.3,"pts":20.2,"ast":3.3,"trb":4.9,"per":16.8,"ts_pct":0.574,"usg":28.1,"ws":4.5,"bpm":1.6,"vorp":1.8},{"player":"Bam Adebayo","team":"MIA","pos":"C","g":73,"mp":32.4,"pts":20.1,"ast":3.2,"trb":10.0,"per":18.7,"ts_pct":0.551,"usg":25.0,"ws":6.4,"bpm":2.0,"vorp":2.4},{"player":"Desmond Bane","team":"ORL","pos":"SG","g":82,"mp":33.6,"pts":20.1,"ast":4.1,"trb":4.1,"per":16.9,"ts_pct":0.607,"usg":23.3,"ws":7.4,"bpm":1.4,"vorp":2.3},{"player":"Karl-Anthony Towns","team":"NYK","pos":"C","g":75,"mp":31.0,"pts":20.1,"ast":3.0,"trb":11.9,"per":22.0,"ts_pct":0.619,"usg":25.9,"ws":9.5,"bpm":3.3,"vorp":3.1},{"player":"LaMelo Ball","team":"CHO","pos":"PG","g":72,"mp":28.0,"pts":20.1,"ast":7.1,"trb":4.8,"per":19.7,"ts_pct":0.546,"usg":32.0,"ws":6.2,"bpm":4.7,"vorp":3.4},{"player":"Jimmy Butler","team":"GSW","pos":"SF","g":38,"mp":31.1,"pts":20.0,"ast":4.9,"trb":5.6,"per":23.5,"ts_pct":0.646,"usg":23.3,"ws":5.7,"bpm":5.5,"vorp":2.3},{"player":"Jalen Duren","team":"DET","pos":"C","g":70,"mp":28.2,"pts":19.5,"ast":2.0,"trb":10.5,"per":26.1,"ts_pct":0.688,"usg":23.6,"ws":11.0,"bpm":5.0,"vorp":3.5},{"player":"Jaren Jackson Jr.","team":"MEM","pos":"C","g":45,"mp":30.7,"pts":19.2,"ast":1.9,"trb":5.8,"per":15.4,"ts_pct":0.574,"usg":25.6,"ws":1.3,"bpm":-0.8,"vorp":0.4},{"player":"Zach LaVine","team":"SAC","pos":"SG","g":39,"mp":31.4,"pts":19.2,"ast":2.3,"trb":2.8,"per":14.7,"ts_pct":0.614,"usg":23.7,"ws":1.3,"bpm":-1.5,"vorp":0.2},{"player":"Darius Garland","team":"2TM","pos":"PG","g":45,"mp":29.9,"pts":18.8,"ast":6.7,"trb":2.4,"per":17.1,"ts_pct":0.582,"usg":27.4,"ws":2.6,"bpm":-0.2,"vorp":0.6},{"player":"CJ McCollum","team":"ATL","pos":"PG","g":41,"mp":28.8,"pts":18.7,"ast":4.1,"trb":3.1,"per":16.5,"ts_pct":0.560,"usg":26.9,"ws":2.0,"bpm":0.9,"vorp":0.9},{"player":"Jerami Grant","team":"POR","pos":"PF","g":57,"mp":29.7,"pts":18.6,"ast":2.1,"trb":3.5,"per":15.4,"ts_pct":0.608,"usg":23.8,"ws":4.0,"bpm":0.0,"vorp":0.9},{"player":"De'Aaron Fox","team":"SAS","pos":"PG","g":72,"mp":31.0,"pts":18.6,"ast":6.2,"trb":3.8,"per":17.6,"ts_pct":0.578,"usg":24.9,"ws":6.4,"bpm":2.2,"vorp":2.4},{"player":"Kon Knueppel","team":"CHO","pos":"SF","g":81,"mp":31.5,"pts":18.5,"ast":3.4,"trb":5.3,"per":17.1,"ts_pct":0.633,"usg":22.3,"ws":8.0,"bpm":2.8,"vorp":3.1},{"player":"DeMar DeRozan","team":"SAC","pos":"PF","g":77,"mp":31.2,"pts":18.4,"ast":4.1,"trb":2.9,"per":17.8,"ts_pct":0.594,"usg":22.8,"ws":5.6,"bpm":-0.1,"vorp":1.1},{"player":"Amen Thompson","team":"HOU","pos":"PG","g":79,"mp":37.4,"pts":18.3,"ast":5.3,"trb":7.8,"per":18.9,"ts_pct":0.594,"usg":20.0,"ws":10.3,"bpm":2.6,"vorp":3.4}];
+
+// ═══════════ UTILS ═══════════
+const POS_COLORS = {
+  PG: '#58a6ff', SG: '#e8421a', SF: '#f5a623', PF: '#3fb950', C: '#bc8cff'
+};
+
+function filterData() {
+  const minG = parseInt(document.getElementById('min-games').value);
+  const posF = document.getElementById('pos-filter').value;
+  return PLAYERS.filter(p => {
+    if (p.g < minG) return false;
+    if (posF === 'G' && !['PG','SG'].includes(p.pos)) return false;
+    if (posF === 'F' && !['SF','PF'].includes(p.pos)) return false;
+    if (posF === 'C' && p.pos !== 'C') return false;
+    return true;
+  });
+}
+
+function shortName(name) {
+  const parts = name.split(' ');
+  if (parts.length === 2) return parts[1];
+  if (name.length > 10) return name.substring(0, 9) + '…';
+  return name;
+}
+
+// ═══════════ CHART ═══════════
+let chart = null;
+
+function redraw() {
+  const data = filterData();
+  const sizeKey = document.getElementById('size-metric').value;
+  const sizeLabel = { ws: 'WS', vorp: 'VORP', bpm: 'BPM' }[sizeKey];
+
+  const usgVals = data.map(d => d.usg);
+  const perVals = data.map(d => d.per);
+  const medUsg = usgVals.sort((a,b)=>a-b)[Math.floor(usgVals.length/2)];
+  const medPer = perVals.sort((a,b)=>a-b)[Math.floor(perVals.length/2)];
+
+  const maxSize = Math.max(...data.map(d => Math.abs(d[sizeKey])));
+  const seriesData = data.map(d => ({
+    value: [d.usg, d.per, d[sizeKey]],
+    name: d.player,
+    team: d.team,
+    pos: d.pos,
+    g: d.g, mp: d.mp, pts: d.pts, ast: d.ast, trb: d.trb,
+    per: d.per, usg: d.usg, ts: (d.ts_pct*100).toFixed(1),
+    sizeLabel: sizeLabel, sizeVal: d[sizeKey].toFixed(1),
+    itemStyle: { color: POS_COLORS[d.pos] }
+  }));
+
+  const option = {
+    backgroundColor: 'transparent',
+    tooltip: {
+      backgroundColor: 'rgba(22,27,34,0.96)',
+      borderColor: '#30363d',
+      textStyle: { color: '#e6edf3', fontSize: 12 },
+      formatter: function(p) {
+        if (!p.value) return '';
+        const d = p.value;
+        const posColors = { PG:'#58a6ff', SG:'#e8421a', SF:'#f5a623', PF:'#3fb950', C:'#bc8cff' };
+        return `<div style="font-weight:700;font-size:14px;margin-bottom:6px;color:${posColors[d.pos]}">${d.name}</div>
+          <div style="color:#8b949e;margin-bottom:6px">${d.team} · ${d.pos} · ${d.g}场 · ${d.mp}'</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:11px;line-height:1.8">
+            <div><span style="color:#8b949e">得分</span> ${d.pts}</div>
+            <div><span style="color:#8b949e">PER</span> <span style="color:#bc8cff;font-weight:600">${d.per}</span></div>
+            <div><span style="color:#8b949e">助攻</span> ${d.ast}</div>
+            <div><span style="color:#8b949e">USG%</span> <span style="color:#58a6ff;font-weight:600">${d.usg}%</span></div>
+            <div><span style="color:#8b949e">篮板</span> ${d.trb}</div>
+            <div><span style="color:#8b949e">TS%</span> ${d.ts}%</div>
+          </div>
+          <div style="margin-top:6px;font-size:11px;color:#3fb950;font-weight:600">${d.sizeLabel}: ${d.sizeVal}</div>`;
+      }
+    },
+    grid: { left: 60, right: 60, top: 30, bottom: 50 },
+    xAxis: {
+      name: '使用率 USG%',
+      nameLocation: 'center', nameGap: 38,
+      nameTextStyle: { color: '#8b949e', fontSize: 13, fontWeight: 600 },
+      axisLine: { lineStyle: { color: '#30363d' } },
+      axisTick: { lineStyle: { color: '#30363d' } },
+      splitLine: { lineStyle: { color: '#21262d', type: 'dashed' } },
+      axisLabel: { color: '#8b949e', fontSize: 11, formatter: '{value}%' },
+      min: 15, max: 42
+    },
+    yAxis: {
+      name: '效率值 PER',
+      nameLocation: 'center', nameGap: 45,
+      nameTextStyle: { color: '#8b949e', fontSize: 13, fontWeight: 600 },
+      axisLine: { lineStyle: { color: '#30363d' } },
+      axisTick: { lineStyle: { color: '#30363d' } },
+      splitLine: { lineStyle: { color: '#21262d', type: 'dashed' } },
+      axisLabel: { color: '#8b949e', fontSize: 11 },
+      min: 10, max: 36
+    },
+    series: [{
+      type: 'scatter',
+      symbolSize: function(val) {
+        const absVal = Math.abs(val[2]);
+        const normalized = absVal / maxSize;
+        return 8 + normalized * 32;  // min 8, max 40
+      },
+      data: seriesData,
+      emphasis: {
+        focus: 'series',
+        itemStyle: { shadowBlur: 20, shadowColor: 'rgba(255,255,255,0.15)' },
+        label: {
+          show: true,
+          formatter: function(p) { return p.value.name; },
+          position: 'top',
+          color: '#e6edf3', fontSize: 12, fontWeight: 600,
+          textShadowColor: 'rgba(0,0,0,0.8)', textShadowBlur: 4,
+          distance: 10
+        }
+      },
+      markLine: {
+        silent: true,
+        symbol: 'none',
+        lineStyle: { color: '#30363d', width: 1.2, type: 'dashed', opacity: 0.7 },
+        label: { color: '#8b949e', fontSize: 10, formatter: '{b}' },
+        data: [
+          { name: `PER 中位数 ${medPer.toFixed(1)}`, yAxis: medPer },
+          { name: `USG 中位数 ${medUsg.toFixed(1)}%`, xAxis: medUsg }
+        ]
+      },
+      markArea: {
+        silent: true,
+        data: [
+          [
+            { xAxis: medUsg, yAxis: medPer, itemStyle: { color: 'rgba(188,140,255,0.03)' } },
+            { xAxis: 42, yAxis: 36 }
+          ],
+          [
+            { xAxis: 15, yAxis: medPer, itemStyle: { color: 'rgba(63,185,80,0.03)' } },
+            { xAxis: medUsg, yAxis: 36 }
+          ],
+          [
+            { xAxis: medUsg, yAxis: 10, itemStyle: { color: 'rgba(232,66,26,0.03)' } },
+            { xAxis: 42, yAxis: medPer }
+          ],
+          [
+            { xAxis: 15, yAxis: 10, itemStyle: { color: 'rgba(88,166,255,0.03)' } },
+            { xAxis: medUsg, yAxis: medPer }
+          ]
+        ]
+      }
+    }],
+    dataZoom: [
+      { type: 'inside', orient: 'horizontal' },
+      { type: 'inside', orient: 'vertical' }
+    ]
+  };
+
+  if (!chart) {
+    chart = echarts.init(document.getElementById('main-chart'));
+  }
+  chart.setOption(option, true);
+}
+
+function resetZoom() {
+  if (chart) chart.dispatchAction({ type: 'restore' });
+}
+
+// ═══════════ INIT ═══════════
+window.addEventListener('DOMContentLoaded', redraw);
+window.addEventListener('resize', () => { if (chart) chart.resize(); });
+</script>
+</body>
+</html>

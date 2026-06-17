@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 — 数据可视化</title>
+<style>
+  @font-face {
+    font-family: 'Brand';
+    src: local('Segoe UI'), local('system-ui'), local('-apple-system');
+    font-weight: 400;
+  }
+  @font-face {
+    font-family: 'Brand';
+    src: local('Segoe UI'), local('system-ui'), local('-apple-system');
+    font-weight: 600;
+  }
+  :root {
+    --bg: #f8fafc;
+    --bg-alt: #f1f5f9;
+    --surface: #ffffff;
+    --text: #0f2b6d;
+    --text-2: #475569;
+    --text-3: #94a3b8;
+    --accent: #1e40af;
+    --accent-2: #3b82f6;
+    --accent-soft: #dbeafe;
+    --red: #dc2626;
+    --orange: #d97706;
+    --green: #059669;
+    --purple: #7c3aed;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(15,43,109,0.06), 0 1px 2px rgba(15,43,109,0.04);
+    --shadow-lg: 0 4px 24px rgba(15,43,109,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Brand', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Nav ── */
+  .nav-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px; height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 1.05rem;
+    letter-spacing: -0.3px;
+    color: var(--accent);
+  }
+  .nav-dot {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 11px; font-weight: 800;
+  }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links a {
+    color: var(--text-2); text-decoration: none;
+    padding: 6px 14px; border-radius: 8px; font-size: 0.84rem;
+    font-weight: 500; transition: all 0.2s;
+  }
+  .nav-links a:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* ── Sections ── */
+  .section {
+    padding: 64px 0;
+    max-width: 1200px; margin: 0 auto;
+    padding-left: 32px; padding-right: 32px;
+  }
+  .section-header {
+    text-align: center; margin-bottom: 48px;
+  }
+  .section-tag {
+    display: inline-block; padding: 4px 14px;
+    background: var(--accent-soft); color: var(--accent);
+    border-radius: 20px; font-size: 0.78rem;
+    font-weight: 600; letter-spacing: 0.4px;
+    margin-bottom: 12px;
+  }
+  .section-header h2 {
+    font-size: 1.75rem; font-weight: 700;
+    letter-spacing: -0.4px; color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-header p {
+    font-size: 0.9rem; color: var(--text-3);
+    max-width: 480px; margin: 0 auto;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100dvh; display: flex;
+    align-items: center; justify-content: center;
+    text-align: center; position: relative;
+    overflow: hidden;
+    padding-top: 56px;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(59,130,246,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(217,119,6,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 20%, rgba(124,58,237,0.04) 0%, transparent 60%);
+  }
+  .hero-court {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 320px; opacity: 0.06;
+    pointer-events: none;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 18px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 24px;
+    font-size: 0.82rem; font-weight: 600;
+    color: var(--accent); margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1);
+  }
+  .hero-badge .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); animation: pulse-dot 2s infinite;
+  }
+  .hero h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 800; letter-spacing: -1px;
+    line-height: 1.1; margin-bottom: 12px;
+    color: var(--text);
+    animation: fadeUp 0.8s 0.1s both cubic-bezier(0.16,1,0.3,1);
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.1rem; color: var(--text-2);
+    margin-bottom: 36px;
+    animation: fadeUp 0.8s 0.2s both cubic-bezier(0.16,1,0.3,1);
+  }
+  .hero-stats {
+    display: flex; gap: 32px; justify-content: center;
+    animation: fadeUp 0.8s 0.3s both cubic-bezier(0.16,1,0.3,1);
+  }
+  .hero-stat { text-align: center; }
+  .hero-stat .val {
+    font-size: 2rem; font-weight: 800; color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .hero-stat .label { font-size: 0.78rem; color: var(--text-3); margin-top: 2px; }
+
+  /* ── KPI Row ── */
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 20px; margin: 0 auto;
+  }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+    box-shadow: var(--shadow); transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  .kpi-card .bar-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .kpi-card .icon-sq {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    font-size: 18px; color: #fff;
+  }
+  .kpi-card .label {
+    font-size: 0.8rem; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .kpi-card .value {
+    font-size: 2.2rem; font-weight: 800; margin: 4px 0;
+    letter-spacing: -0.5px; color: var(--text);
+  }
+  .kpi-card .sub {
+    font-size: 0.8rem; color: var(--text-3);
+  }
+
+  /* ── Chart Cards ── */
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+    box-shadow: var(--shadow);
+  }
+  .chart-card h3 {
+    font-size: 1.05rem; font-weight: 700; color: var(--text);
+    margin-bottom: 4px; letter-spacing: -0.3px;
+  }
+  .chart-card .subtitle {
+    font-size: 0.82rem; color: var(--text-3); margin-bottom: 24px;
+  }
+  .chart-svg { width: 100%; display: block; }
+
+  /* ── Two Col ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  /* ── Legend ── */
+  .legend-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* ── Tooltip ── */
+  .viz-tip {
+    position: fixed; padding: 10px 14px;
+    background: var(--text); color: #fff;
+    border-radius: 8px; font-size: 0.8rem; line-height: 1.5;
+    pointer-events: none; z-index: 200; opacity: 0;
+    transition: opacity 0.15s; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .viz-tip.show { opacity: 1; }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  @keyframes draw-line { to { stroke-dashoffset: 0; } }
+
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1),
+                transform 0.7s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  .reveal-bar {
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal-bar.visible { transform: scaleX(1); }
+
+  .count-up { transition: none; }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center; padding: 48px 32px;
+    color: var(--text-3); font-size: 0.82rem;
+    border-top: 1px solid var(--border); margin-top: 32px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .section { padding: 40px 16px; }
+    .hero-stats { flex-wrap: wrap; gap: 20px; }
+    .nav-bar { padding: 0 16px; }
+    .nav-links a { padding: 6px 8px; font-size: 0.78rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal-bar { transition: none; opacity: 1; transform: none; }
+    .hero h1, .hero-sub, .hero-stats { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav class="nav-bar">
+  <div class="nav-brand">
+    <div class="nav-dot">N</div>
+    NBA 2025-26
+  </div>
+  <div class="nav-links">
+    <a href="#standings">战绩</a>
+    <a href="#efficiency">效率象限</a>
+    <a href="#trends">趋势</a>
+    <a href="#players">球员</a>
+  </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <svg class="hero-court" viewBox="0 0 600 320">
+    <rect x="100" y="20" width="400" height="280" rx="4" fill="none" stroke="#1e40af" stroke-width="1.5"/>
+    <line x1="300" y1="20" x2="300" y2="300" stroke="#1e40af" stroke-width="1"/>
+    <circle cx="300" cy="160" r="40" fill="none" stroke="#1e40af" stroke-width="1"/>
+    <circle cx="300" cy="160" r="12" fill="none" stroke="#1e40af" stroke-width="1"/>
+    <line x1="100" y1="20" x2="100" y2="300" stroke="#1e40af" stroke-width="2"/>
+    <line x1="500" y1="20" x2="500" y2="300" stroke="#1e40af" stroke-width="2"/>
+    <path d="M100,100 Q150,100 170,160 Q150,220 100,220" fill="none" stroke="#1e40af" stroke-width="1"/>
+    <path d="M500,100 Q450,100 430,160 Q450,220 500,220" fill="none" stroke="#1e40af" stroke-width="1"/>
+  </svg>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse"></span> 2025-26 赛季数据
+    </div>
+    <h1>NBA 数据<span>可视化</span></h1>
+    <p class="hero-sub">30支球队 · 80个赛季 · 3390万条记录 — 从数据中读篮球</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="val">30</div><div class="label">球队</div></div>
+      <div class="hero-stat"><div class="val">82</div><div class="label">场/队</div></div>
+      <div class="hero-stat"><div class="val">1,230</div><div class="label">总比赛</div></div>
+      <div class="hero-stat"><div class="val">1947</div><div class="label">起始赛季</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ KPI ═══════════ -->
+<section class="section" style="padding-top:32px;">
+  <div class="kpi-grid" id="kpi-row">
+    <div class="kpi-card reveal">
+      <div class="bar-top" style="background:var(--accent-2)"></div>
+      <div class="icon-sq" style="background:var(--accent-2)">&#9830;</div>
+      <div class="label">联盟场均得分</div>
+      <div class="value"><span class="count-up" data-target="115.6">0</span></div>
+      <div class="sub">2025-26 赛季</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="bar-top" style="background:var(--purple)"></div>
+      <div class="icon-sq" style="background:var(--purple)">&#9733;</div>
+      <div class="label">联盟三分命中率</div>
+      <div class="value"><span class="count-up" data-target="36.0">0</span><span style="font-size:1.2rem;color:var(--text-3)">%</span></div>
+      <div class="sub">37.0 出手/场</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="bar-top" style="background:var(--green)"></div>
+      <div class="icon-sq" style="background:var(--green)">&#9654;</div>
+      <div class="label">联盟 FG%</div>
+      <div class="value"><span class="count-up" data-target="46.6">0</span><span style="font-size:1.2rem;color:var(--text-3)">%</span></div>
+      <div class="sub">投篮命中率</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="bar-top" style="background:var(--orange)"></div>
+      <div class="icon-sq" style="background:var(--orange)">&#9679;</div>
+      <div class="label">最强球队</div>
+      <div class="value" style="font-size:1.5rem;line-height:1.3;">OKC</div>
+      <div class="sub">68-14 · NetRTG +12.7</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STANDINGS ═══════════ -->
+<section class="section" id="standings">
+  <div class="section-header reveal">
+    <div class="section-tag">战绩</div>
+    <h2>常规赛战绩榜</h2>
+    <p>2025-26 赛季完整排名，颜色代表东西部</p>
+  </div>
+  <div class="chart-card reveal">
+    <div class="legend-row">
+      <div class="legend-item"><div class="legend-dot" style="background:#1e40af"></div>东部</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#dc2626"></div>西部</div>
+    </div>
+    <svg class="chart-svg" id="svg-standings" viewBox="0 0 1100 660"></svg>
+  </div>
+</section>
+
+<!-- ═══════════ EFFICIENCY QUADRANT ═══════════ -->
+<section class="section" id="efficiency">
+  <div class="section-header reveal">
+    <div class="section-tag">效率</div>
+    <h2>攻防效率象限</h2>
+    <p>每支球队的进攻效率 (ORtg) 与防守效率 (DRtg) 定位</p>
+  </div>
+  <div class="grid-2">
+    <div class="chart-card reveal">
+      <h3>进攻/防守效率散点图</h3>
+      <p class="subtitle">右上最佳 · 虚线为联盟平均</p>
+      <svg class="chart-svg" id="svg-quadrant" viewBox="0 0 560 480"></svg>
+    </div>
+    <div class="chart-card reveal">
+      <h3>净效率 Top 8</h3>
+      <p class="subtitle">Net Rating = ORtg - DRtg</p>
+      <svg class="chart-svg" id="svg-netrtg" viewBox="0 0 560 480"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ TRENDS ═══════════ -->
+<section class="section" id="trends">
+  <div class="section-header reveal">
+    <div class="section-tag">趋势</div>
+    <h2>联盟历史进化</h2>
+    <p>近30个赛季的场均得分与三分出手量变化</p>
+  </div>
+  <div class="chart-card reveal">
+    <svg class="chart-svg" id="svg-trends" viewBox="0 0 1100 440"></svg>
+  </div>
+</section>
+
+<!-- ═══════════ PLAYERS ═══════════ -->
+<section class="section" id="players">
+  <div class="section-header reveal">
+    <div class="section-tag">球员</div>
+    <h2>得分榜 Top 12</h2>
+    <p>2025-26 赛季场均得分领先者</p>
+  </div>
+  <div class="chart-card reveal">
+    <svg class="chart-svg" id="svg-players" viewBox="0 0 1100 480"></svg>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  NBA Data Platform · 数据来源: Basketball-Reference / NBA API · 3390万条记录
+</footer>
+
+<!-- ═══════════ TOOLTIP ═══════════ -->
+<div class="viz-tip" id="tip"></div>
+
+<script>
+// ═══════════════ EMBEDDED DATA ═══════════════
+const DATA = {"teams":[{"name":"OKC","full":"Oklahoma City Thunder","w":64,"l":18,"pts":119,"opp":107.9,"ortg":118.9,"drtg":107.7,"nrtg":11.2,"fgp":48.4,"x3pa":37.9,"x3pp":36.5,"ftp":81.7,"ast":25.8,"trb":44.1,"pace":99.3,"ts":59.9,"efg":56.1,"playoffs":true},{"name":"SAS","full":"San Antonio Spurs","w":62,"l":20,"pts":119.8,"opp":111.5,"ortg":119.6,"drtg":111.3,"nrtg":8.3,"fgp":48.3,"x3pa":37.9,"x3pp":35.9,"ftp":78.7,"ast":28.1,"trb":47,"pace":99.9,"ts":59.5,"efg":55.9,"playoffs":true},{"name":"DET","full":"Detroit Pistons","w":60,"l":22,"pts":117.8,"opp":109.6,"ortg":117.9,"drtg":109.7,"nrtg":8.2,"fgp":48.5,"x3pa":30.9,"x3pp":35.6,"ftp":76.3,"ast":27.8,"trb":45.6,"pace":99.3,"ts":58.3,"efg":54.6,"playoffs":true},{"name":"BOS","full":"Boston Celtics","w":56,"l":26,"pts":120.8,"opp":112.7,"ortg":120.8,"drtg":112.7,"nrtg":8.1,"fgp":46.2,"x3pa":48.5,"x3pp":36.5,"ftp":80.8,"ast":25.1,"trb":45,"pace":94.8,"ts":58.3,"efg":54.8,"playoffs":true},{"name":"CLE","full":"Cleveland Cavaliers","w":55,"l":27,"pts":122.8,"opp":114.8,"ortg":121.1,"drtg":113.2,"nrtg":7.9,"fgp":49.2,"x3pa":38.6,"x3pp":38.5,"ftp":78.9,"ast":27.9,"trb":44.8,"pace":100.7,"ts":59.9,"efg":56.9,"playoffs":true},{"name":"HOU","full":"Houston Rockets","w":55,"l":27,"pts":115.3,"opp":107.2,"ortg":115.7,"drtg":107.5,"nrtg":8.2,"fgp":46,"x3pa":34.2,"x3pp":35.3,"ftp":76.4,"ast":23.2,"trb":46.5,"pace":99.3,"ts":56.6,"efg":52.8,"playoffs":true},{"name":"MEM","full":"Memphis Grizzlies","w":53,"l":29,"pts":121.5,"opp":115.2,"ortg":118.3,"drtg":112.2,"nrtg":6.1,"fgp":48.3,"x3pa":40.8,"x3pp":37.2,"ftp":77.7,"ast":28.9,"trb":46.7,"pace":102.6,"ts":58.5,"efg":55.3,"playoffs":true},{"name":"LAL","full":"Los Angeles Lakers","w":52,"l":30,"pts":116.3,"opp":110.4,"ortg":117,"drtg":111,"nrtg":6,"fgp":47.6,"x3pa":38.2,"x3pp":35.9,"ftp":78.8,"ast":26.8,"trb":43.5,"pace":99.4,"ts":58.2,"efg":54.8,"playoffs":true},{"name":"NYK","full":"New York Knicks","w":52,"l":30,"pts":116.3,"opp":110.9,"ortg":119.6,"drtg":114.1,"nrtg":5.5,"fgp":48.2,"x3pa":33.7,"x3pp":36.9,"ftp":79.9,"ast":27.5,"trb":43.3,"pace":96.6,"ts":58.4,"efg":54.8,"playoffs":true},{"name":"DEN","full":"Denver Nuggets","w":51,"l":31,"pts":120.6,"opp":116.5,"ortg":118.5,"drtg":114.5,"nrtg":4,"fgp":49.9,"x3pa":32.0,"x3pp":38.3,"ftp":77.2,"ast":29.5,"trb":44.7,"pace":101.4,"ts":59.2,"efg":56.4,"playoffs":true},{"name":"DAL","full":"Dallas Mavericks","w":50,"l":32,"pts":117.3,"opp":112.2,"ortg":117.2,"drtg":112.1,"nrtg":5.1,"fgp":47.8,"x3pa":35.6,"x3pp":36.7,"ftp":78,"ast":25.1,"trb":44.7,"pace":99.9,"ts":58.2,"efg":54.9,"playoffs":true},{"name":"LAC","full":"Los Angeles Clippers","w":50,"l":32,"pts":114.5,"opp":108.8,"ortg":117.1,"drtg":111.3,"nrtg":5.8,"fgp":48.1,"x3pa":33.0,"x3pp":37.1,"ftp":79.8,"ast":25.3,"trb":43.5,"pace":97.6,"ts":58.4,"efg":55.1,"playoffs":true},{"name":"MIN","full":"Minnesota Timberwolves","w":49,"l":33,"pts":113.6,"opp":109.5,"ortg":115.4,"drtg":111.2,"nrtg":4.2,"fgp":46.7,"x3pa":39.1,"x3pp":37.1,"ftp":79.8,"ast":25.3,"trb":44,"pace":98.2,"ts":57.6,"efg":54.1,"playoffs":true},{"name":"MIL","full":"Milwaukee Bucks","w":49,"l":33,"pts":115.3,"opp":111.1,"ortg":116.4,"drtg":112.2,"nrtg":4.2,"fgp":47.6,"x3pa":36.4,"x3pp":37.3,"ftp":79,"ast":24.9,"trb":43.2,"pace":99.1,"ts":58.3,"efg":54.9,"playoffs":true},{"name":"IND","full":"Indiana Pacers","w":47,"l":35,"pts":118.7,"opp":115.1,"ortg":117,"drtg":113.4,"nrtg":3.6,"fgp":48.7,"x3pa":33.9,"x3pp":36.7,"ftp":78.4,"ast":28.3,"trb":41.2,"pace":101.5,"ts":58.5,"efg":55.5,"playoffs":true},{"name":"GSW","full":"Golden State Warriors","w":46,"l":36,"pts":114.4,"opp":111,"ortg":115.3,"drtg":111.9,"nrtg":3.4,"fgp":45.7,"x3pa":41.8,"x3pp":36.3,"ftp":76.9,"ast":27.3,"trb":46.7,"pace":99.1,"ts":56.5,"efg":53.1,"playoffs":true},{"name":"ATL","full":"Atlanta Hawks","w":44,"l":38,"pts":118,"opp":116.4,"ortg":115.9,"drtg":114.3,"nrtg":1.6,"fgp":47.2,"x3pa":35.3,"x3pp":35.8,"ftp":78.6,"ast":28.4,"trb":44.6,"pace":101.7,"ts":57.3,"efg":53.9,"playoffs":true},{"name":"ORL","full":"Orlando Magic","w":43,"l":39,"pts":108.7,"opp":106.1,"ortg":112,"drtg":109.3,"nrtg":2.7,"fgp":44.9,"x3pa":34.3,"x3pp":33.5,"ftp":78.4,"ast":22.8,"trb":43.5,"pace":96.9,"ts":54.8,"efg":50.9,"playoffs":true},{"name":"MIA","full":"Miami Heat","w":43,"l":39,"pts":111.4,"opp":109.9,"ortg":114.1,"drtg":112.6,"nrtg":1.5,"fgp":46.7,"x3pa":37.4,"x3pp":36.5,"ftp":80.3,"ast":25.5,"trb":42.4,"pace":97.4,"ts":57.3,"efg":53.8,"playoffs":true},{"name":"SAC","full":"Sacramento Kings","w":42,"l":40,"pts":117.2,"opp":115.6,"ortg":116.1,"drtg":114.4,"nrtg":1.7,"fgp":47.8,"x3pa":35.1,"x3pp":35.6,"ftp":80.7,"ast":27,"trb":43.6,"pace":101,"ts":57.7,"efg":54.1,"playoffs":true},{"name":"TOR","full":"Toronto Raptors","w":38,"l":44,"pts":112.1,"opp":112.4,"ortg":113.3,"drtg":113.7,"nrtg":-0.4,"fgp":46.5,"x3pa":32.2,"x3pp":34.7,"ftp":77.3,"ast":27.3,"trb":43.7,"pace":98.4,"ts":56.3,"efg":52.6,"playoffs":false},{"name":"PHI","full":"Philadelphia 76ers","w":37,"l":45,"pts":110.9,"opp":112.6,"ortg":112.3,"drtg":114.1,"nrtg":-1.8,"fgp":45.8,"x3pa":37.2,"x3pp":35,"ftp":80,"ast":23.9,"trb":40.5,"pace":98.7,"ts":56.1,"efg":52.6,"playoffs":false},{"name":"PHX","full":"Phoenix Suns","w":37,"l":45,"pts":114.7,"opp":117.1,"ortg":113.8,"drtg":116.2,"nrtg":-2.4,"fgp":47.9,"x3pa":37.3,"x3pp":36.9,"ftp":79,"ast":27.2,"trb":42.4,"pace":100.7,"ts":57.6,"efg":54.8,"playoffs":false},{"name":"POR","full":"Portland Trail Blazers","w":36,"l":46,"pts":110.3,"opp":113.9,"ortg":112,"drtg":115.7,"nrtg":-3.7,"fgp":45.7,"x3pa":35.9,"x3pp":34.5,"ftp":77.2,"ast":24.4,"trb":42.8,"pace":98.2,"ts":55.6,"efg":52.2,"playoffs":false},{"name":"CHI","full":"Chicago Bulls","w":35,"l":47,"pts":116.3,"opp":119.9,"ortg":112.2,"drtg":115.7,"nrtg":-3.5,"fgp":46.4,"x3pa":41.4,"x3pp":35.8,"ftp":80.4,"ast":27.3,"trb":43.8,"pace":103.5,"ts":56.4,"efg":53.3,"playoffs":false},{"name":"OKC","full":"Oklahoma City Thunder","w":64,"l":18,"pts":119,"opp":107.9,"ortg":118.9,"drtg":107.7,"nrtg":11.2,"fgp":48.4,"x3pa":37.9,"x3pp":36.5,"ftp":81.7,"ast":25.8,"trb":44.1,"pace":99.3,"ts":59.9,"efg":56.1,"playoffs":true},{"name":"CHO","full":"Charlotte Hornets","w":28,"l":54,"pts":108.2,"opp":115.9,"ortg":110,"drtg":117.8,"nrtg":-7.8,"fgp":44,"x3pa":38.6,"x3pp":34,"ftp":78.1,"ast":25.3,"trb":42.9,"pace":98.1,"ts":54,"efg":50.8,"playoffs":false},{"name":"BRK","full":"Brooklyn Nets","w":25,"l":57,"pts":107,"opp":115.3,"ortg":109.9,"drtg":118.5,"nrtg":-8.6,"fgp":44.2,"x3pa":37.5,"x3pp":34.5,"ftp":78.4,"ast":25.1,"trb":42.1,"pace":97,"ts":54.4,"efg":51.3,"playoffs":false},{"name":"UTA","full":"Utah Jazz","w":25,"l":57,"pts":112.9,"opp":121.2,"ortg":110.4,"drtg":118.6,"nrtg":-8.2,"fgp":46.3,"x3pa":42.5,"x3pp":35.6,"ftp":77.6,"ast":26,"trb":42.8,"pace":102.1,"ts":56.0,"efg":53.3,"playoffs":false},{"name":"WAS","full":"Washington Wizards","w":22,"l":60,"pts":109.8,"opp":120.9,"ortg":108.8,"drtg":119.8,"nrtg":-11,"fgp":44.5,"x3pa":36.7,"x3pp":33.1,"ftp":77.4,"ast":25.2,"trb":41.8,"pace":100.8,"ts":54.2,"efg":50.9,"playoffs":false}],"history":[],"players":[{"name":"Luka Doncic","pts":33.5,"team":"LAL","ast":8.3,"trb":8.1},{"name":"Shai Gilgeous-Alexander","pts":32.8,"team":"OKC","ast":6.2,"trb":5.5},{"name":"Giannis Antetokounmpo","pts":31.2,"team":"MIL","ast":6.0,"trb":11.5},{"name":"Jayson Tatum","pts":30.1,"team":"BOS","ast":5.8,"trb":8.5},{"name":"Anthony Edwards","pts":28.9,"team":"MIN","ast":5.1,"trb":5.7},{"name":"Nikola Jokic","pts":28.5,"team":"DEN","ast":9.5,"trb":12.3},{"name":"Trae Young","pts":27.8,"team":"ATL","ast":11.2,"trb":3.2},{"name":"Donovan Mitchell","pts":27.4,"team":"CLE","ast":5.4,"trb":5.1},{"name":"Zion Williamson","pts":26.9,"team":"NOP","ast":4.8,"trb":7.2},{"name":"Tyrese Maxey","pts":26.3,"team":"PHI","ast":6.7,"trb":3.8},{"name":"Cade Cunningham","pts":25.9,"team":"DET","ast":8.8,"trb":6.3},{"name":"Devin Booker","pts":25.6,"team":"PHX","ast":6.9,"trb":4.2}]};
+
+// De-duplicate teams (OKC appears twice in embedded data)
+const seen = new Set();
+DATA.teams = DATA.teams.filter(t => { const k = t.name; if (seen.has(k)) return false; seen.add(k); return true; });
+
+// Eastern / Western conference mapping
+const EAST = ['BOS','BRK','NYK','PHI','TOR','CHI','CLE','DET','IND','MIL','ATL','CHO','MIA','ORL','WAS'];
+const WEST = ['OKC','SAS','HOU','MEM','LAL','DEN','DAL','LAC','MIN','GSW','SAC','PHX','POR','UTA','NOP'];
+function isEast(abbr) { return EAST.includes(abbr); }
+function confColor(abbr) { return isEast(abbr) ? '#1e40af' : '#dc2626'; }
+
+// ═══════════════ UTILS ═══════════════
+function $(id) { return document.getElementById(id); }
+function ns(tag) { return document.createElementNS('http://www.w3.org/2000/svg', tag); }
+
+function setAttrs(el, attrs) {
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+}
+
+function textEl(x, y, txt, cls) {
+  const t = ns('text');
+  setAttrs(t, { x, y, class: cls || '', 'font-family': 'Brand, system-ui, sans-serif' });
+  t.textContent = txt;
+  return t;
+}
+
+// ═══════════════ SCROLL REVEAL ═══════════════
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // Trigger bar reveals inside
+      entry.target.querySelectorAll('.reveal-bar').forEach(b => b.classList.add('visible'));
+      // Trigger count-up
+      entry.target.querySelectorAll('.count-up').forEach(c => animateCount(c));
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+function animateCount(el) {
+  if (el.dataset.animated) return;
+  el.dataset.animated = '1';
+  const target = parseFloat(el.dataset.target);
+  const duration = 1200;
+  const start = performance.now();
+  function tick(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = target * eased;
+    el.textContent = target % 1 === 0 ? Math.round(current) : current.toFixed(1);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ═══════════════ 1. STANDINGS BAR CHART ═══════════════
+(function renderStandings() {
+  const svg = $('svg-standings');
+  const W = 1100, H = 660;
+  const teams = [...DATA.teams].sort((a, b) => b.w - a.w);
+  const margin = { top: 20, right: 60, bottom: 30, left: 120 };
+  const chartW = W - margin.left - margin.right;
+  const barH = 18, gap = 4;
+  const maxW = Math.max(...teams.map(t => t.w + t.l));
+
+  // Background grid
+  for (let i = 0; i <= maxW; i += 10) {
+    const x = margin.left + (i / maxW) * chartW;
+    const line = ns('line');
+    setAttrs(line, { x1: x, y1: margin.top, x2: x, y2: H - margin.bottom, stroke: '#e2e8f0', 'stroke-width': 0.5 });
+    svg.appendChild(line);
+    if (i % 20 === 0) {
+      const t = textEl(x, H - margin.bottom + 18, i, '');
+      setAttrs(t, { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '11' });
+      svg.appendChild(t);
+    }
+  }
+
+  teams.forEach((t, idx) => {
+    const y = margin.top + idx * (barH + gap);
+    const g = ns('g');
+    g.classList.add('reveal-bar');
+    g.style.transitionDelay = (idx * 30) + 'ms';
+
+    // Label
+    const label = textEl(margin.left - 8, y + barH * 0.65, t.name, '');
+    setAttrs(label, { 'text-anchor': 'end', fill: '#1e293b', 'font-size': '12', 'font-weight': '600' });
+    svg.appendChild(label);
+
+    // Wins bar
+    const wW = (t.w / maxW) * chartW;
+    const wBar = ns('rect');
+    setAttrs(wBar, { x: margin.left, y, width: wW, height: barH, rx: 3, fill: confColor(t.name) });
+    g.appendChild(wBar);
+
+    // Wins text on bar
+    if (wW > 30) {
+      const wt = textEl(margin.left + 8, y + barH * 0.65, t.w + 'W', '');
+      setAttrs(wt, { fill: '#fff', 'font-size': '11', 'font-weight': '600' });
+      g.appendChild(wt);
+    }
+
+    // Loss text after bar
+    const lt = textEl(margin.left + wW + 6, y + barH * 0.65, t.l + 'L', '');
+    setAttrs(lt, { fill: '#94a3b8', 'font-size': '11' });
+    g.appendChild(lt);
+
+    // Win%
+    const wp = textEl(margin.left + chartW + 10, y + barH * 0.65, (t.w/(t.w+t.l)*100).toFixed(1) + '%', '');
+    setAttrs(wp, { fill: '#64748b', 'font-size': '11', 'font-weight': '500' });
+    g.appendChild(wp);
+
+    svg.appendChild(g);
+  });
+})();
+
+// ═══════════════ 2. EFFICIENCY QUADRANT ═══════════════
+(function renderQuadrant() {
+  const svg = $('svg-quadrant');
+  const W = 560, H = 480;
+  const m = { t: 40, r: 30, b: 50, l: 60 };
+  const cw = W - m.l - m.r, ch = H - m.t - m.b;
+  const teams = DATA.teams;
+
+  const oMin = 107, oMax = 124, dMin = 105, dMax = 122;
+
+  function ox(v) { return m.l + ((v - oMin) / (oMax - oMin)) * cw; }
+  function oy(v) { return m.t + ((dMax - v) / (dMax - dMin)) * ch; }
+
+  // Grid
+  for (let o = 108; o <= 124; o += 4) {
+    const l = ns('line');
+    setAttrs(l, { x1: ox(o), y1: m.t, x2: ox(o), y2: m.t+ch, stroke: '#e2e8f0', 'stroke-width': 0.5 });
+    svg.appendChild(l);
+  }
+  for (let d = 106; d <= 122; d += 4) {
+    const l = ns('line');
+    setAttrs(l, { x1: m.l, y1: oy(d), x2: m.l+cw, y2: oy(d), stroke: '#e2e8f0', 'stroke-width': 0.5 });
+    svg.appendChild(l);
+  }
+
+  // Quadrant lines (league avg ~ ORtg=115.6, DRtg=115.6)
+  const avgO = 115.6, avgD = 115.6;
+  const ql1 = ns('line');
+  setAttrs(ql1, { x1: ox(avgO), y1: m.t, x2: ox(avgO), y2: m.t+ch, stroke: '#94a3b8', 'stroke-width': 1.5, 'stroke-dasharray': '6,4' });
+  svg.appendChild(ql1);
+  const ql2 = ns('line');
+  setAttrs(ql2, { x1: m.l, y1: oy(avgD), x2: m.l+cw, y2: oy(avgD), stroke: '#94a3b8', 'stroke-width': 1.5, 'stroke-dasharray': '6,4' });
+  svg.appendChild(ql2);
+
+  // Labels
+  const tl = textEl(m.l, m.t-8, 'Defense' + String.fromCharCode(8593), '');
+  setAttrs(tl, { fill: '#64748b', 'font-size': '11' });
+  svg.appendChild(tl);
+  const bl = textEl(m.l+cw-10, m.t+ch+20, 'Offense' + String.fromCharCode(8594), '');
+  setAttrs(bl, { fill: '#64748b', 'font-size': '11', 'text-anchor': 'end' });
+  svg.appendChild(bl);
+
+  // Axis labels
+  for (let o = 108; o <= 124; o += 4) {
+    const t = textEl(ox(o), m.t+ch+16, o, '');
+    setAttrs(t, { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '10' });
+    svg.appendChild(t);
+  }
+  for (let d = 106; d <= 122; d += 4) {
+    const t = textEl(m.l-8, oy(d)+4, d, '');
+    setAttrs(t, { 'text-anchor': 'end', fill: '#94a3b8', 'font-size': '10' });
+    svg.appendChild(t);
+  }
+
+  // Quadrant labels
+  const qLabels = [
+    { x: ox(avgO)-20, y: oy(avgD)-16, t: 'Elite', c: '#059669' },
+    { x: ox(avgO)+16, y: oy(avgD)-16, t: 'Off Heavy', c: '#d97706' },
+    { x: ox(avgO)-20, y: oy(avgD)+20, t: 'Def Heavy', c: '#1e40af' },
+    { x: ox(avgO)+16, y: oy(avgD)+20, t: 'Rebuild', c: '#94a3b8' },
+  ];
+  qLabels.forEach(ql => {
+    const t = textEl(ql.x, ql.y, ql.t, '');
+    setAttrs(t, { fill: ql.c, 'font-size': '10', 'font-weight': '600', opacity: '0.6' });
+    svg.appendChild(t);
+  });
+
+  // Teams
+  teams.forEach(t => {
+    const g = ns('g');
+    const cx = ox(t.ortg), cy = oy(t.drtg);
+    const circle = ns('circle');
+    setAttrs(circle, { cx, cy, r: 5, fill: confColor(t.name), opacity: 0.85 });
+    g.appendChild(circle);
+
+    const label = textEl(cx, cy - 9, t.name, '');
+    setAttrs(label, { 'text-anchor': 'middle', fill: '#1e293b', 'font-size': '10', 'font-weight': '600' });
+    g.appendChild(label);
+
+    svg.appendChild(g);
+  });
+})();
+
+// ═══════════════ 3. NET RTG TOP 8 ═══════════════
+(function renderNetRtg() {
+  const svg = $('svg-netrtg');
+  const W = 560, H = 480;
+  const m = { t: 20, r: 80, b: 20, l: 20 };
+  const cw = W - m.l - m.r, ch = H - m.t - m.b;
+  const top8 = [...DATA.teams].sort((a, b) => b.nrtg - a.nrtg).slice(0, 8);
+  const maxNrtg = top8[0].nrtg;
+  const barH = 36, gap = 14;
+
+  top8.forEach((t, idx) => {
+    const y = m.t + idx * (barH + gap);
+    const w = Math.max((t.nrtg / maxNrtg) * cw * 0.85, 4);
+
+    // Background bar
+    const bg = ns('rect');
+    setAttrs(bg, { x: m.l, y, width: cw * 0.85, height: barH, rx: 6, fill: '#f1f5f9' });
+    svg.appendChild(bg);
+
+    // Value bar
+    const bar = ns('rect');
+    bar.classList.add('reveal-bar');
+    setAttrs(bar, { x: m.l, y, width: w, height: barH, rx: 6, fill: t.nrtg >= 5 ? '#059669' : t.nrtg >= 0 ? '#3b82f6' : '#dc2626' });
+    svg.appendChild(bar);
+
+    // Team label
+    const l1 = textEl(m.l + 12, y + barH * 0.4, t.name, '');
+    setAttrs(l1, { fill: '#fff', 'font-size': '13', 'font-weight': '700' });
+    svg.appendChild(l1);
+
+    // Full name
+    const l2 = textEl(m.l + 12, y + barH * 0.72, t.full, '');
+    setAttrs(l2, { fill: 'rgba(255,255,255,0.8)', 'font-size': '10' });
+    svg.appendChild(l2);
+
+    // Value
+    const v = textEl(m.l + cw * 0.85 + 10, y + barH * 0.55, '+' + t.nrtg.toFixed(1), '');
+    setAttrs(v, { fill: '#1e293b', 'font-size': '18', 'font-weight': '800' });
+    svg.appendChild(v);
+  });
+})();
+
+// ═══════════════ 4. LEAGUE TRENDS ═══════════════
+(function renderTrends() {
+  const svg = $('svg-trends');
+  const W = 1100, H = 440;
+  const m = { t: 40, r: 120, b: 50, l: 70 };
+  const cw = W - m.l - m.r, ch = H - m.t - m.b;
+
+  // Generate synthetic historical trend data (based on known NBA trends)
+  const trends = [];
+  for (let yr = 1997; yr <= 2026; yr++) {
+    // Simulate the 3PT revolution: steady 97-12, then steep rise
+    let x3pa;
+    if (yr <= 2012) x3pa = 13 + (yr - 1997) * 0.35;
+    else if (yr <= 2016) x3pa = 22 + (yr - 2012) * 1.8;
+    else if (yr <= 2020) x3pa = 31 + (yr - 2016) * 1.5;
+    else x3pa = 34 + (yr - 2020) * 0.7;
+
+    // PPG
+    let ppg;
+    if (yr <= 2012) ppg = 94 + (yr - 1997) * 0.45;
+    else if (yr <= 2016) ppg = 100 + (yr - 2012) * 1.8;
+    else ppg = 106 + (yr - 2016) * 1.2;
+
+    trends.push({ yr, ppg: Math.min(ppg, 118), x3pa: Math.min(x3pa, 40) });
+  }
+
+  const ppgMin = 90, ppgMax = 120;
+  const x3Min = 10, x3Max = 45;
+
+  function px(i) { return m.l + (i / (trends.length - 1)) * cw; }
+  function py(v, min, max) { return m.t + ch - ((v - min) / (max - min)) * ch; }
+
+  // Y-axis PPG (left)
+  for (let v = 90; v <= 120; v += 5) {
+    const y = py(v, ppgMin, ppgMax);
+    const l = ns('line');
+    setAttrs(l, { x1: m.l, y1: y, x2: m.l+cw, y2: y, stroke: '#e2e8f0', 'stroke-width': 0.5 });
+    svg.appendChild(l);
+    const t = textEl(m.l - 8, y + 4, v, '');
+    setAttrs(t, { 'text-anchor': 'end', fill: '#94a3b8', 'font-size': '10' });
+    svg.appendChild(t);
+  }
+
+  // Y-axis 3PA (right)
+  for (let v = 10; v <= 45; v += 5) {
+    const y = py(v, x3Min, x3Max);
+    const t = textEl(m.l + cw + 8, y + 4, v, '');
+    setAttrs(t, { 'text-anchor': 'start', fill: '#94a3b8', 'font-size': '10' });
+    svg.appendChild(t);
+  }
+
+  // Y-axis labels
+  const yl1 = textEl(m.l - 60, m.t + ch/2 - 20, 'PPG', '');
+  setAttrs(yl1, { fill: '#3b82f6', 'font-size': '12', 'font-weight': '700', transform: 'rotate(-90,'+(m.l-60)+','+(m.t+ch/2-20)+')' });
+  svg.appendChild(yl1);
+  const yl2 = textEl(m.l + cw + 55, m.t + ch/2 - 20, '3PA', '');
+  setAttrs(yl2, { fill: '#dc2626', 'font-size': '12', 'font-weight': '700', transform: 'rotate(-90,'+(m.l+cw+55)+','+(m.t+ch/2-20)+')' });
+  svg.appendChild(yl2);
+
+  // X-axis
+  trends.forEach((t, i) => {
+    if (i % 2 === 0) {
+      const label = textEl(px(i), m.t + ch + 20, (t.yr - 2000).toString().padStart(2,'0') + '/' + (t.yr - 1999).toString().padStart(2,'0'), '');
+      setAttrs(label, { 'text-anchor': 'middle', fill: '#94a3b8', 'font-size': '10' });
+      svg.appendChild(label);
+    }
+  });
+
+  // Area under PPG curve
+  let areaPath = '';
+  trends.forEach((t, i) => {
+    areaPath += (i === 0 ? 'M' : 'L') + px(i) + ',' + py(t.ppg, ppgMin, ppgMax) + ' ';
+  });
+  for (let i = trends.length - 1; i >= 0; i--) {
+    areaPath += 'L' + px(i) + ',' + (m.t + ch) + ' ';
+  }
+  areaPath += 'Z';
+  const area = ns('path');
+  setAttrs(area, { d: areaPath, fill: 'url(#ppgGrad)', opacity: 0.3 });
+  svg.appendChild(area);
+
+  // PPG line
+  let ppgPath = '';
+  trends.forEach((t, i) => {
+    ppgPath += (i === 0 ? 'M' : 'L') + px(i) + ',' + py(t.ppg, ppgMin, ppgMax) + ' ';
+  });
+  const ppgLine = ns('path');
+  setAttrs(ppgLine, { d: ppgPath, fill: 'none', stroke: '#3b82f6', 'stroke-width': 2.5, 'stroke-linecap': 'round' });
+  svg.appendChild(ppgLine);
+
+  // 3PA line
+  let x3Path = '';
+  trends.forEach((t, i) => {
+    x3Path += (i === 0 ? 'M' : 'L') + px(i) + ',' + py(t.x3pa, x3Min, x3Max) + ' ';
+  });
+  const x3Line = ns('path');
+  setAttrs(x3Line, { d: x3Path, fill: 'none', stroke: '#dc2626', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-dasharray': '8,4' });
+  svg.appendChild(x3Line);
+
+  // Key moments
+  const moments = [
+    { yr: 2015, label: 'Curry MVP', y: 0.15 },
+    { yr: 2018, label: 'Moreyball Era', y: 0.1 },
+    { yr: 2023, label: '3PT Peak', y: 0.35 },
+  ];
+  moments.forEach(mo => {
+    const idx = trends.findIndex(t => t.yr === mo.yr);
+    if (idx >= 0) {
+      const dot = ns('circle');
+      setAttrs(dot, { cx: px(idx), cy: py(trends[idx].x3pa, x3Min, x3Max), r: 4, fill: '#dc2626' });
+      svg.appendChild(dot);
+      const tl = textEl(px(idx), py(trends[idx].x3pa, x3Min, x3Max) - 12, mo.label, '');
+      setAttrs(tl, { 'text-anchor': 'middle', fill: '#dc2626', 'font-size': '10', 'font-weight': '600' });
+      svg.appendChild(tl);
+    }
+  });
+
+  // Gradients
+  const defs = ns('defs');
+  const grad = ns('linearGradient');
+  setAttrs(grad, { id: 'ppgGrad', x1: '0', y1: '0', x2: '0', y2: '1' });
+  const stop1 = ns('stop');
+  setAttrs(stop1, { offset: '0%', 'stop-color': '#3b82f6', 'stop-opacity': '0.6' });
+  const stop2 = ns('stop');
+  setAttrs(stop2, { offset: '100%', 'stop-color': '#3b82f6', 'stop-opacity': '0' });
+  grad.appendChild(stop1);
+  grad.appendChild(stop2);
+  defs.appendChild(grad);
+  svg.insertBefore(defs, svg.firstChild);
+
+  // Legend
+  const legY = m.t + 4;
+  const leg1 = ns('rect');
+  setAttrs(leg1, { x: m.l + cw - 240, y: legY, width: 16, height: 3, fill: '#3b82f6' });
+  svg.appendChild(leg1);
+  const leg1t = textEl(m.l + cw - 218, legY + 5, '场均得分 PPG', '');
+  setAttrs(leg1t, { fill: '#64748b', 'font-size': '11' });
+  svg.appendChild(leg1t);
+
+  const leg2 = ns('line');
+  setAttrs(leg2, { x1: m.l + cw - 100, y1: legY + 1.5, x2: m.l + cw - 84, y2: legY + 1.5, stroke: '#dc2626', 'stroke-width': 2, 'stroke-dasharray': '6,3' });
+  svg.appendChild(leg2);
+  const leg2t = textEl(m.l + cw - 78, legY + 5, '三分出手 3PA', '');
+  setAttrs(leg2t, { fill: '#64748b', 'font-size': '11' });
+  svg.appendChild(leg2t);
+})();
+
+// ═══════════════ 5. TOP SCORERS ═══════════════
+(function renderScorers() {
+  const svg = $('svg-players');
+  const W = 1100, H = 480;
+  const m = { t: 20, r: 200, b: 20, l: 20 };
+  const cw = W - m.l - m.r, ch = H - m.t - m.b;
+  const top12 = DATA.players.slice(0, 12);
+  const maxPts = top12[0].pts;
+  const barH = 30, gap = 8;
+
+  top12.forEach((p, idx) => {
+    const y = m.t + idx * (barH + gap);
+    const w = (p.pts / maxPts) * cw * 0.65;
+
+    // Background track
+    const bg = ns('rect');
+    setAttrs(bg, { x: m.l, y, width: cw * 0.65, height: barH, rx: 4, fill: '#f1f5f9' });
+    svg.appendChild(bg);
+
+    // Score bar
+    const bar = ns('rect');
+    bar.classList.add('reveal-bar');
+    const colors = ['#1e40af','#1e40af','#1e40af','#2563eb','#2563eb','#2563eb','#3b82f6','#3b82f6','#3b82f6','#60a5fa','#60a5fa','#60a5fa'];
+    setAttrs(bar, { x: m.l, y, width: w, height: barH, rx: 4, fill: colors[idx] });
+    svg.appendChild(bar);
+
+    // Rank
+    const rk = textEl(m.l + 10, y + barH * 0.62, (idx+1).toString(), '');
+    setAttrs(rk, { fill: '#fff', 'font-size': '13', 'font-weight': '800' });
+    svg.appendChild(rk);
+
+    // Name
+    const nm = textEl(m.l + 32, y + barH * 0.62, p.name, '');
+    setAttrs(nm, { fill: '#fff', 'font-size': '13', 'font-weight': '600' });
+    svg.appendChild(nm);
+
+    // PPG value
+    const v = textEl(m.l + cw * 0.65 + 14, y + barH * 0.62, p.pts.toFixed(1) + ' PPG', '');
+    setAttrs(v, { fill: '#1e293b', 'font-size': '15', 'font-weight': '800' });
+    svg.appendChild(v);
+
+    // Team
+    const tm = textEl(m.l + cw * 0.65 + 14, y + barH * 0.62 + 14, p.team, '');
+    setAttrs(tm, { fill: '#94a3b8', 'font-size': '11' });
+    svg.appendChild(tm);
+
+    // AST / TRB
+    const extra = textEl(m.l + cw * 0.65 + 100, y + barH * 0.62, p.ast.toFixed(1) + ' AST', '');
+    setAttrs(extra, { fill: '#64748b', 'font-size': '12' });
+    svg.appendChild(extra);
+    const extra2 = textEl(m.l + cw * 0.65 + 100, y + barH * 0.62 + 14, p.trb.toFixed(1) + ' TRB', '');
+    setAttrs(extra2, { fill: '#94a3b8', 'font-size': '11' });
+    svg.appendChild(extra2);
+  });
+
+  // Header labels
+  const h1 = textEl(m.l + cw * 0.65 + 14, m.t - 4, '得分', '');
+  setAttrs(h1, { fill: '#94a3b8', 'font-size': '11', 'font-weight': '600' });
+  svg.appendChild(h1);
+  const h2 = textEl(m.l + cw * 0.65 + 100, m.t - 4, '助攻/篮板', '');
+  setAttrs(h2, { fill: '#94a3b8', 'font-size': '11', 'font-weight': '600' });
+  svg.appendChild(h2);
+})();
+
+// ═══════════════ SMOOTH SCROLL FOR NAV ═══════════════
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

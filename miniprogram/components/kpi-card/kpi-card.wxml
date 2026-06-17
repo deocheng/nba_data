@@ -1,0 +1,6 @@
+<!-- components/kpi-card/kpi-card.wxml -->
+<view class="kpi-card" style="border-top: 4rpx solid {{color}};">
+  <view class="kpi-icon">{{icon}}</view>
+  <view class="kpi-value" style="color: {{color}};">{{displayValue}}</view>
+  <view class="kpi-title">{{title}}</view>
+</view>

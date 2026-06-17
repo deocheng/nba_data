@@ -1,0 +1,797 @@
+<!-- NBA Data Platform - UI Design Specification -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Data Platform - UI/UX Design Specification</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/WorkSans-Regular.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/WorkSans-Bold.ttf') format('truetype'); font-weight: 700; }
+@font-face { font-family: 'Mono'; src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #1e3a8a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --accent: #1e40af;
+  --accent-light: #3b82f6;
+  --accent-soft: #dbeafe;
+  --sidebar: #1e406f;
+  --sidebar-active: rgba(59,130,246,0.25);
+  --orange: #d97706;
+  --orange-light: #fbbf24;
+  --border: #dbeafe;
+  --shadow: rgba(30,58,138,0.06);
+  --rule: #e2e8f0;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+h1 { font-size: 2rem; font-weight: 700; color: #0f2b6d; margin-bottom: 0.3rem; letter-spacing: -0.01em; }
+.subtitle { color: var(--text-secondary); font-size: 1rem; margin-bottom: 2rem; }
+
+h2 {
+  font-size: 1.3rem; font-weight: 700; color: var(--accent);
+  margin: 3rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--accent-soft);
+}
+h3 { font-size: 1.05rem; font-weight: 700; margin: 2rem 0 0.8rem; color: #1e3a8a; }
+h4 { font-size: 0.9rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--text); }
+
+p { margin-bottom: 0.8rem; }
+strong { color: #1e3a8a; }
+
+code {
+  font-family: 'Mono', monospace;
+  font-size: 0.82em;
+  background: #eef2ff;
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+  color: var(--accent);
+}
+
+.color-swatch {
+  display: inline-block; width: 48px; height: 48px;
+  border-radius: 8px; border: 1px solid var(--rule);
+  margin-right: 0.5rem; vertical-align: middle;
+}
+
+.color-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.85rem; }
+.color-table th {
+  background: var(--accent-soft); color: var(--accent);
+  font-weight: 600; text-align: left; padding: 0.5rem 0.8rem;
+  border-bottom: 2px solid var(--border);
+}
+.color-table td {
+  padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+.color-table tr:hover td { background: #f8fafc; }
+
+.mono { font-family: 'Mono', monospace; font-size: 0.85em; }
+
+.component-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin: 1rem 0 1.5rem;
+}
+.component-card h4 { margin-top: 0; }
+
+.spec-list { list-style: none; padding: 0; }
+.spec-list li {
+  padding: 0.4rem 0; border-bottom: 1px solid var(--rule);
+  display: flex; align-items: flex-start; gap: 0.6rem;
+}
+.spec-list .key {
+  font-family: 'Mono', monospace; font-size: 0.8em;
+  color: var(--accent); min-width: 150px;
+  flex-shrink: 0;
+}
+.spec-list .val { color: var(--text-secondary); }
+
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.palette-item {
+  border: 1px solid var(--rule); border-radius: 10px;
+  padding: 1rem;
+  background: var(--surface);
+}
+.palette-item .swatches {
+  display: flex; gap: 0.5rem; margin-top: 0.6rem;
+}
+.palette-item .swatch {
+  width: 36px; height: 36px; border-radius: 6px;
+  position: relative; border: 1px solid rgba(0,0,0,0.08);
+}
+.palette-item .swatch::after {
+  content: attr(data-hex);
+  position: absolute; bottom: -18px; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Mono', monospace;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.callout {
+  border-left: 4px solid var(--accent);
+  padding: 0.8rem 1rem;
+  background: var(--accent-soft);
+  border-radius: 0 8px 8px 0;
+  margin: 1.2rem 0;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.footnote { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.2rem; }
+
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.property-card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 1rem;
+}
+.property-card .prop-name {
+  font-family: 'Mono', monospace;
+  font-size: 0.82em;
+  color: var(--accent);
+  font-weight: 600;
+}
+.property-card .prop-desc {
+  color: var(--text-secondary);
+  font-size: 0.85em;
+  margin-top: 0.3rem;
+}
+.property-card .prop-value {
+  font-family: 'Mono', monospace;
+  font-size: 0.8em;
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+}
+
+.type-scale tr td:first-child { font-family: 'Mono', monospace; white-space: nowrap; }
+
+figure { margin: 1.5rem 0; }
+figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600; }
+
+.nav-tree { margin: 1rem 0; }
+.nav-tree-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.4rem 0.8rem;
+  background: var(--sidebar);
+  color: #fff;
+  font-size: 0.85em;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+.nav-tree-item.active { background: var(--sidebar-active); }
+.nav-tree-item .icon { width: 16px; height: 16px; background: rgba(255,255,255,0.3); border-radius: 3px; }
+
+.footer { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.footer p { color: var(--text-muted); font-size: 0.78rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>NBA Data Platform</h1>
+<p class="subtitle">UI/UX 设计规范 &mdash; 颜色、排版、布局、组件、数据可视化</p>
+
+<div class="callout">
+  <strong>设计理念</strong>：优雅克制，数据优先。以深蓝侧边栏 + 浅色主体的双栏布局承载数据密集型仪表盘，Bento Grid 卡片化呈现多维数据。NBA 球队 Logo 作为视觉锚点嵌入排名列表和导航栏，避免过度装饰，让数据本身成为视觉焦点。
+  <br><strong>技术实现</strong>：Vite + TypeScript 模块化组件系统，ECharts 5.x 驱动全部图表，原生 CSS Variables 设计令牌，Intersection Observer 滚动入场动画，零框架依赖。
+</div>
+
+<!-- ============================================ -->
+<h2>1. 颜色系统</h2>
+
+<div class="palette-grid">
+  <div class="palette-item">
+    <strong>Primary · 主色调</strong>
+    <div class="swatches">
+      <div class="swatch" style="background:#1e3a8a" data-hex="#1E3A8A"></div>
+      <div class="swatch" style="background:#1e40af" data-hex="#1E40AF"></div>
+      <div class="swatch" style="background:#3b82f6" data-hex="#3B82F6"></div>
+      <div class="swatch" style="background:#dbeafe" data-hex="#DBEAFE"></div>
+    </div>
+  </div>
+  <div class="palette-item">
+    <strong>Sidebar · 侧边栏</strong>
+    <div class="swatches">
+      <div class="swatch" style="background:#1e406f" data-hex="#1E406F"></div>
+      <div class="swatch" style="background:#2d5aa0" data-hex="#2D5AA0"></div>
+      <div class="swatch" style="background:rgba(59,130,246,0.25)" data-hex="3B82F640"></div>
+    </div>
+  </div>
+  <div class="palette-item">
+    <strong>Accent · 强调色</strong>
+    <div class="swatches">
+      <div class="swatch" style="background:#d97706" data-hex="#D97706"></div>
+      <div class="swatch" style="background:#f59e0b" data-hex="#F59E0B"></div>
+    </div>
+  </div>
+  <div class="palette-item">
+    <strong>Surface · 界面底色</strong>
+    <div class="swatches">
+      <div class="swatch" style="background:#f8fafc" data-hex="#F8FAFC"></div>
+      <div class="swatch" style="background:#ffffff" data-hex="#FFFFFF"></div>
+      <div class="swatch" style="background:#e8edf5" data-hex="#E8EDF5"></div>
+    </div>
+  </div>
+</div>
+
+<table class="color-table">
+  <tr><th>变量名</th><th>色值</th><th>用途</th><th>场景</th></tr>
+  <tr><td><code>--color-primary</code></td><td><code>#1E3A8A</code></td><td>标题、重要文本</td><td>KPI 数值、section 标题、排名数字</td></tr>
+  <tr><td><code>--color-accent</code></td><td><code>#1E40AF</code></td><td>强调数字、按钮</td><td>场均得分、胜率、数据突出</td></tr>
+  <tr><td><code>--color-accent-light</code></td><td><code>#3B82F6</code></td><td>次要强调</td><td>3PT%、次要数据指标</td></tr>
+  <tr><td><code>--color-accent-soft</code></td><td><code>#DBEAFE</code></td><td>背景色、边框</td><td>卡片描边、图表辅助色、选中态</td></tr>
+  <tr><td><code>--color-sidebar</code></td><td><code>#1E406F</code></td><td>侧边栏底色</td><td>左侧导航栏、Footer 深色区</td></tr>
+  <tr><td><code>--color-orange</code></td><td><code>#D97706</code></td><td>排名 #1、Logo</td><td>得分王标记、OKC Thunder 标识</td></tr>
+  <tr><td><code>--color-text-secondary</code></td><td><code>#64748B</code></td><td>辅助文本</td><td>说明文字、球队缩写、年份标签</td></tr>
+  <tr><td><code>--color-text-muted</code></td><td><code>#94A3B8</code></td><td>弱化文本</td><td>Footer 版权、占位文字</td></tr>
+  <tr><td><code>--color-surface</code></td><td><code>#FFFFFF</code></td><td>卡片底色</td><td>所有数据卡片</td></tr>
+  <tr><td><code>--color-bg</code></td><td><code>#F8FAFC</code></td><td>页面底色</td><td>主内容区背景</td></tr>
+</table>
+
+<div class="callout">
+  <strong>设计决策</strong>：选择冷调深蓝而非 NBA 惯用的暖红色系，目的是让数据面板保持冷静专业的气质，避免视觉疲劳。橙色仅用于 Logo 和排名第一的金色标记，形成克制的高亮。
+</div>
+
+<!-- ============================================ -->
+<h2>2. 字体系统</h2>
+
+<table class="color-table type-scale">
+  <tr><th>角色</th><th>字体族</th><th>粗细</th><th>字号</th><th>应用场景</th></tr>
+  <tr><td>页面标题</td><td><code>Fira Code</code></td><td>Bold 700</td><td>26px</td><td>"Season Overview" 等主标题</td></tr>
+  <tr><td>区块标题</td><td><code>Fira Code</code></td><td>Bold 700</td><td>18px</td><td>"Performance Metrics" 等 section 标题</td></tr>
+  <tr><td>卡片标题</td><td><code>Fira Code</code></td><td>Bold 700</td><td>16px</td><td>"Scoring Leaders"、"Top Teams"</td></tr>
+  <tr><td>KPI 数值</td><td><code>Fira Code</code></td><td>Bold 700</td><td>32px</td><td>115.6、43.5 等核心数据</td></tr>
+  <tr><td>排名数字</td><td><code>Fira Code</code></td><td>Bold 700</td><td>18-20px</td><td>列表中的 1/2/3 排名</td></tr>
+  <tr><td>导航文字</td><td><code>Fira Sans</code></td><td>Medium 500</td><td>14px</td><td>Overview / Players / Teams / Trends</td></tr>
+  <tr><td>二级导航</td><td><code>Fira Sans</code></td><td>Regular 400</td><td>14px</td><td>非激活态导航项</td></tr>
+  <tr><td>球员姓名</td><td><code>Fira Sans</code></td><td>SemiBold 600</td><td>15px</td><td>得分榜球员名</td></tr>
+  <tr><td>球队名称</td><td><code>Fira Sans</code></td><td>SemiBold 600</td><td>14px</td><td>球队排名中的队名</td></tr>
+  <tr><td>数据标签</td><td><code>Fira Code</code></td><td>Bold 600</td><td>10-12px</td><td>KPI 标签、图表坐标轴</td></tr>
+  <tr><td>辅助说明</td><td><code>Fira Sans</code></td><td>Regular 400</td><td>11-13px</td><td>"League Avg"、搜索框占位</td></tr>
+</table>
+
+<div class="callout">
+  <strong>设计决策</strong>：双字体策略 —— <code>Fira Code</code> 承担所有数据展示（等宽特性让数字列天然对齐），<code>Fira Sans</code> 承担界面文字。两者出自同一字体家族，视觉统一且现代感强。
+</div>
+
+<!-- ============================================ -->
+<h2>3. 球队 Logo 资产</h2>
+
+<h3>3.1 来源与格式</h3>
+
+<table class="color-table">
+  <tr><th>项目</th><th>详情</th></tr>
+  <tr><td>SVG 源</td><td><code>NBAlogo/*.svg</code> — 30 支球队 + NBA 主 Logo，共 31 个矢量文件</td></tr>
+  <tr><td>PNG 输出</td><td><code>NBAlogo/png/*.png</code> — 已转换 10 个关键队 Logo + NBA Logo，200×200px</td></tr>
+  <tr><td>转换工具</td><td>Node.js <code>sharp</code> (convert_logos.cjs) — 保留透明度，适配 Ardot 上传</td></tr>
+  <tr><td>格式化命名</td><td>全部小写缩写：<code>bos.png</code>, <code>lal.png</code>, <code>gsw.svg</code> 等</td></tr>
+</table>
+
+<h3>3.2 已转换 PNG 清单</h3>
+
+<div class="palette-grid">
+  <div class="palette-item">
+    <strong>东部球队 (5)</strong>
+    <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.8;">
+      <code>bos</code> Celtics &nbsp; <code>cle</code> Cavaliers<br>
+      <code>mil</code> Bucks &nbsp; <code>orl</code> Magic<br>
+      <code>nba</code> NBA (主 Logo)
+    </div>
+  </div>
+  <div class="palette-item">
+    <strong>西部球队 (5)</strong>
+    <div style="font-size:0.85rem;color:var(--text-secondary);margin-top:0.5rem;line-height:1.8;">
+      <code>den</code> Nuggets &nbsp; <code>hou</code> Rockets<br>
+      <code>lal</code> Lakers &nbsp; <code>min</code> Timberwolves<br>
+      <code>okc</code> Thunder
+    </div>
+  </div>
+</div>
+
+<div class="callout">
+  <strong>待扩展</strong>：剩余 21 支球队 SVG 已就绪，按需运行 <code>NBAlogo/convert_logos.cjs</code> 批量转换。Ardot 支持直接上传 PNG（200×200px 最佳），SVG 需预转为 PNG 后上传。
+</div>
+
+<h3>3.3 Logo 使用位置</h3>
+
+<table class="color-table">
+  <tr><th>位置</th><th>尺寸</th><th>数量</th><th>说明</th></tr>
+  <tr><td>侧边栏顶部</td><td>40×40px</td><td>1</td><td>NBA 主 Logo，品牌标识</td></tr>
+  <tr><td>得分榜行</td><td>28×28px</td><td>5</td><td>球员所在球队 Logo，排名数字前</td></tr>
+  <tr><td>球队排名行</td><td>28×28px</td><td>5</td><td>球队 Logo，排名数字前</td></tr>
+  <tr><td>防守效率行</td><td>28×28px</td><td>5</td><td>球队 Logo，排名数字前</td></tr>
+  <tr><td><strong>合计</strong></td><td></td><td><strong>16</strong></td><td>含主 Logo 1 + 球队 Logo 15</td></tr>
+</table>
+
+<h3>3.4 Ardot 画布节点映射</h3>
+
+<div class="callout">
+  <strong>画布节点 ID 范围</strong>：<code>16:1</code> ~ <code>16:15</code>，共 15 个球队 Logo 节点（28×28px），通过 <code>upload_images</code> 批量上传。侧边栏 NBA Logo 节点 <code>2:5</code>（40×40px）。
+</div>
+
+<h3>3.5 Logo 缩写映射规则</h3>
+
+<ul class="spec-list">
+  <li><span class="key">通用规则</span><span class="val">数据库缩写 → 小写文件名（BOS→bos, LAL→lal）</span></li>
+  <li><span class="key">特殊映射</span><span class="val">PHO→phx, CHO→cha, BRK→bkn, NOP→nop, SAS→sas</span></li>
+  <li><span class="key">历史注意</span><span class="val">NJN（新泽西 Nets）已退，现用 BRK→bkn</span></li>
+  <li><span class="key">前端使用</span><span class="val"><code>/static/logos/{abbr}.png</code> 路径引用</span></li>
+</ul>
+
+<!-- ============================================ -->
+<h2>4. 布局系统</h2>
+
+<h3>4.1 页面骨架</h3>
+
+<table class="color-table">
+  <tr><th>区域</th><th>宽度</th><th>高度</th><th>说明</th></tr>
+  <tr><td>页面</td><td>1440px</td><td>1700px</td><td>整体画布，Horizontal 布局</td></tr>
+  <tr><td>侧边栏</td><td>220px</td><td>Fill (100%)</td><td>深蓝底色，Vertical 布局</td></tr>
+  <tr><td>主内容区</td><td>Fill (1220px)</td><td>Fill (100%)</td><td>浅色底色，Vertical 布局</td></tr>
+  <tr><td>顶部栏</td><td>Fill</td><td>48px</td><td>标题 + 搜索 + 刷新</td></tr>
+</table>
+
+<h3>4.2 间距规范</h3>
+
+<ul class="spec-list">
+  <li><span class="key">页面内边距</span><span class="val">32px (主内容区左右 + 上)</span></li>
+  <li><span class="key">侧边栏内边距</span><span class="val">24px</span></li>
+  <li><span class="key">区段间距</span><span class="val">24px (各 section 之间)</span></li>
+  <li><span class="key">卡片间距</span><span class="val">20px (KPI 卡片 / 图表网格)</span></li>
+  <li><span class="key">卡片内边距</span><span class="val">24px (数据卡片) / 20px (KPI 卡片)</span></li>
+  <li><span class="key">卡片内部元素间距</span><span class="val">16px (标题→内容) / 6px (KPI 标签→数值)</span></li>
+  <li><span class="key">导航项间距</span><span class="val">2px (垂直导航项之间)</span></li>
+  <li><span class="key">列表行间距</span><span class="val">2px (得分榜/球队排名行)</span></li>
+  <li><span class="key">列表行高度</span><span class="val">52px</span></li>
+  <li><span class="key">图表区高度</span><span class="val">420px (主内容网格) / 400px (高级分析) / 360px (历史趋势)</span></li>
+</ul>
+
+<h3>4.3 圆角规范</h3>
+
+<ul class="spec-list">
+  <li><span class="key">卡片</span><span class="val">cornerRadius: 20</span></li>
+  <li><span class="key">导航项</span><span class="val">cornerRadius: 10</span></li>
+  <li><span class="key">列表行</span><span class="val">cornerRadius: 12</span></li>
+  <li><span class="key">搜索框 / 按钮</span><span class="val">cornerRadius: 10</span></li>
+  <li><span class="key">柱状图条</span><span class="val">cornerRadius: 4-8</span></li>
+  <li><span class="key">徽章 (Badge)</span><span class="val">cornerRadius: 12</span></li>
+  <li><span class="key">头像 / 图标</span><span class="val">cornerRadius: 16 (圆形)</span></li>
+</ul>
+
+<!-- ============================================ -->
+<h2>5. 组件规范</h2>
+
+<div class="component-card">
+<h4>5.1 KPI 卡片</h4>
+<ul class="spec-list">
+  <li><span class="key">布局</span><span class="val">Vertical，等宽填充 (fill_container)</span></li>
+  <li><span class="key">高度</span><span class="val">110px，内边距 20px</span></li>
+  <li><span class="key">标签</span><span class="val">12px / Fira Code Bold / #64748B</span></li>
+  <li><span class="key">数值</span><span class="val">32px / Fira Code Bold / #1E3A8A</span></li>
+  <li><span class="key">副标题</span><span class="val">11px / Fira Sans Regular / #64748B</span></li>
+  <li><span class="key">阴影</span><span class="val">DROP_SHADOW: offset(0,4) radius:12 color:#1E3A8A@6%</span></li>
+  <li><span class="key">描边</span><span class="val">#DBEAFE, 1px</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.2 数据卡片 (通用)</h4>
+<ul class="spec-list">
+  <li><span class="key">布局</span><span class="val">Vertical，内边距 24px，gap 16px</span></li>
+  <li><span class="key">头部</span><span class="val">标题左对齐 + 徽章右对齐，高 28px</span></li>
+  <li><span class="key">标题</span><span class="val">16px / Fira Code Bold / #1E3A8A</span></li>
+  <li><span class="key">徽章</span><span class="val">高 24px，内边距 6px，蓝底白字</span></li>
+  <li><span class="key">描边</span><span class="val">#DBEAFE 1px</span></li>
+  <li><span class="key">阴影</span><span class="val">同 KPI 卡片</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.3 排名列表行 (含 Logo)</h4>
+<ul class="spec-list">
+  <li><span class="key">高度</span><span class="val">52px，内边距 10px，gap 12px</span></li>
+  <li><span class="key">交替底色</span><span class="val">偶数行 #F8FAFC，奇数行透明</span></li>
+  <li><span class="key">Logo</span><span class="val">28×28px，圆角 6px，排名数字前</span></li>
+  <li><span class="key">排名 #1</span><span class="val">20px / Fira Code Bold / #D97706</span></li>
+  <li><span class="key">排名 #2-#5</span><span class="val">20px / Fira Code Bold / #64748B</span></li>
+  <li><span class="key">名称</span><span class="val">15px / Fira Sans SemiBold / #1E3A8A</span></li>
+  <li><span class="key">数值</span><span class="val">18px / Fira Code Bold / #1E40AF，右对齐</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.4 导航栏 (nav.ts)</h4>
+<ul class="spec-list">
+  <li><span class="key">侧边栏宽</span><span class="val">220px，深蓝 #1E406F</span></li>
+  <li><span class="key">Logo 区</span><span class="val">40×40px NBA 主 Logo (png/nba.png)，圆角 8px</span></li>
+  <li><span class="key">激活态</span><span class="val">蓝色半透明底 rgba(59,130,246,0.25) + 白色文字</span></li>
+  <li><span class="key">非激活态</span><span class="val">透明底 + 白色 75% 透明度文字</span></li>
+  <li><span class="key">导航项高</span><span class="val">40px，内边距 10px，圆角 10px</span></li>
+  <li><span class="key">TS 方法</span><span class="val"><code>renderSidebar(container)</code> 渲染 + <code>setActiveNav(currentPath)</code> 切换活跃态</span></li>
+  <li><span class="key">页面索引</span><span class="val">Overview → Players → Teams → Trends，对应路径 / /players /teams /trends</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.5 数据卡片 (data-card.ts)</h4>
+<ul class="spec-list">
+  <li><span class="key">职责</span><span class="val">统一卡片包装器，含标题、Badge、副标题、图表/列表容器</span></li>
+  <li><span class="key">参数</span><span class="val"><code>{id, title, badge?, subtitle?}</code> — 全部可选</span></li>
+  <li><span class="key">Badge</span><span class="val">蓝底白字圆角标签，高度 24px，内边距 6px-12px</span></li>
+  <li><span class="key">数据区</span><span class="val">Flex column，gap 16px，接收子元素注入</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.6 搜索框 (search.ts)</h4>
+<ul class="spec-list">
+  <li><span class="key">宽度</span><span class="val">260px，高 38px</span></li>
+  <li><span class="key">底色</span><span class="val">#E8EDF5，圆角 10px</span></li>
+  <li><span class="key">防抖</span><span class="val">300ms 输入延迟，触发 <code>onSearch</code> 回调</span></li>
+  <li><span class="key">占位文字</span><span class="val">13px / Fira Sans Regular / #64748B</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.7 页脚 (footer.ts)</h4>
+<ul class="spec-list">
+  <li><span class="key">高度</span><span class="val">36px，水平居中</span></li>
+  <li><span class="key">文字</span><span class="val">12px / Fira Sans Regular / #94A3B8</span></li>
+  <li><span class="key">内容</span><span class="val">"NBA Analytics · Data updated: 2025-26 Season · Built with WorkBuddy"</span></li>
+  <li><span class="key">链接</span><span class="val">GitHub / 设计规范 可配置链接</span></li>
+</ul>
+</div>
+
+<div class="component-card">
+<h4>5.8 骨架屏 (skeleton.ts)</h4>
+<ul class="spec-list">
+  <li><span class="key">模式</span><span class="val">kpi / card / chart / list 四种形态</span></li>
+  <li><span class="key">kpi</span><span class="val">标签条(80px) + 数值条(120px)，间距 6px</span></li>
+  <li><span class="key">card</span><span class="val">标题条(160px) + 矩形块(100%填充)</span></li>
+  <li><span class="key">chart</span><span class="val">标题条 + 420px 矩形区域</span></li>
+  <li><span class="key">list</span><span class="val">N 行交替底色条 (52px 行高)</span></li>
+  <li><span class="key">动画</span><span class="val">CSS gradient-shift pulse，1.5s 循环</span></li>
+  <li><span class="key">自动隐藏</span><span class="val">kpi 800ms / card 1200ms 延迟后淡出</span></li>
+</ul>
+</div>
+
+<!-- ============================================ -->
+<h2>6. 数据可视化规范</h2>
+
+<h3>6.0 ECharts 集成体系</h3>
+
+<table class="color-table">
+  <tr><th>文件</th><th>用途</th><th>类型</th></tr>
+  <tr><td><code>src/charts/theme.ts</code></td><td>全局 ECharts 主题配置</td><td>颜色/字体/网格/坐标轴</td></tr>
+  <tr><td><code>src/charts/standings.ts</code></td><td>球队战绩排行</td><td>横向条形图（东西部双色）</td></tr>
+  <tr><td><code>src/charts/scorers.ts</code></td><td>得分榜 Top N</td><td>渐变蓝柱状图 + 球队标签</td></tr>
+  <tr><td><code>src/charts/trends.ts</code></td><td>联盟历史趋势</td><td>双 Y 轴折线（PPG + 3PA）</td></tr>
+  <tr><td><code>src/charts/efficiency.ts</code></td><td>PER vs USG% 象限</td><td>散点图 + 四象限分割线</td></tr>
+  <tr><td><code>src/charts/radar.ts</code></td><td>球员对比雷达图</td><td>雷达图（球员 vs 联盟平均）</td></tr>
+</table>
+
+<div class="callout">
+  <strong>图表渲染策略</strong>：所有图表通过 <code>echarts.init(dom)</code> 创建实例，配置 <code>resize</code> 监听器，由 Intersection Observer 统一管理入场时机。图表容器使用 <code>.chart-container</code> CSS class，最小高度 360-500px。
+</div>
+
+<h3>6.1 雷达图 (Player Comparison)</h3>
+<ul class="spec-list">
+  <li><span class="key">维度</span><span class="val">PTS / AST / REB / STL / BLK / FG%</span></li>
+  <li><span class="key">数据点</span><span class="val">10x10px 圆点，蓝色 #1E3A8A (球员) / 橙色 #D97706 (联盟平均)</span></li>
+  <li><span class="key">轴标签</span><span class="val">10px / Fira Code Bold / #64748B</span></li>
+  <li><span class="key">图例</span><span class="val">8px 圆点 + 11px 文字，水平排列</span></li>
+  <li><span class="key">底图</span><span class="val">浅蓝圆角 #F8FAFC</span></li>
+</ul>
+
+<h3>6.2 条形图 (Shooting Efficiency)</h3>
+<ul class="spec-list">
+  <li><span class="key">布局</span><span class="val">标签(56px) + 进度条(fill) + 数值(54px)，行高 60px</span></li>
+  <li><span class="key">背景条</span><span class="val">16px 高，圆角 8px，#E8EDF5</span></li>
+  <li><span class="key">渐变</span><span class="val">LINEAR_GRADIENT，蓝→浅蓝 / 蓝→橙 / 橙→金 (按指标区分)</span></li>
+  <li><span class="key">指标</span><span class="val">FG%(蓝), 3PT%(浅蓝), eFG%(蓝橙), TS%(橙)</span></li>
+  <li><span class="key">交替行底色</span><span class="val">同排名列表规则</span></li>
+</ul>
+
+<h3>6.3 柱状图 (Scoring Evolution)</h3>
+<ul class="spec-list">
+  <li><span class="key">X 轴</span><span class="val">赛季年份 (17-26)，10px / Fira Code Medium / #64748B</span></li>
+  <li><span class="key">柱宽</span><span class="val">44px，间距约 6px，圆角 4px</span></li>
+  <li><span class="key">历史年份</span><span class="val">灰蓝色渐变 (浅→深年代递进)</span></li>
+  <li><span class="key">当前赛季</span><span class="val">蓝色高亮 #3B82F6</span></li>
+  <li><span class="key">趋势线</span><span class="val">橙色半透明细线跨柱顶连接</span></li>
+  <li><span class="key">底图</span><span class="val">#F8FAFC 圆角区域</span></li>
+</ul>
+
+<h3>6.4 排行榜表格</h3>
+<ul class="spec-list">
+  <li><span class="key">列宽</span><span class="val">排名(24px) + 名称(fill) + 数值(56-60px 右对齐)</span></li>
+  <li><span class="key">交替行底色</span><span class="val">白色 / #F8FAFC</span></li>
+  <li><span class="key">高度</span><span class="val">每行 52px，间距 2px</span></li>
+  <li><span class="key">排名 #1</span><span class="val">金色 #D97706，其余灰 #64748B</span></li>
+</ul>
+
+<h3>6.5 散点图 (PER vs USG% 效率象限)</h3>
+<ul class="spec-list">
+  <li><span class="key">X 轴</span><span class="val">USG% (使用率)，Y 轴 PER (效率值)</span></li>
+  <li><span class="key">象限分割</span><span class="val">灰色虚线 MarkLine 在 USG% 中位数 + PER 中位数处</span></li>
+  <li><span class="key">象限标签</span><span class="val">高PER低USG(高效) / 高PER高USG(核心) / 低PER低USG(角色) / 低PER高USG(低效)</span></li>
+  <li><span class="key">散点</span><span class="val">8px 圆点，蓝色 #3B82F6 透明度 60%</span></li>
+  <li><span class="key">Tooltip</span><span class="val">球员名 + 球队 + PER + USG%</span></li>
+</ul>
+
+<h3>6.6 横向条形图 (球队战绩排行)</h3>
+<ul class="spec-list">
+  <li><span class="key">数据</span><span class="val">W-L 战绩，胜率降序排列</span></li>
+  <li><span class="key">颜色</span><span class="val">东部 #3B82F6 / 西部 #DC2626，败场段浅灰 #DBEAFE</span></li>
+  <li><span class="key">条高</span><span class="val">24px，圆角 4px，行间距 4px</span></li>
+  <li><span class="key">标签</span><span class="val">队名左侧 + 战绩右侧 (W-L, PCT)</span></li>
+</ul>
+
+<!-- ============================================ -->
+<h2>7. 动画系统</h2>
+
+<h3>7.1 滚动入场 (Intersection Observer)</h3>
+
+<table class="color-table">
+  <tr><th>文件</th><th>功能</th><th>配置</th></tr>
+  <tr><td><code>src/animation/observer.ts</code></td><td>IO 统一管理</td><td>threshold: 0.15, rootMargin: 0px 0px -50px 0px</td></tr>
+  <tr><td><code>src/animation/count-up.ts</code></td><td>数字跳跃动画</td><td>easeOutCubic, duration 800ms, 目标值渐进</td></tr>
+  <tr><td><code>src/animation/chart-enter.ts</code></td><td>图表入场 + resize</td><td>滚动到 chart-container 时触发 echarts.resize()</td></tr>
+</table>
+
+<h3>7.2 入场动画规格</h3>
+
+<ul class="spec-list">
+  <li><span class="key">KPI 数字</span><span class="val">count-up 缓动 0.8s，从 0 递增至目标值，IO 触发</span></li>
+  <li><span class="key">卡片淡入</span><span class="val">opacity 0→1 + translateY(20px→0)，duration 0.6s ease-out</span></li>
+  <li><span class="key">图表容器</span><span class="val">IO 阈值 0.15 触发，交错延迟 50ms per chart</span></li>
+  <li><span class="key">骨架屏消失</span><span class="val">kpi 800ms / card 1200ms 延迟后 fadeOut</span></li>
+  <li><span class="key">Hero 首屏</span><span class="val">fadeUp 0.8s ease-out，页面加载即触发</span></li>
+</ul>
+
+<h3>7.3 CSS 动画类</h3>
+
+<table class="color-table">
+  <tr><th>Class</th><th>效果</th><th>时长</th></tr>
+  <tr><td><code>.fade-up</code></td><td>opacity 0→1 + translateY(20→0)</td><td>0.6s</td></tr>
+  <tr><td><code>.fade-in</code></td><td>opacity 0→1</td><td>0.5s</td></tr>
+  <tr><td><code>.scale-in</code></td><td>scale(0.95→1) + opacity 0→1</td><td>0.4s</td></tr>
+  <tr><td><code>.skeleton-pulse</code></td><td>渐变位移 pulse</td><td>1.5s 循环</td></tr>
+  <tr><td><code>.stagger-*</code></td><td>animation-delay 交错</td><td>30ms × n</td></tr>
+</table>
+
+<div class="callout">
+  <strong>性能约束</strong>：所有动画仅使用 <code>opacity</code> 和 <code>transform</code>，触发 GPU 合成层，避免 layout/paint 重计算。IO unobserve 在首次触发后立即执行，防止重复入场。
+</div>
+
+<!-- ============================================ -->
+<h2>8. 交互状态</h2>
+
+<table class="color-table">
+  <tr><th>元素</th><th>Normal</th><th>Hover</th><th>Active</th></tr>
+  <tr>
+    <td>导航项</td>
+    <td>透明底 + 白字 75%</td>
+    <td>蓝底 15% + 白字</td>
+    <td>蓝底 25% + 白字 100%</td>
+  </tr>
+  <tr>
+    <td>搜索框</td>
+    <td>#E8EDF5 底</td>
+    <td>#DBEAFE 底 + border</td>
+    <td>白色底 + 蓝 border</td>
+  </tr>
+  <tr>
+    <td>刷新按钮</td>
+    <td>#E8EDF5 底</td>
+    <td>#DBEAFE 底</td>
+    <td>蓝色底 #1E40AF</td>
+  </tr>
+  <tr>
+    <td>列表行</td>
+    <td>白 / #F8FAFC (交替)</td>
+    <td>#DBEAFE 20%</td>
+    <td>-</td>
+  </tr>
+  <tr>
+    <td>KPI 卡片</td>
+    <td>白底 + 阴影</td>
+    <td>阴影加深</td>
+    <td>-</td>
+  </tr>
+</table>
+
+<!-- ============================================ -->
+<h2>9. 页面结构 &amp; 导航</h2>
+
+<h3>9.1 导航层级</h3>
+
+<div style="background:var(--sidebar); border-radius:12px; padding:1.5rem; margin:1rem 0;">
+  <div style="display:flex; align-items:center; gap:10px; margin-bottom:1.5rem;">
+    <span style="color:white; font-weight:bold; font-size:18px;">NBA Analytics</span>
+  </div>
+  <div class="nav-tree">
+    <div class="nav-tree-item active"><span class="icon"></span> Overview</div>
+    <div class="nav-tree-item"><span class="icon"></span> Players</div>
+    <div class="nav-tree-item"><span class="icon"></span> Teams</div>
+    <div class="nav-tree-item"><span class="icon"></span> Trends</div>
+  </div>
+</div>
+
+<h3>9.2 页面规划 (当前 v2)</h3>
+
+<table class="color-table">
+  <tr><th>页面</th><th>HTML</th><th>TS 模块</th><th>核心内容</th><th>数据源</th></tr>
+  <tr>
+    <td><strong>Overview 仪表盘</strong></td>
+    <td><code>dashboard.html</code></td>
+    <td><code>src/pages/dashboard.ts</code></td>
+    <td>KPI×4 + 得分榜 Top 5 + 球队战绩 Top 5</td>
+    <td>player_per_game, team_totals, league_averages</td>
+  </tr>
+  <tr>
+    <td><strong>Players 球员</strong></td>
+    <td><code>players.html</code></td>
+    <td><code>src/pages/players.ts</code></td>
+    <td>雷达图 + PER/USG% 象限 + 投篮效率</td>
+    <td>player_per_game, player_advanced, player_shooting</td>
+  </tr>
+  <tr>
+    <td><strong>Teams 球队</strong></td>
+    <td><code>teams.html</code></td>
+    <td><code>src/pages/teams.ts</code></td>
+    <td>战绩排行 + 攻防象限 + 防守效率</td>
+    <td>team_stats_per_game, team_totals</td>
+  </tr>
+  <tr>
+    <td><strong>Trends 趋势</strong></td>
+    <td><code>trends.html</code></td>
+    <td><code>src/pages/trends.ts</code></td>
+    <td>PPG + 3PA 趋势双 Y 轴折线 + 子图</td>
+    <td>league_averages (多赛季)</td>
+  </tr>
+  <tr>
+    <td><strong>Index 入口</strong></td>
+    <td><code>index.html</code></td>
+    <td>-</td>
+    <td>自动跳转 Overview</td>
+    <td>-</td>
+  </tr>
+</table>
+
+<h3>9.3 后续迭代预留</h3>
+
+<table class="color-table">
+  <tr><th>页面</th><th>描述</th><th>优先级</th></tr>
+  <tr><td>Player Detail</td><td>球员详情页：生涯曲线、投篮热图、进阶数据</td><td>P1</td></tr>
+  <tr><td>Team Comparison</td><td>球队横向对比：双队雷达图、Head-to-Head</td><td>P1</td></tr>
+  <tr><td>Game Log</td><td>赛程 &amp; 逐场数据：日期筛选、胜负走势</td><td>P2</td></tr>
+  <tr><td>Advanced Filter</td><td>全局数据筛选：赛季、位置、球队、指标维度</td><td>P2</td></tr>
+  <tr><td>Export</td><td>数据导出：CSV/JSON 下载，图表另存</td><td>P3</td></tr>
+  <tr><td>Dark Mode</td><td>暗色主题：全局切换，图表配色适配</td><td>P3</td></tr>
+</table>
+
+<!-- ============================================ -->
+<h2>10. 技术实现参考</h2>
+
+<h3>10.1 技术栈</h3>
+
+<table class="color-table">
+  <tr><th>维度</th><th>方案</th><th>说明</th></tr>
+  <tr><td>构建工具</td><td><strong>Vite 6.x</strong></td><td>TypeScript + CSS 原生支持，HMR 开发，5 页面多入口</td></tr>
+  <tr><td>图表库</td><td><strong>ECharts 5.x</strong></td><td>6 种图表类型：雷达图、柱状图、散点图、条形图、折线图、双 Y 轴</td></tr>
+  <tr><td>CSS 方案</td><td><strong>原生 CSS Variables</strong></td><td>设计令牌层 tokens.css，8 个 CSS 文件模块化加载</td></tr>
+  <tr><td>字体</td><td><strong>Google Fonts</strong></td><td>Fira Code (数据) + Fira Sans (界面)，base.css 统一引入</td></tr>
+  <tr><td>动画</td><td><strong>Intersection Observer + CSS Transitions</strong></td><td>零依赖，GPU 加速，仅用 opacity + transform</td></tr>
+  <tr><td>布局</td><td><strong>CSS Grid + Flexbox</strong></td><td>220px 侧边栏 + 自适应主内容区 Bento Grid</td></tr>
+  <tr><td>数据接口</td><td><strong>Flask REST API → PostgreSQL</strong></td><td>统一 JSON <code>{code, message, data}</code>，5 个 dashboard 端点</td></tr>
+  <tr><td>Logo 资源</td><td><code>NBAlogo/png/*.png</code></td><td>sharp SVG→PNG 200×200px → <code>/static/logos/{abbr}.png</code></td></tr>
+  <tr><td>响应式</td><td>桌面优先 1440px</td><td>最小 1024px，移动端后续适配</td></tr>
+</table>
+
+<h3>10.2 项目目录结构</h3>
+
+<div class="component-card" style="font-family: 'Mono', monospace; font-size: 0.82em; line-height: 1.9; color: var(--text-secondary);">
+C:\autopick\AutoPick\nba_data\<br>
+├── <strong>dashboard.html</strong> &nbsp; Overview 仪表盘 (Vite 入口)<br>
+├── <strong>players.html</strong> &nbsp;&nbsp;&nbsp; Players 球员页 (Vite 入口)<br>
+├── <strong>teams.html</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Teams 球队页 (Vite 入口)<br>
+├── <strong>trends.html</strong> &nbsp;&nbsp;&nbsp;&nbsp; Trends 趋势页 (Vite 入口)<br>
+├── <strong>index.html</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 入口重定向<br>
+├── package.json / tsconfig.json / vite.config.ts<br>
+├── <strong>app.py</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Flask 后端 (6 API + 5 页面路由)<br>
+├── <strong>src/</strong><br>
+│&nbsp;&nbsp; ├── <strong>main.ts</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 全局入口 + 主题初始化<br>
+│&nbsp;&nbsp; ├── <strong>theme.ts</strong> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 浅色/暗色主题切换<br>
+│&nbsp;&nbsp; ├── <strong>api/</strong>index.ts &nbsp;&nbsp;&nbsp;&nbsp; API 数据服务层<br>
+│&nbsp;&nbsp; ├── <strong>styles/</strong><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── tokens.css &nbsp;&nbsp;&nbsp; CSS 设计变量<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── reset.css &nbsp;&nbsp;&nbsp;&nbsp; 浏览器重置<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── layout.css &nbsp;&nbsp;&nbsp; 220px 侧边栏 + Grid 布局<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── fonts.css &nbsp;&nbsp;&nbsp;&nbsp; Google Fonts 加载<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── components.css 组件样式<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── charts.css &nbsp;&nbsp;&nbsp; 图表容器 + 骨架<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── theme-dark.css &nbsp;暗色主题变量<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── base.css &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 样式整合入口<br>
+│&nbsp;&nbsp; ├── <strong>components/</strong><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── nav.ts &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 侧边栏导航<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── kpi-card.ts &nbsp;&nbsp;&nbsp; KPI 卡片<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── data-card.ts &nbsp;&nbsp;数据卡片包装器<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── ranking-list.ts 排名列表<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── search.ts &nbsp;&nbsp;&nbsp;&nbsp; 搜索框<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── footer.ts &nbsp;&nbsp;&nbsp;&nbsp;页脚<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── skeleton.ts &nbsp;&nbsp;骨架屏<br>
+│&nbsp;&nbsp; ├── <strong>charts/</strong><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── theme.ts &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ECharts 主题<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── standings.ts &nbsp;&nbsp;战绩条形图<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── scorers.ts &nbsp;&nbsp;&nbsp;&nbsp;得分柱状图<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── trends.ts &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;趋势折线图<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── efficiency.ts &nbsp;&nbsp;效率散点图<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── radar.ts &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;雷达图<br>
+│&nbsp;&nbsp; ├── <strong>animation/</strong><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── observer.ts &nbsp;&nbsp; IO 管理<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── count-up.ts &nbsp;&nbsp; 数字跳跃<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── chart-enter.ts 图表入场<br>
+│&nbsp;&nbsp; ├── <strong>pages/</strong><br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── dashboard.ts<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── players.ts<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; ├── teams.ts<br>
+│&nbsp;&nbsp; │&nbsp;&nbsp; └── trends.ts<br>
+│&nbsp;&nbsp; └── <strong>utils/</strong>format.ts / dom.ts<br>
+├── <strong>NBAlogo/</strong> (31 SVG + 10 PNG)<br>
+├── <strong>static/dist/</strong> (Vite 构建产出)<br>
+└── <strong>nba-project-tech-doc/</strong> (设计规范文档)
+</div>
+
+<h3>10.3 构建与部署</h3>
+
+<ul class="spec-list">
+  <li><span class="key">开发模式</span><span class="val"><code>npm run dev</code> → Vite HMR (port 3000)，代理 Flask API :5000</span></li>
+  <li><span class="key">生产构建</span><span class="val"><code>npm run build</code> → static/dist/ (5 HTML + 1 CSS + 14 JS chunk)</span></li>
+  <li><span class="key">vendor 分包</span><span class="val">echarts 独立 chunk，chart.js 独立 chunk</span></li>
+  <li><span class="key">Flask 路由</span><span class="val">优先读取 Vite 构建版 static/dist/，回退 Flask 模板</span></li>
+  <li><span class="key">TypeScript</span><span class="val"><code>tsc --noEmit</code> 零错误通过，strict 模式</span></li>
+  <li><span class="key">API 端点</span><span class="val">/api/dashboard/{kpi,standings,scorers,trend,efficiency,team-advanced}</span></li>
+</ul>
+
+<div class="callout">
+  <strong>设计稿位置</strong>：Ardot 画布 <code>nba_dashboard_design</code> (fileId: 694120806044976)，可直接在 WorkBuddy 中打开编辑。
+</div>
+
+<!-- ============================================ -->
+<div class="footer">
+  <p>NBA Data Platform · UI/UX Design Specification v2.0 · 2026-06-17 · Updated: Full Frontend Component System + ECharts + Animation · Designed with WorkBuddy + Ardot</p>
+</div>
+
+</div>
+</body>
+</html>

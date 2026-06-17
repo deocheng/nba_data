@@ -1,0 +1,108 @@
+/* ═══════════════════════════════════════════
+   NBA Data Platform — Design Tokens
+   颜色、间距、圆角、阴影、排版变量
+   设计规范: nba-design-spec.html §1-4
+   ═══════════════════════════════════════════ */
+
+:root {
+  /* ── 颜色系统 ── */
+  --color-primary:       #1E3A8A;
+  --color-accent:        #1E40AF;
+  --color-accent-lt:     #3B82F6;
+  --color-accent-soft:   #DBEAFE;
+  --color-sidebar:       #1E406F;
+  --color-sidebar-hover: rgba(59, 130, 246, 0.15);
+  --color-sidebar-active: rgba(59, 130, 246, 0.25);
+  --color-orange:        #D97706;
+  --color-orange-light:  #FBBF24;
+  --color-green:         #059669;
+  --color-red:           #DC2626;
+  --color-purple:        #7C3AED;
+
+  /* ── 表面与文本 ── */
+  --color-text:          #1E3A8A;
+  --color-text-2:        #64748B;
+  --color-text-3:        #94A3B8;
+  --color-surface:       #FFFFFF;
+  --color-bg:            #F8FAFC;
+  --color-bg-alt:        #E8EDF5;
+
+  /* ── 边框 ── */
+  --color-border:        #DBEAFE;
+  --color-rule:          #E2E8F0;
+
+  /* ── 阴影 ── */
+  --shadow-card:         0 4px 12px rgba(30, 58, 138, 0.06);
+  --shadow-card-hover:   0 6px 20px rgba(30, 58, 138, 0.10);
+  --shadow-lg:           0 8px 30px rgba(30, 58, 138, 0.08);
+
+  /* ── 间距 ── */
+  --space-page:          32px;
+  --space-section:       24px;
+  --space-card-gap:      20px;
+  --space-card-pad:      24px;
+  --space-card-pad-sm:   20px;
+  --space-inner:         16px;
+  --space-xs:            8px;
+  --space-xxs:           6px;
+  --space-nav-gap:       2px;
+  --space-sidebar-pad:   24px;
+
+  /* ── 圆角 ── */
+  --radius-card:         20px;
+  --radius-row:          12px;
+  --radius-btn:          10px;
+  --radius-nav:          10px;
+  --radius-input:        10px;
+  --radius-badge:        12px;
+  --radius-icon:         8px;
+  --radius-logo:         6px;
+
+  /* ── 组件尺寸 ── */
+  --sidebar-width:       220px;
+  --header-height:       48px;
+  --kpi-card-height:     110px;
+  --rank-row-height:     52px;
+  --nav-item-height:     40px;
+  --search-width:        260px;
+  --search-height:       38px;
+  --footer-height:       36px;
+  --logo-size:           40px;
+  --team-logo-size:      28px;
+  --badge-height:        24px;
+
+  /* ── 排版 ── */
+  --font-display:        'Fira Code', 'JetBrains Mono', monospace;
+  --font-body:           'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 字号 */
+  --fs-hero:             26px;
+  --fs-section:          18px;
+  --fs-card-title:       16px;
+  --fs-kpi-value:        32px;
+  --fs-rank-num:         20px;
+  --fs-data-value:       18px;
+  --fs-nav:              14px;
+  --fs-player-name:      15px;
+  --fs-team-name:        14px;
+  --fs-label:            12px;
+  --fs-caption:          11px;
+  --fs-footer:           12px;
+
+  /* 字重 */
+  --fw-bold:             700;
+  --fw-semibold:         600;
+  --fw-medium:           500;
+  --fw-regular:          400;
+
+  /* ── 过渡 ── */
+  --ease-out:            cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:         cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast:       150ms;
+  --duration-normal:     300ms;
+  --duration-slow:       500ms;
+
+  /* ── 会议语义色 ── */
+  --color-east:          #1E40AF;
+  --color-west:          #DC2626;
+}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>球队 — NBA Data Platform</title>
+<link rel="stylesheet" href="/src/styles/base.css">
+</head>
+<body>
+
+<div class="nba-layout">
+
+  <!-- 侧边栏 -->
+  <aside class="nba-sidebar" id="sidebar"></aside>
+
+  <!-- 主内容区 -->
+  <div class="nba-main">
+
+    <header class="nba-header">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="搜索球队...">
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">🌓</button>
+    </header>
+
+    <div class="content-area">
+
+      <section class="skeleton-loader" id="skeleton-loader">
+        <div class="sk-row" style="width:30%"></div>
+        <div class="sk-row" style="width:60%"></div>
+        <div class="sk-row" style="width:45%"></div>
+        <div class="sk-row" style="width:80%"></div>
+      </section>
+
+      <!-- 球队战绩 + 净效率 -->
+      <div class="chart-grid">
+        <!-- 战绩 -->
+        <div class="data-card anim-fade-up delay-1">
+          <div class="card-header">
+            <span class="card-title">球队战绩排行</span>
+            <span class="card-badge">Top 12</span>
+          </div>
+          <div class="chart-container" id="chart-teams"></div>
+        </div>
+
+        <!-- 净效率象限 -->
+        <div class="data-card anim-fade-up delay-2">
+          <div class="card-header">
+            <span class="card-title">攻防效率象限</span>
+            <span class="card-badge">Off vs Def</span>
+          </div>
+          <div class="chart-container" id="chart-net-rtg"></div>
+        </div>
+      </div>
+
+      <!-- 防守效率排行 (全宽) -->
+      <div class="data-card anim-fade-up delay-3">
+        <div class="card-header">
+          <span class="card-title">防守效率排行</span>
+          <span class="card-badge">DRtg</span>
+        </div>
+        <div class="chart-container sm" id="chart-defense"></div>
+      </div>
+
+      <div class="nba-footer">NBA Analytics · Data: 2025-26 Season · Built with WorkBuddy</div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/pages/teams.ts"></script>
+</body>
+</html>

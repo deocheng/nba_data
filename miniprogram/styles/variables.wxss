@@ -1,0 +1,33 @@
+/* styles/variables.wxss - Shared style variables and mixins */
+
+/* Team brand colors - used across components */
+.team-atl { --team-color: #e03a3e; }
+.team-bos { --team-color: #007a33; }
+.team-brk { --team-color: #000000; }
+.team-cho { --team-color: #1d1160; }
+.team-chi { --team-color: #ce1141; }
+.team-cle { --team-color: #860038; }
+.team-dal { --team-color: #00538c; }
+.team-den { --team-color: #0e2240; }
+.team-det { --team-color: #c8102e; }
+.team-gsw { --team-color: #1d428a; }
+.team-hou { --team-color: #ce1141; }
+.team-ind { --team-color: #002d62; }
+.team-lac { --team-color: #c8102e; }
+.team-lal { --team-color: #552583; }
+.team-mem { --team-color: #5d76a9; }
+.team-mia { --team-color: #98002e; }
+.team-mil { --team-color: #00471b; }
+.team-min { --team-color: #0c2340; }
+.team-nop { --team-color: #002b5c; }
+.team-nyk { --team-color: #006bb6; }
+.team-okc { --team-color: #007ac1; }
+.team-orl { --team-color: #0077c0; }
+.team-phi { --team-color: #006bb6; }
+.team-pho { --team-color: #1d1160; }
+.team-por { --team-color: #e03a3e; }
+.team-sac { --team-color: #5a2d81; }
+.team-sas { --team-color: #c4ced4; }
+.team-tor { --team-color: #ce1141; }
+.team-uta { --team-color: #002b5c; }
+.team-was { --team-color: #002b5c; }

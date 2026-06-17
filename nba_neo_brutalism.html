@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Neo-Brutalism — 2025-26 赛季数据中心</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Mono:wght@400;700&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════ RESET & BASE ═══════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #FFFDF5;
+  --text: #1A1A1A;
+  --border: #1A1A1A;
+  --shadow-offset: 5px;
+  --shadow-color: #1A1A1A;
+  --pink: #FF6B9D;
+  --yellow: #FFD700;
+  --blue: #4DA6FF;
+  --green: #44CF6C;
+  --orange: #FF8C42;
+  --purple: #A55EEA;
+  --teal: #2ED5A1;
+  --card-pink: #FFF0F5;
+  --card-yellow: #FFFDE0;
+  --card-blue: #F0F5FF;
+  --card-green: #F0FFF0;
+  --card-orange: #FFF5F0;
+  --border-width: 3px;
+  --radius: 12px;
+}
+
+body {
+  font-family: 'Space Mono', 'Noto Sans SC', monospace;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  /* Noise texture overlay */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* ═══════════ STICKER / DOODLE DECORATIONS ═══════════ */
+.sticker {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.sticker-star { font-size: 28px; transform: rotate(-12deg); opacity: 0.7; }
+.sticker-circle {
+  width: 24px; height: 24px; border: 2px solid var(--text);
+  border-radius: 50%; opacity: 0.5; transform: rotate(15deg);
+}
+.sticker-zigzag {
+  width: 40px; height: 8px;
+  background: repeating-linear-gradient(45deg, var(--text) 0, var(--text) 4px, transparent 4px, transparent 8px);
+  opacity: 0.3; transform: rotate(-5deg);
+}
+
+/* ═══════════ LAYOUT ═══════════ */
+.page-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ═══════════ HEADER ═══════════ */
+.nb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+  margin: 16px 0;
+  background: #fff;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  position: relative;
+  overflow: hidden;
+}
+.nb-header::after {
+  content: '';
+  position: absolute;
+  top: -10px; right: -10px;
+  width: 60px; height: 60px;
+  background: var(--yellow);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  opacity: 0.6;
+}
+.nb-logo {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 28px;
+  letter-spacing: -1px;
+  background: var(--pink);
+  color: #fff;
+  padding: 6px 18px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+}
+.nb-nav { display: flex; gap: 8px; }
+.nb-nav a {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  color: var(--text);
+  padding: 8px 18px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  transition: all 0.15s ease;
+}
+.nb-nav a:hover, .nb-nav a.active {
+  background: var(--yellow);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  transform: translate(-2px, -2px);
+}
+
+/* ═══════════ SECTION TITLES ═══════════ */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  position: relative;
+}
+.section-marker {
+  width: 12px; height: 48px;
+  background: var(--pink);
+  border: 2px solid var(--border);
+}
+.section-title {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 32px;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+}
+.section-badge {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--yellow);
+  transform: rotate(-3deg);
+}
+
+/* ═══════════ HERO SECTION ═══════════ */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 48px;
+  position: relative;
+}
+.hero-announcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 16px;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  background: var(--yellow);
+  margin-bottom: 20px;
+}
+.hero-announcement .dot {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(1.3); }
+}
+.hero-title {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: clamp(42px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+}
+.hero-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 28px;
+  max-width: 480px;
+  line-height: 1.6;
+}
+.hero-cta {
+  display: flex;
+  gap: 12px;
+}
+.btn-primary {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 16px;
+  padding: 14px 32px;
+  background: var(--blue);
+  color: #fff;
+  border: var(--border-width) solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--shadow-color);
+}
+.btn-secondary {
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 14px 28px;
+  background: #fff;
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 var(--shadow-color);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--shadow-color);
+}
+
+/* Hero KPI Block */
+.hero-kpi-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.hero-kpi-card {
+  padding: 20px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 4px 4px 0 var(--shadow-color);
+  position: relative;
+}
+.hero-kpi-card:nth-child(1) { background: var(--card-pink); }
+.hero-kpi-card:nth-child(2) { background: var(--card-blue); }
+.hero-kpi-card:nth-child(3) { background: var(--card-green); }
+.hero-kpi-card:nth-child(4) { background: var(--card-yellow); }
+.hero-kpi-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #666;
+  margin-bottom: 6px;
+}
+.hero-kpi-value {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 36px;
+  line-height: 1;
+}
+.hero-kpi-desc {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: #888;
+  margin-top: 4px;
+}
+
+/* ═══════════ DASHBOARD KPI SECTION ═══════════ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 48px;
+}
+.kpi-card {
+  padding: 28px 24px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.kpi-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--shadow-color);
+}
+.kpi-card:nth-child(1) { background: var(--pink); color: #fff; }
+.kpi-card:nth-child(2) { background: var(--blue); color: #fff; }
+.kpi-card:nth-child(3) { background: var(--green); color: #fff; }
+.kpi-card:nth-child(4) { background: var(--orange); color: #fff; }
+.kpi-card-icon {
+  font-size: 32px;
+  margin-bottom: 12px;
+  opacity: 0.8;
+}
+.kpi-card-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  opacity: 0.85;
+  margin-bottom: 8px;
+}
+.kpi-card-value {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 48px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+}
+.kpi-card-change {
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  margin-top: 8px;
+  padding: 3px 10px;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  border-radius: 4px;
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+}
+
+/* ═══════════ TEAM STANDINGS ═══════════ */
+.standings-section {
+  margin-bottom: 48px;
+}
+.standings-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.standings-panel {
+  background: #fff;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  overflow: hidden;
+  position: relative;
+}
+.standings-panel-header {
+  padding: 16px 20px;
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 18px;
+  border-bottom: var(--border-width) solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.standings-panel-header.east { background: var(--pink); color: #fff; }
+.standings-panel-header.west { background: var(--blue); color: #fff; }
+.standings-conf-dot {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(255,255,255,0.5);
+  border-radius: 50%;
+}
+.standings-table {
+  width: 100%;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+}
+.standings-table th {
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #999;
+  border-bottom: 2px solid #eee;
+}
+.standings-table td {
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.standings-table tr:hover td { background: var(--card-yellow); }
+.standings-rank {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 16px;
+}
+.standings-rank.top3 { color: var(--pink); }
+.standings-team-name { font-weight: 700; }
+.standings-record { color: #666; }
+.standings-pct { font-weight: 700; }
+.standings-bar-bg {
+  width: 60px; height: 6px;
+  background: #eee;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.standings-bar-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 2px;
+}
+
+/* ═══════════ CHARTS SECTION ═══════════ */
+.charts-section {
+  margin-bottom: 48px;
+}
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 24px;
+}
+.chart-card {
+  background: #fff;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+  padding: 20px;
+  position: relative;
+  min-height: 380px;
+}
+.chart-card.full-width {
+  grid-column: span 2;
+}
+.chart-card-title {
+  font-family: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.chart-card-subtitle {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: #999;
+  margin-bottom: 16px;
+}
+.chart-container {
+  width: 100%;
+  height: 320px;
+}
+.chart-card.full-width .chart-container {
+  height: 360px;
+}
+
+/* ═══════════ FOOTER ═══════════ */
+.nb-footer {
+  margin: 48px 0 32px;
+  padding: 32px 28px;
+  background: var(--text);
+  color: #fff;
+  border: var(--border-width) solid var(--text);
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+.nb-footer::before {
+  content: '🏀';
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-15deg);
+  font-size: 64px;
+  opacity: 0.15;
+}
+.footer-brand {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 24px;
+}
+.footer-tagline {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: #aaa;
+  margin-top: 4px;
+}
+.footer-stats {
+  display: flex;
+  gap: 32px;
+}
+.footer-stat-value {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 24px;
+  color: var(--yellow);
+}
+.footer-stat-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: #999;
+  text-transform: uppercase;
+}
+
+/* ═══════════ STICKER DECORATIONS ═══════════ */
+.deco-sticker {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+.deco-sticker--star1 { top: -12px; left: -12px; font-size: 24px; transform: rotate(-15deg); }
+.deco-sticker--star2 { bottom: -10px; right: -10px; font-size: 20px; transform: rotate(10deg); }
+.deco-sticker--doodle {
+  width: 50px; height: 50px;
+  border: 2.5px dashed var(--pink);
+  border-radius: 50%;
+  opacity: 0.4;
+  transform: rotate(-8deg);
+}
+
+/* ═══════════ SCORERS QUICK LIST ═══════════ */
+.scorers-side {
+  margin-bottom: 48px;
+}
+.scorers-scroll {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.scorer-chip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 30px;
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  transition: all 0.15s ease;
+}
+.scorer-chip:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--shadow-color);
+}
+.scorer-rank {
+  font-family: 'Archivo Black', sans-serif;
+  font-size: 18px;
+  color: var(--pink);
+}
+.scorer-ppg {
+  color: var(--orange);
+  font-size: 15px;
+}
+.scorer-team {
+  font-size: 10px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--card-yellow);
+}
+
+/* ═══════════ LOADING SKELETON ═══════════ */
+.skeleton {
+  background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ═══════════ RESPONSIVE ═══════════ */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 1fr; }
+  .standings-container { grid-template-columns: 1fr; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .chart-card.full-width { grid-column: span 1; }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .nb-nav a { font-size: 12px; padding: 6px 12px; }
+}
+@media (max-width: 640px) {
+  .kpi-row { grid-template-columns: 1fr; }
+  .hero-kpi-grid { grid-template-columns: 1fr; }
+  .nb-header { flex-direction: column; gap: 12px; }
+  .hero-title { font-size: 32px; }
+  .kpi-card-value { font-size: 36px; }
+  .nb-footer { flex-direction: column; gap: 20px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-container">
+
+  <!-- ═══════════ HEADER ═══════════ -->
+  <header class="nb-header">
+    <div class="nb-logo">NBA.BOLD</div>
+    <nav class="nb-nav">
+      <a href="#" class="active">Dashboard</a>
+      <a href="#">Players</a>
+      <a href="#">Teams</a>
+      <a href="#">Trends</a>
+      <a href="#">About</a>
+    </nav>
+  </header>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="hero">
+    <div style="position:relative;">
+      <div class="deco-sticker deco-sticker--star1">⚡</div>
+      <div class="hero-announcement">
+        <span class="dot"></span>
+        2025-26 赛季数据实时更新
+      </div>
+      <h1 class="hero-title">数据即力量<br>Numbers Don't Lie</h1>
+      <p class="hero-subtitle">
+        NBA 数据可视化平台 — 从联盟场均到球员效率，从历史趋势到实时战绩，一切都在硬核数字中。
+      </p>
+      <div class="hero-cta">
+        <a href="#dashboard" class="btn-primary">进入看板 →</a>
+        <a href="#charts" class="btn-secondary">查看图表</a>
+      </div>
+    </div>
+    <div class="hero-kpi-grid">
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-label">🏀 联盟场均得分</div>
+        <div class="hero-kpi-value" id="hero-ppg">--.-</div>
+        <div class="hero-kpi-desc">PPG · 2025-26</div>
+      </div>
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-label">🎯 联盟三分命中率</div>
+        <div class="hero-kpi-value" id="hero-3pt">--.-%</div>
+        <div class="hero-kpi-desc">3P% · 场均</div>
+      </div>
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-label">⭐ 得分王</div>
+        <div class="hero-kpi-value" id="hero-scoring-leader" style="font-size:24px;">---</div>
+        <div class="hero-kpi-desc" id="hero-scoring-leader-ppg"></div>
+      </div>
+      <div class="hero-kpi-card">
+        <div class="hero-kpi-label">🚀 最强球队</div>
+        <div class="hero-kpi-value" id="hero-best-team" style="font-size:24px;">---</div>
+        <div class="hero-kpi-desc" id="hero-best-record"></div>
+      </div>
+      <div class="deco-sticker deco-sticker--star2">💥</div>
+    </div>
+  </section>
+
+  <!-- ═══════════ DASHBOARD KPI ═══════════ -->
+  <section id="dashboard" class="kpi-section">
+    <div class="section-header">
+      <div class="section-marker"></div>
+      <h2 class="section-title">核心数据</h2>
+      <span class="section-badge">实时</span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-card-icon">🏀</div>
+        <div class="kpi-card-label">联盟场均得分</div>
+        <div class="kpi-card-value" id="kpi-ppg">--.-</div>
+        <div class="kpi-card-change">PPG</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-icon">🎯</div>
+        <div class="kpi-card-label">联盟场均助攻</div>
+        <div class="kpi-card-value" id="kpi-apg">--.-</div>
+        <div class="kpi-card-change">APG</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-icon">💪</div>
+        <div class="kpi-card-label">联盟场均篮板</div>
+        <div class="kpi-card-value" id="kpi-rpg">--.-</div>
+        <div class="kpi-card-change">RPG</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-card-icon">🔥</div>
+        <div class="kpi-card-label">联盟三分命中率</div>
+        <div class="kpi-card-value" id="kpi-3pt">--.-%</div>
+        <div class="kpi-card-change">3P%</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ TOP SCORERS MARQUEE ═══════════ -->
+  <section class="scorers-side">
+    <div class="section-header">
+      <div class="section-marker" style="background:var(--orange);"></div>
+      <h2 class="section-title">得分榜 TOP 10</h2>
+      <span class="section-badge" style="background:var(--orange);color:#fff;">得分</span>
+    </div>
+    <div class="scorers-scroll" id="scorers-list">
+      <!-- JS populated -->
+    </div>
+  </section>
+
+  <!-- ═══════════ TEAM STANDINGS ═══════════ -->
+  <section class="standings-section" id="standings">
+    <div class="section-header">
+      <div class="section-marker" style="background:var(--purple);"></div>
+      <h2 class="section-title">球队战绩</h2>
+      <span class="section-badge" style="background:var(--purple);color:#fff;">排名</span>
+    </div>
+    <div class="standings-container">
+      <!-- East -->
+      <div class="standings-panel">
+        <div class="standings-panel-header east">
+          <div class="standings-conf-dot"></div>
+          东部联盟 EASTERN CONFERENCE
+        </div>
+        <table class="standings-table">
+          <thead>
+            <tr><th>#</th><th>球队</th><th>战绩</th><th>胜率</th><th></th></tr>
+          </thead>
+          <tbody id="standings-east"></tbody>
+        </table>
+      </div>
+      <!-- West -->
+      <div class="standings-panel">
+        <div class="standings-panel-header west">
+          <div class="standings-conf-dot"></div>
+          西部联盟 WESTERN CONFERENCE
+        </div>
+        <table class="standings-table">
+          <thead>
+            <tr><th>#</th><th>球队</th><th>战绩</th><th>胜率</th><th></th></tr>
+          </thead>
+          <tbody id="standings-west"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CHARTS ═══════════ -->
+  <section class="charts-section" id="charts">
+    <div class="section-header">
+      <div class="section-marker" style="background:var(--teal);"></div>
+      <h2 class="section-title">数据透视</h2>
+      <span class="section-badge" style="background:var(--teal);color:#fff;">图表</span>
+    </div>
+    <div class="charts-grid">
+      <!-- Trend Line Chart -->
+      <div class="chart-card full-width">
+        <div class="chart-card-title">📈 联盟场均得分 · 30年趋势</div>
+        <div class="chart-card-subtitle">1996-97 → 2025-26</div>
+        <div class="chart-container" id="chart-trend"></div>
+      </div>
+      <!-- Efficiency Quadrant -->
+      <div class="chart-card">
+        <div class="chart-card-title">🎯 球员效率象限</div>
+        <div class="chart-card-subtitle">PER vs USG% · Top 50</div>
+        <div class="chart-container" id="chart-efficiency"></div>
+      </div>
+      <!-- Top Scorers Bar -->
+      <div class="chart-card">
+        <div class="chart-card-title">🏆 得分榜 TOP 15</div>
+        <div class="chart-card-subtitle">场均得分 · 2025-26</div>
+        <div class="chart-container" id="chart-scorers"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="nb-footer">
+    <div>
+      <div class="footer-brand">NBA.BOLD</div>
+      <div class="footer-tagline">Numbers don't lie. Built with Neo-Brutalism.</div>
+    </div>
+    <div class="footer-stats">
+      <div>
+        <div class="footer-stat-value">3,390万+</div>
+        <div class="footer-stat-label">数据记录</div>
+      </div>
+      <div>
+        <div class="footer-stat-value">80</div>
+        <div class="footer-stat-label">赛季跨度</div>
+      </div>
+      <div>
+        <div class="footer-stat-value">30</div>
+        <div class="footer-stat-label">NBA 球队</div>
+      </div>
+      <div>
+        <div class="footer-stat-value">26</div>
+        <div class="footer-stat-label">核心数据表</div>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ═══════════ SCRIPTS ═══════════ -->
+<script>
+// ─── Configuration ───────────────────────────────────────────────
+const API_BASE = window.location.origin;
+
+// ─── Team color mapping for charts ────────────────────────────────
+const TEAM_COLORS = {
+  ATL:'#E03A3E', BOS:'#007A33', BKN:'#000000', CHA:'#1D1160', CHI:'#CE1141',
+  CLE:'#860038', DAL:'#00538C', DEN:'#0E2240', DET:'#C8102E', GSW:'#1D428A',
+  HOU:'#CE1141', IND:'#002D62', LAC:'#C8102E', LAL:'#552583', MEM:'#5D76A9',
+  MIA:'#98002E', MIL:'#00471B', MIN:'#0C2340', NOP:'#0C2340', NYK:'#006BB6',
+  OKC:'#007AC1', ORL:'#0077C0', PHI:'#006BB6', PHO:'#1D1160', POR:'#E03A3E',
+  SAC:'#5A2D81', SAS:'#C4CED4', TOR:'#CE1141', UTA:'#002B5C', WAS:'#002B5C'
+};
+const TEAM_NAMES_CN = {
+  ATL:'老鹰', BOS:'凯尔特人', BKN:'篮网', CHA:'黄蜂', CHI:'公牛', CLE:'骑士',
+  DAL:'独行侠', DEN:'掘金', DET:'活塞', GSW:'勇士', HOU:'火箭', IND:'步行者',
+  LAC:'快船', LAL:'湖人', MEM:'灰熊', MIA:'热火', MIL:'雄鹿', MIN:'森林狼',
+  NOP:'鹈鹕', NYK:'尼克斯', OKC:'雷霆', ORL:'魔术', PHI:'76人', PHO:'太阳',
+  POR:'开拓者', SAC:'国王', SAS:'马刺', TOR:'猛龙', UTA:'爵士', WAS:'奇才'
+};
+
+// ─── Fetch helper ─────────────────────────────────────────────────
+async function fetchAPI(path) {
+  try {
+    const res = await fetch(`${API_BASE}${path}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    if (json.code === 200) return json.data;
+    throw new Error(json.message || 'API error');
+  } catch (err) {
+    console.error(`API fetch error [${path}]:`, err);
+    return null;
+  }
+}
+
+// ─── Load KPI data ─────────────────────────────────────────────────
+async function loadKPI() {
+  const data = await fetchAPI('/api/dashboard/kpi');
+  if (!data) return;
+
+  document.getElementById('hero-ppg').textContent = data.ppg || '--.-';
+  document.getElementById('hero-3pt').textContent = (data.three_pct || '--.-') + '%';
+  document.getElementById('kpi-ppg').textContent = data.ppg || '--.-';
+  document.getElementById('kpi-apg').textContent = data.apg || '--.-';
+  document.getElementById('kpi-rpg').textContent = data.rpg || '--.-';
+  document.getElementById('kpi-3pt').textContent = (data.three_pct || '--.-') + '%';
+}
+
+// ─── Load Standings ────────────────────────────────────────────────
+const EAST = ['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NYK','ORL','PHI','TOR','WAS'];
+
+async function loadStandings() {
+  const standings = await fetchAPI('/api/dashboard/standings');
+  if (!standings || !Array.isArray(standings)) return;
+
+  const east = standings.filter(t => t.conf === 'East');
+  const west = standings.filter(t => t.conf === 'West');
+
+  // Find best team for hero (by win%)
+  const sorted = [...standings].sort((a, b) => b.pct - a.pct);
+  if (sorted.length > 0) {
+    const best = sorted[0];
+    document.getElementById('hero-best-team').textContent = TEAM_NAMES_CN[best.abbr] || best.abbr;
+    document.getElementById('hero-best-record').textContent = `${best.w}-${best.l} (${best.pct}%)`;
+  }
+
+  // Find scoring leader from scorers
+  const scorersData = await fetchAPI('/api/dashboard/scorers');
+  if (scorersData && Array.isArray(scorersData) && scorersData.length > 0) {
+    const top = scorersData[0];
+    document.getElementById('hero-scoring-leader').textContent = top.name || '---';
+    document.getElementById('hero-scoring-leader-ppg').textContent = (top.ppg || '--.-') + ' PPG';
+  }
+
+  renderStandingsTable('standings-east', east);
+  renderStandingsTable('standings-west', west);
+}
+
+function renderStandingsTable(tbodyId, teams) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = teams.map((t, i) => {
+    const rankClass = i < 3 ? ' top3' : '';
+    const pct = t.pct || (t.w / (t.w + t.l) * 100);
+    const pctDisplay = typeof pct === 'number' ? pct.toFixed(1) : pct;
+    const name = TEAM_NAMES_CN[t.abbr] || t.name || t.abbr;
+    const color = TEAM_COLORS[t.abbr] || '#999';
+    return `<tr>
+      <td class="standings-rank${rankClass}">${i + 1}</td>
+      <td class="standings-team-name">
+        <span style="display:inline-block;width:10px;height:10px;background:${color};border:1px solid #333;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>
+        ${name} <span style="font-size:11px;color:#999;">${t.abbr}</span>
+      </td>
+      <td class="standings-record">${t.w} - ${t.l}</td>
+      <td class="standings-pct">${pctDisplay}%</td>
+      <td>
+        <div class="standings-bar-bg"><div class="standings-bar-fill" style="width:${Math.round(pct)}%;background:${color};"></div></div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ─── Load Top Scorers List ────────────────────────────────────────
+async function loadScorersList() {
+  const data = await fetchAPI('/api/dashboard/scorers');
+  if (!data || !Array.isArray(data)) return;
+
+  const top10 = data.slice(0, 10);
+  const container = document.getElementById('scorers-list');
+  container.innerHTML = top10.map((s, i) => {
+    const name = s.name || '---';
+    const ppg = s.ppg || '--';
+    const team = s.team || '';
+    const teamCN = TEAM_NAMES_CN[team] || team;
+    return `<div class="scorer-chip">
+      <span class="scorer-rank">#${i + 1}</span>
+      <span>${name}</span>
+      <span class="scorer-ppg">${typeof ppg === 'number' ? ppg.toFixed(1) : ppg}</span>
+      ${team ? `<span class="scorer-team">${teamCN || team}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ─── ECharts: Neo-Brutalism Theme ──────────────────────────────────
+function neoBrutalTheme(chart) {
+  // Override tooltip
+  const tooltipBg = '#1A1A1A';
+  const tooltipText = '#FFFFFF';
+
+  // We style via ECharts options directly, not registered theme
+  // This function just returns common style configs
+}
+
+// ─── Chart 1: Historical Scoring Trend ─────────────────────────────
+async function renderTrendChart() {
+  const data = await fetchAPI('/api/dashboard/trend');
+  if (!data || !Array.isArray(data)) return;
+
+  const chart = echarts.init(document.getElementById('chart-trend'));
+  const seasons = data.map(d => d.season);
+  const ppg = data.map(d => d.ppg);
+  const tpa = data.map(d => d.tpa);
+
+  chart.setOption({
+    grid: { left: '3%', right: '4%', bottom: '3%', top: '8%', containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: '#1A1A1A',
+      borderColor: '#1A1A1A',
+      borderWidth: 2,
+      textStyle: { color: '#fff', fontFamily: 'Space Mono, monospace', fontSize: 12 },
+      extraCssText: 'border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,0.3);'
+    },
+    legend: {
+      data: ['场均得分', '三分出手'],
+      top: 0,
+      textStyle: { fontFamily: 'Space Mono, monospace', fontSize: 11, fontWeight: 700 },
+      itemWidth: 16, itemHeight: 8
+    },
+    xAxis: {
+      type: 'category', data: seasons,
+      axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+      axisTick: { show: false },
+      axisLabel: {
+        color: '#1A1A1A',
+        fontFamily: 'Space Mono, monospace',
+        fontSize: 10,
+        fontWeight: 700,
+        rotate: seasons.length > 20 ? 45 : 0
+      }
+    },
+    yAxis: [
+      {
+        type: 'value', name: '得分',
+        nameTextStyle: { fontFamily: 'Space Mono, monospace', fontSize: 10, fontWeight: 700 },
+        axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+        splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
+        axisLabel: { color: '#666', fontFamily: 'Space Mono, monospace', fontSize: 10 }
+      },
+      {
+        type: 'value', name: '三分出手',
+        nameTextStyle: { fontFamily: 'Space Mono, monospace', fontSize: 10, fontWeight: 700 },
+        axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+        splitLine: { show: false },
+        axisLabel: { color: '#666', fontFamily: 'Space Mono, monospace', fontSize: 10 }
+      }
+    ],
+    series: [
+      {
+        name: '场均得分', type: 'line', data: ppg,
+        lineStyle: { color: '#FF6B9D', width: 4 },
+        itemStyle: { color: '#FF6B9D', borderColor: '#1A1A1A', borderWidth: 2 },
+        symbol: 'circle', symbolSize: 6,
+        areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [{offset:0,color:'rgba(255,107,157,0.2)'},{offset:1,color:'rgba(255,107,157,0)'}] }}
+      },
+      {
+        name: '三分出手', type: 'line', yAxisIndex: 1, data: tpa,
+        lineStyle: { color: '#4DA6FF', width: 4, type: 'dashed' },
+        itemStyle: { color: '#4DA6FF', borderColor: '#1A1A1A', borderWidth: 2 },
+        symbol: 'diamond', symbolSize: 6
+      }
+    ]
+  });
+
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ─── Chart 2: Player Efficiency Quadrant ───────────────────────────
+async function renderEfficiencyChart() {
+  const data = await fetchAPI('/api/dashboard/efficiency');
+  if (!data || !Array.isArray(data)) return;
+
+  const chart = echarts.init(document.getElementById('chart-efficiency'));
+  const scatterData = data.map(p => {
+    const per = p.per || 0;
+    const usg = p.usg || 0;
+    const team = p.team || '';
+    return {
+      value: [usg, per],
+      name: p.name || '',
+      team: team,
+      itemStyle: { color: TEAM_COLORS[team] || '#999', borderColor: '#1A1A1A', borderWidth: 1.5 }
+    };
+  });
+
+  chart.setOption({
+    grid: { left: '10%', right: '5%', bottom: '10%', top: '8%', containLabel: true },
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: '#1A1A1A',
+      borderColor: '#1A1A1A',
+      borderWidth: 2,
+      textStyle: { color: '#fff', fontFamily: 'Space Mono, monospace', fontSize: 12 },
+      extraCssText: 'border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,0.3);',
+      formatter: p => `<b>${p.name}</b><br/>PER: ${p.value[1]} | USG%: ${p.value[0]}%`
+    },
+    xAxis: {
+      type: 'value', name: 'USG%',
+      nameTextStyle: { fontFamily: 'Space Mono, monospace', fontSize: 10, fontWeight: 700 },
+      axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+      splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
+      axisLabel: { color: '#666', fontFamily: 'Space Mono, monospace', fontSize: 10 }
+    },
+    yAxis: {
+      type: 'value', name: 'PER',
+      nameTextStyle: { fontFamily: 'Space Mono, monospace', fontSize: 10, fontWeight: 700 },
+      axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+      splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
+      axisLabel: { color: '#666', fontFamily: 'Space Mono, monospace', fontSize: 10 }
+    },
+    series: [{
+      type: 'scatter', data: scatterData,
+      symbolSize: val => Math.max(8, Math.min(24, val[1] * 0.8)),
+      emphasis: {
+        scale: 2,
+        itemStyle: { borderWidth: 3, shadowBlur: 0 }
+      }
+    }]
+  });
+
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ─── Chart 3: Top Scorers Bar ──────────────────────────────────────
+async function renderScorersChart() {
+  const data = await fetchAPI('/api/dashboard/scorers');
+  if (!data || !Array.isArray(data)) return;
+
+  const chart = echarts.init(document.getElementById('chart-scorers'));
+  const top15 = data.slice(0, 15).reverse();
+
+  chart.setOption({
+    grid: { left: '2%', right: '8%', bottom: '3%', top: '5%', containLabel: true },
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      backgroundColor: '#1A1A1A',
+      borderColor: '#1A1A1A',
+      borderWidth: 2,
+      textStyle: { color: '#fff', fontFamily: 'Space Mono, monospace', fontSize: 12 },
+      extraCssText: 'border-radius:6px;box-shadow:4px 4px 0 rgba(0,0,0,0.3);'
+    },
+    xAxis: {
+      type: 'value',
+      axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+      splitLine: { lineStyle: { color: '#eee', type: 'dashed' } },
+      axisLabel: { color: '#666', fontFamily: 'Space Mono, monospace', fontSize: 10 }
+    },
+    yAxis: {
+      type: 'category',
+      data: top15.map(s => s.name || ''),
+      axisLine: { lineStyle: { color: '#1A1A1A', width: 2 } },
+      axisTick: { show: false },
+      axisLabel: {
+        color: '#1A1A1A',
+        fontFamily: 'Space Mono, monospace',
+        fontSize: 10,
+        fontWeight: 700
+      }
+    },
+    series: [{
+      type: 'bar',
+      data: top15.map(s => ({
+        value: s.ppg || 0,
+        itemStyle: {
+          color: TEAM_COLORS[s.team] || '#FF6B9D',
+          borderColor: '#1A1A1A',
+          borderWidth: 2,
+          borderRadius: [0, 6, 6, 0]
+        }
+      })),
+      barWidth: 18,
+      label: {
+        show: true,
+        position: 'right',
+        fontFamily: 'Space Mono, monospace',
+        fontSize: 10,
+        fontWeight: 700,
+        color: '#1A1A1A',
+        formatter: p => p.value.toFixed(1)
+      }
+    }]
+  });
+
+  window.addEventListener('resize', () => chart.resize());
+}
+
+// ─── Initialize ────────────────────────────────────────────────────
+async function init() {
+  await Promise.all([
+    loadKPI(),
+    loadStandings(),
+    loadScorersList()
+  ]);
+
+  renderTrendChart();
+  renderEfficiencyChart();
+  renderScorersChart();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+
+</body>
+</html>

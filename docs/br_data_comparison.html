@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA数据平台 - BR数据对比与爬取计划</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root { --bg: #0a0b0f; --bg2: #12141c; --bg3: #1a1d28; --ink: #e8eaf0; --muted: #6b7089; --accent: #f97316; --accent2: #06b6d4; --green: #22c55e; --red: #ef4444; --yellow: #eab308; --border: #2a2d3a; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+h1 { font-size: 2rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+.sub { color: var(--muted); font-size: 0.9rem; margin-bottom: 32px; }
+h2 { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin: 32px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+h3 { font-size: 1.05rem; font-weight: 600; color: var(--accent2); margin: 20px 0 10px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 24px; font-size: 0.85rem; }
+th { background: var(--bg3); color: var(--accent); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: rgba(249,115,22,0.05); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.badge-ok { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-no { background: rgba(239,68,68,0.15); color: var(--red); }
+.badge-partial { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.note { background: var(--bg2); border-left: 4px solid var(--accent); padding: 16px; margin: 16px 0; font-size: 0.9rem; border-radius: 0 8px 8px 0; }
+.note strong { color: var(--accent); }
+.p-high { color: var(--red); font-weight: 700; }
+.p-mid { color: var(--yellow); font-weight: 700; }
+.p-low { color: var(--green); font-weight: 700; }
+code { font-family: 'JetBrains Mono', monospace; background: var(--bg3); padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; }
+.footer { text-align: center; padding: 32px 0; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 32px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>NBA数据平台 - BR数据对比与爬取计划</h1>
+<p class="sub">Basketball Reference 数据维度对比分析 | 生成日期: 2026-06-17</p>
+
+<h2>一、BR数据维度 vs 我们数据库 对比</h2>
+<table>
+<tr><th>BR数据维度</th><th>BR页面</th><th>我们的表</th><th>状态</th><th>差距</th></tr>
+<tr><td>球员场均</td><td>per_game</td><td>player_per_game</td><td><span class="badge badge-ok">完整</span></td><td>33,339行</td></tr>
+<tr><td>球员总数据</td><td>totals</td><td>player_totals</td><td><span class="badge badge-ok">完整</span></td><td>33,339行</td></tr>
+<tr><td>球员高级</td><td>advanced</td><td>player_advanced</td><td><span class="badge badge-ok">完整</span></td><td>PER/WS/BPM/VORP</td></tr>
+<tr><td>球员投篮</td><td>shooting</td><td>player_shooting</td><td><span class="badge badge-ok">完整</span></td><td>距离/扣篮/底角三分</td></tr>
+<tr><td>球员每36分钟</td><td>per_minute</td><td>player_per_36_minutes</td><td><span class="badge badge-ok">完整</span></td><td>32,256行</td></tr>
+<tr><td>球员每100回合</td><td>per_poss</td><td>player_per_100_poss</td><td><span class="badge badge-ok">完整</span></td><td>ORtg/DRtg</td></tr>
+<tr><td>球员PBP衍生</td><td>hustle</td><td>player_play_by_play</td><td><span class="badge badge-ok">完整</span></td><td>位置/失误类型</td></tr>
+<tr><td>球队场均</td><td>team-stats</td><td>team_stats_per_game</td><td><span class="badge badge-ok">完整</span></td><td>含对手端</td></tr>
+<tr><td>球队总数据</td><td>team-stats</td><td>team_totals</td><td><span class="badge badge-ok">完整</span></td><td>含对手端</td></tr>
+<tr><td>球队每100回合</td><td>ratings</td><td>team_stats_per_100_poss</td><td><span class="badge badge-ok">完整</span></td><td>含对手端</td></tr>
+<tr><td>球队摘要</td><td>team-summary</td><td>team_summaries</td><td><span class="badge badge-ok">完整</span></td><td>SRS/效率/球馆</td></tr>
+<tr><td>逐场PBP</td><td>boxscore</td><td>play_by_play</td><td><span class="badge badge-ok">完整</span></td><td>18,280,694行</td></tr>
+<tr><td>比赛基础</td><td>schedule</td><td>games</td><td><span class="badge badge-ok">完整</span></td><td>71,176行</td></tr>
+<tr><td>选秀</td><td>draft</td><td>draft_pick_history</td><td><span class="badge badge-ok">完整</span></td><td>8,383行</td></tr>
+<tr><td>最佳阵容</td><td>awards</td><td>end_of_season_teams</td><td><span class="badge badge-ok">完整</span></td><td>6,706行</td></tr>
+<tr><td>全明星</td><td>allstar</td><td>all_star_selections</td><td><span class="badge badge-ok">完整</span></td><td>2,058行</td></tr>
+<tr><td>奖项投票</td><td>awards</td><td>player_award_shares</td><td><span class="badge badge-ok">完整</span></td><td>3,465行</td></tr>
+<tr><td>联盟平均</td><td>league-avg</td><td>league_averages</td><td><span class="badge badge-ok">完整</span></td><td>178行</td></tr>
+<tr><td>球员比赛日志</td><td>gamelog</td><td>player_game_details</td><td><span class="badge badge-partial">部分</span></td><td>仅位置和时间,缺详细统计</td></tr>
+<tr><td>季后赛汇总</td><td>playoffs</td><td>play_by_play(4xx)</td><td><span class="badge badge-partial">部分</span></td><td>仅PBP,缺系列赛汇总</td></tr>
+<tr><td>球员合同</td><td>contracts</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>薪水/保障金额</td></tr>
+<tr><td>伤病报告</td><td>injuries</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>实时伤病</td></tr>
+<tr><td>交易记录</td><td>transactions</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>历史交易</td></tr>
+<tr><td>球队赛程</td><td>schedule</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>场馆/上座率</td></tr>
+<tr><td>球队历史</td><td>franchise</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>历年战绩/教练</td></tr>
+<tr><td>球员生涯</td><td>career</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>生涯总统计</td></tr>
+<tr><td>球员分拆</td><td>splits</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>主客场/胜负/月份</td></tr>
+<tr><td>阵容搭配</td><td>lineups</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>5人组合效率</td></tr>
+<tr><td>上场/下场</td><td>on-off</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>球员在场上效率差</td></tr>
+<tr><td>首发阵容</td><td>starting-5</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>每场首发</td></tr>
+<tr><td>裁判</td><td>referees</td><td>-</td><td><span class="badge badge-no">缺失</span></td><td>裁判分配</td></tr>
+</table>
+
+<h2>二、表名统一方案</h2>
+<table>
+<tr><th>当前表名</th><th>BR风格新名</th><th>BR页面</th></tr>
+<tr><td>player_per_game</td><td>player_per_game</td><td>per_game</td></tr>
+<tr><td>player_totals</td><td>player_totals</td><td>totals</td></tr>
+<tr><td>player_advanced</td><td>player_advanced</td><td>advanced</td></tr>
+<tr><td>player_shooting</td><td>player_shooting</td><td>shooting</td></tr>
+<tr><td>player_per_36_minutes</td><td>player_per_minute</td><td>per_minute</td></tr>
+<tr><td>player_per_100_poss</td><td>player_per_poss</td><td>per_poss</td></tr>
+<tr><td>player_play_by_play</td><td>player_hustle</td><td>hustle</td></tr>
+<tr><td>player_season_info</td><td>player_season_info</td><td>(内部)</td></tr>
+<tr><td>player_award_shares</td><td>player_award_shares</td><td>awards</td></tr>
+<tr><td>team_stats_per_game</td><td>team_per_game</td><td>team-stats</td></tr>
+<tr><td>team_totals</td><td>team_totals</td><td>team-stats</td></tr>
+<tr><td>team_stats_per_100_poss</td><td>team_ratings</td><td>ratings</td></tr>
+<tr><td>team_summaries</td><td>team_summary</td><td>team-summary</td></tr>
+<tr><td>games</td><td>schedule</td><td>schedule</td></tr>
+<tr><td>play_by_play</td><td>play_by_play</td><td>boxscore</td></tr>
+<tr><td>draft_pick_history</td><td>draft</td><td>draft</td></tr>
+<tr><td>end_of_season_teams</td><td>all_teams</td><td>awards</td></tr>
+<tr><td>all_star_selections</td><td>all_star</td><td>allstar</td></tr>
+<tr><td>player_game_details</td><td>player_gamelog</td><td>gamelog</td></tr>
+</table>
+<div class="note"><strong>注意:</strong> 重命名需同步更新代码引用。建议先创建视图验证, 再正式重命名。</div>
+
+<h2>三、爬取计划</h2>
+
+<h3><span class="p-high">P0 高优先级 (每日更新)</span></h3>
+<table>
+<tr><th>数据</th><th>BR页面</th><th>频率</th><th>目标表</th><th>耗时</th></tr>
+<tr><td>球员比赛日志(完整)</td><td>/players/x/xxxNNN/gamelog/</td><td>每日</td><td>player_gamelog</td><td>15-20分钟</td></tr>
+<tr><td>球队赛程</td><td>/leagues/NBA_YYYY_schedule.html</td><td>每日</td><td>schedule</td><td>2-3分钟</td></tr>
+<tr><td>季后赛汇总</td><td>/playoffs/NBA_YYYY.html</td><td>每日(季后赛)</td><td>playoff_series</td><td>3分钟</td></tr>
+<tr><td>伤病报告</td><td>/friv/injuries.fcgi</td><td>每日</td><td>injuries</td><td>1-2分钟</td></tr>
+<tr><td>交易记录</td><td>/friv/transactions.fcgi</td><td>每日</td><td>transactions</td><td>1-2分钟</td></tr>
+<tr><td>首发阵容</td><td>/teams/XXX/YYYY/lineups/</td><td>每日</td><td>starting_lineups</td><td>10-15分钟</td></tr>
+</table>
+
+<h3><span class="p-mid">P1 中优先级 (每周更新)</span></h3>
+<table>
+<tr><th>数据</th><th>BR页面</th><th>目标表</th></tr>
+<tr><td>球员合同/薪水</td><td>/contracts/players.html</td><td>player_contracts</td></tr>
+<tr><td>数据完整性验证</td><td>数据库自检</td><td>-</td></tr>
+</table>
+
+<h3><span class="p-low">P2 低优先级 (赛季结束后)</span></h3>
+<table>
+<tr><th>数据</th><th>BR页面</th><th>目标表</th></tr>
+<tr><td>球员生涯汇总</td><td>/players/x/xxxNNN.html</td><td>player_career</td></tr>
+<tr><td>球员分拆数据</td><td>/players/x/xxxNNN/splits/</td><td>player_splits</td></tr>
+<tr><td>阵容搭配</td><td>/teams/XXX/YYYY/lineups/</td><td>team_lineups</td></tr>
+<tr><td>上场/下场对比</td><td>/teams/XXX/YYYY/on-off/</td><td>team_on_off</td></tr>
+<tr><td>球队历史</td><td>/teams/XXX/</td><td>team_history</td></tr>
+<tr><td>裁判数据</td><td>/referees/</td><td>referees</td></tr>
+</table>
+
+<h2>四、新增表结构 (8张)</h2>
+<h3>player_contracts</h3>
+<p>player, player_id, team, season_start, season_end, salary, guaranteed, updated_at</p>
+<h3>injuries</h3>
+<p>player, team, status, description, report_date, updated_at</p>
+<h3>transactions</h3>
+<p>transaction_date, team, description, updated_at</p>
+<h3>starting_lineups</h3>
+<p>game_id, team, pg, sg, sf, pf, c, updated_at</p>
+<h3>player_splits</h3>
+<p>season, player, player_id, split_type, split_value, g, mp, fg, fga, fg_pct, 3p, 3pa, 3p_pct, ft, fta, ft_pct, orb, drb, trb, ast, stl, blk, tov, pf, pts</p>
+<h3>team_lineups</h3>
+<p>season, team, lineup, mp, off_rtg, def_rtg, net_rtg, pace, fg_pct, 3p_pct, efg_pct, plus_minus</p>
+<h3>player_career</h3>
+<p>player, player_id, team, g, mp, fg, fga, fg_pct, 3p, 3pa, 3p_pct, ft, fta, ft_pct, orb, drb, trb, ast, stl, blk, tov, pf, pts, per, ws, bpm, vorp, is_total</p>
+<h3>team_history</h3>
+<p>team, season, lg, w, l, wl_pct, finish, srs, pace, off_rtg, def_rtg, playoffs, coaches, top_ws</p>
+
+<h2>五、反爬策略</h2>
+<div class="note">
+<strong>关键要点:</strong><br>
+1. 每次请求间隔 3-5 秒 (随机)<br>
+2. Playwright无头浏览器模拟真实访问<br>
+3. 403/503 指数退避重试 (最多3次)<br>
+4. 每日总请求数控制在 500 以内<br>
+5. 球员比赛日志需遍历30支球队, 最耗时
+</div>
+
+<div class="footer">NBA数据平台 - BR数据对比与爬取计划 | 2026-06-17</div>
+</div>
+</body>
+</html>

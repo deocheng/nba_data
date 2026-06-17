@@ -1,0 +1,234 @@
+/* ═══════════════════════════════════════════
+   NBA Data Platform — Layout System
+   220px 侧边栏 + 主内容区
+   Bento Grid 仪表盘
+   设计规范: nba-design-spec.html §4
+   ═══════════════════════════════════════════ */
+
+/* ── 页面骨架 ── */
+.nba-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ── 侧边栏 ── */
+.nba-sidebar {
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  background: var(--color-sidebar);
+  padding: var(--space-sidebar-pad);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 32px;
+  padding: 4px 0;
+}
+
+.sidebar-brand img {
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: var(--radius-icon);
+}
+
+.sidebar-brand span {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: var(--fw-bold);
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 16px 0;
+}
+
+/* ── 导航项 ── */
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-nav-gap);
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--nav-item-height);
+  padding: 0 10px;
+  border-radius: var(--radius-nav);
+  font-family: var(--font-body);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  color: rgba(255, 255, 255, 0.75);
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background: var(--color-sidebar-hover);
+  color: #FFFFFF;
+}
+
+.nav-item.active {
+  background: var(--color-sidebar-active);
+  color: #FFFFFF;
+}
+
+.nav-item .nav-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.nav-item:hover .nav-icon,
+.nav-item.active .nav-icon {
+  opacity: 1;
+}
+
+/* ── 主内容区 ── */
+.nba-main {
+  margin-left: var(--sidebar-width);
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── 顶部栏 ── */
+.nba-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 0 var(--space-page);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-rule);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+/* ── 搜索框 ── */
+.search-box {
+  width: var(--search-width);
+  height: var(--search-height);
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-input);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  transition: background var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.search-box:hover {
+  background: var(--color-accent-soft);
+}
+
+.search-box:focus-within {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2px var(--color-accent-lt);
+}
+
+.search-box input {
+  flex: 1;
+  background: transparent;
+  font-size: 13px;
+  font-family: var(--font-body);
+  color: var(--color-text);
+}
+
+.search-box input::placeholder {
+  color: var(--color-text-2);
+}
+
+.search-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-2);
+  flex-shrink: 0;
+}
+
+/* ── 主内容网格 ── */
+.content-area {
+  padding: var(--space-page);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section);
+}
+
+/* ── Bento Grid ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-card-gap);
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-card-gap);
+}
+
+.chart-grid-full {
+  grid-column: 1 / -1;
+}
+
+/* 三列网格 (球员页面) */
+.grid-3col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-card-gap);
+}
+
+/* ── 页脚 ── */
+.nba-footer {
+  height: var(--footer-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-footer);
+  color: var(--color-text-3);
+  border-top: 1px solid var(--color-rule);
+  margin: 0 var(--space-page);
+}
+
+/* ── 响应式 ── */
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+  .grid-3col {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 180px;
+  }
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

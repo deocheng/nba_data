@@ -1,0 +1,55 @@
+<!-- pages/games/games.wxml -->
+<view class="page-container">
+  <!-- Season Picker -->
+  <view class="season-picker card">
+    <text class="picker-label">Season</text>
+    <picker mode="selector"
+            range="{{seasons}}"
+            value="{{seasons.indexOf(selectedSeason)}}"
+            bindchange="onSeasonChange">
+      <view class="picker-value">
+        <text>{{selectedSeason || 'Select Season'}}</text>
+        <text class="picker-arrow">&#9662;</text>
+      </view>
+    </picker>
+  </view>
+
+  <!-- Games List -->
+  <view wx:if="{{!loading}}" class="games-list">
+    <view class="section-header">
+      <text class="section-title">{{selectedSeason}} Games</text>
+      <text class="section-action">{{recentGames.length}} games</text>
+    </view>
+
+    <view class="game-item"
+          wx:for="{{recentGames}}"
+          wx:key="game_id"
+          bindtap="goToGameDetail"
+          data-id="{{item.game_id}}">
+      <view class="game-date">{{item.date}}</view>
+      <view class="game-matchup">
+        <view class="team-row">
+          <text class="team-abbr team-{{item.away_team}}">{{item.away_team}}</text>
+          <text class="team-score {{item.away_score > item.home_score ? 'winner' : ''}}">{{item.away_score}}</text>
+        </view>
+        <view class="team-row">
+          <text class="team-abbr team-{{item.home_team}}">{{item.home_team}}</text>
+          <text class="team-score {{item.home_score > item.away_score ? 'winner' : ''}}">{{item.home_score}}</text>
+        </view>
+      </view>
+      <view class="game-status">{{item.status}}</view>
+    </view>
+  </view>
+
+  <!-- Empty State -->
+  <view wx:if="{{!loading && recentGames.length === 0}}" class="empty-state">
+    <text>No games found for this season</text>
+  </view>
+
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="skeleton" style="height:80rpx;margin-bottom:16rpx;"></view>
+    <view class="skeleton" style="height:120rpx;margin-bottom:16rpx;"></view>
+    <view class="skeleton" style="height:120rpx;margin-bottom:16rpx;"></view>
+  </view>
+</view>

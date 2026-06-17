@@ -1,0 +1,15 @@
+<!-- components/game-card/game-card.wxml -->
+<view class="game-card" bindtap="onTap">
+  <view class="game-card-date">{{game.date}}</view>
+  <view class="game-card-matchup">
+    <view class="team-score-row">
+      <text class="team-abbr team-{{game.away_team}}">{{game.away_team}}</text>
+      <text class="score {{game.away_score > game.home_score ? 'win' : ''}}">{{game.away_score}}</text>
+    </view>
+    <view class="team-score-row">
+      <text class="team-abbr team-{{game.home_team}}">{{game.home_team}}</text>
+      <text class="score {{game.home_score > game.away_score ? 'win' : ''}}">{{game.home_score}}</text>
+    </view>
+  </view>
+  <view class="game-card-status">{{game.status}}</view>
+</view>

@@ -1,0 +1,73 @@
+<!-- pages/game-detail/game-detail.wxml -->
+<view class="page-container">
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="skeleton" style="height:200rpx;margin-bottom:16rpx;"></view>
+    <view class="skeleton" style="height:400rpx;"></view>
+  </view>
+
+  <block wx:else>
+    <!-- Scoreboard -->
+    <view class="scoreboard card" wx:if="{{summary}}">
+      <view class="score-row">
+        <view class="score-team">
+          <text class="team-abbr team-{{summary.away_team_abbr || summary.away_team}}">{{summary.away_team_abbr || summary.away_team}}</text>
+        </view>
+        <view class="score-center">
+          <text class="score-big">{{summary.away_score || '-'}}</text>
+          <text class="score-divider">-</text>
+          <text class="score-big">{{summary.home_score || '-'}}</text>
+        </view>
+        <view class="score-team">
+          <text class="team-abbr team-{{summary.home_team_abbr || summary.home_team}}">{{summary.home_team_abbr || summary.home_team}}</text>
+        </view>
+      </view>
+      <view class="game-meta">
+        <text>{{summary.date || ''}} | {{summary.arena || ''}}</text>
+      </view>
+    </view>
+
+    <!-- Section Toggle -->
+    <view class="section-toggle">
+      <view class="section-btn {{activeSection === 'summary' ? 'active' : ''}}"
+            bindtap="switchSection" data-section="summary">
+        <text>Summary</text>
+      </view>
+      <view class="section-btn {{activeSection === 'pbp' ? 'active' : ''}}"
+            bindtap="switchSection" data-section="pbp">
+        <text>Play-by-Play</text>
+      </view>
+    </view>
+
+    <!-- Summary Section -->
+    <view wx:if="{{activeSection === 'summary'}}" class="summary-section">
+      <view class="card" wx:if="{{summary && summary.event_stats}}">
+        <view class="card-title">Game Stats</view>
+        <view class="stat-row" wx:for="{{summary.event_stats}}" wx:key="type">
+          <text class="stat-type">{{item.type}}</text>
+          <text class="stat-count">{{item.count}}</text>
+        </view>
+      </view>
+      <view class="empty-state" wx:else>
+        <text>Game summary data loading...</text>
+      </view>
+    </view>
+
+    <!-- PBP Section -->
+    <view wx:if="{{activeSection === 'pbp'}}" class="pbp-section">
+      <view class="quarter-group" wx:for="{{pbpEvents}}" wx:key="index" wx:for-index="quarter" wx:for-item="events">
+        <view class="quarter-header">
+          <text>Q{{quarter}}</text>
+        </view>
+        <view class="pbp-item" wx:for="{{events}}" wx:key="index">
+          <text class="pbp-time">{{item.clock || item.time_remaining || ''}}</text>
+          <text class="pbp-desc">{{item.description || item.event || ''}}</text>
+          <text class="pbp-score">{{item.score || ''}}</text>
+        </view>
+      </view>
+      <view class="empty-state" wx:if="{{!pbpEvents || Object.keys(pbpEvents).length === 0}}">
+        <text>PBP data loading...</text>
+      </view>
+    </view>
+  </block>
+</view>

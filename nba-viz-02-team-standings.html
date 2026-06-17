@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 · 球队战绩对比 | Day 2</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root { --bg: #0f172a; --surface: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --east: #3b82f6; --west: #ef4444; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; }
+.header { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border-bottom:1px solid rgba(255,255,255,0.08); padding: 16px 24px; }
+.header h1 { font-size: 20px; }
+.header h1 span { color: #f59e0b; }
+.header .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.main { max-width: 1200px; margin: 0 auto; padding: 24px; }
+.chart-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; overflow: hidden; margin-bottom: 20px; }
+.chart-header { padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); font-weight: 600; font-size: 15px; }
+.chart-body { padding: 10px; }
+.chart-body .echart { width: 100%; height: 700px; }
+.viz-nav { display: flex; justify-content: center; gap: 12px; margin-bottom: 20px; }
+.viz-nav a { padding: 8px 18px; border-radius: 8px; font-size: 13px; color: var(--muted); background: var(--surface); border: 1px solid rgba(255,255,255,0.06); text-decoration: none; transition: all .2s; }
+.viz-nav a:hover, .viz-nav a.active { color: var(--text); border-color: var(--east); }
+.footer { text-align: center; padding: 20px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1><span>NBA</span> Data Platform · 可视化 Day 2</h1>
+  <div class="meta">球队战绩对比 · 东西部 30 队 · 季后赛/附加赛/乐透分区标注</div>
+</header>
+
+<main class="main">
+  <nav class="viz-nav">
+    <a href="nba-viz-01-player-efficiency.html">Day 1 · 球员效率</a>
+    <a href="nba-viz-02-team-standings.html" class="active">Day 2 · 球队战绩</a>
+    <a href="/">返回仪表盘</a>
+  </nav>
+
+  <div class="chart-card">
+    <div class="chart-header">2025-26 赛季 · 30 队胜场对比</div>
+    <div class="chart-body"><div class="echart" id="chart"></div></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>NBA Data Platform · 每日可视化自动化 Day 2 · 2026-06-17</p>
+</footer>
+
+<script>
+(function() {
+  var chart = echarts.init(document.getElementById('chart'), 'dark');
+
+  var teams = [
+    { name:'雷霆', abbr:'OKC', w:64, l:18, conf:'West', zone:'playoff' },
+    { name:'马刺', abbr:'SAS', w:62, l:20, conf:'West', zone:'playoff' },
+    { name:'活塞', abbr:'DET', w:60, l:22, conf:'East', zone:'playoff' },
+    { name:'凯尔特人', abbr:'BOS', w:56, l:26, conf:'East', zone:'playoff' },
+    { name:'掘金', abbr:'DEN', w:54, l:28, conf:'West', zone:'playoff' },
+    { name:'尼克斯', abbr:'NYK', w:54, l:28, conf:'East', zone:'playoff' },
+    { name:'湖人', abbr:'LAL', w:53, l:29, conf:'West', zone:'playoff' },
+    { name:'火箭', abbr:'HOU', w:52, l:30, conf:'West', zone:'playoff' },
+    { name:'哈士奇', abbr:'MIN', w:51, l:31, conf:'West', zone:'playoff' },
+    { name:'骑士', abbr:'CLE', w:50, l:32, conf:'East', zone:'playoff' },
+    { name:'国王', abbr:'SAC', w:49, l:33, conf:'West', zone:'playoff' },
+    { name:'雄鹿', abbr:'MIL', w:48, l:34, conf:'East', zone:'playoff' },
+    { name:'步行者', abbr:'IND', w:48, l:34, conf:'East', zone:'playoff' },
+    { name:'独行侠', abbr:'DAL', w:47, l:35, conf:'West', zone:'playoff' },
+    { name:'灰熊', abbr:'MEM', w:46, l:36, conf:'West', zone:'playoff' },
+    { name:'老鹰', abbr:'ATL', w:45, l:37, conf:'East', zone:'playoff' },
+    { name:'热火', abbr:'MIA', w:44, l:38, conf:'East', zone:'playin' },
+    { name:'魔术', abbr:'ORL', w:43, l:39, conf:'East', zone:'playin' },
+    { name:'快船', abbr:'LAC', w:42, l:40, conf:'West', zone:'playin' },
+    { name:'76人', abbr:'PHI', w:41, l:41, conf:'East', zone:'playin' },
+    { name:'勇士', abbr:'GSW', w:40, l:42, conf:'West', zone:'lottery' },
+    { name:'太阳', abbr:'PHX', w:38, l:44, conf:'West', zone:'lottery' },
+    { name:'猛龙', abbr:'TOR', w:37, l:45, conf:'East', zone:'lottery' },
+    { name:'公牛', abbr:'CHI', w:35, l:47, conf:'East', zone:'lottery' },
+    { name:'开拓者', abbr:'POR', w:33, l:49, conf:'West', zone:'lottery' },
+    { name:'篮网', abbr:'BKN', w:32, l:50, conf:'East', zone:'lottery' },
+    { name:'爵士', abbr:'UTA', w:31, l:51, conf:'West', zone:'lottery' },
+    { name:'奇才', abbr:'WAS', w:30, l:52, conf:'East', zone:'lottery' },
+    { name:'黄蜂', abbr:'CHA', w:27, l:55, conf:'East', zone:'lottery' },
+    { name:'鹈鹕', abbr:'NOP', w:24, l:58, conf:'West', zone:'lottery' }
+  ];
+
+  // Colors
+  var eastColor = '#3b82f6';
+  var westColor = '#ef4444';
+  var zoneColors = { playoff: 1, playin: 0.6, lottery: 0.35 };
+
+  var option = {
+    tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'shadow' },
+      formatter: function(params) {
+        var d = params[0];
+        var t = teams[d.dataIndex];
+        return '<strong>' + t.name + ' (' + t.abbr + ')</strong><br/>' +
+          '胜场: <b>' + t.w + '</b> / 负场: ' + t.l +
+          '<br/>胜率: <b>' + (t.w * 100.0 / (t.w + t.l)).toFixed(1) + '%</b>' +
+          '<br/>分区: ' + t.conf;
+      }
+    },
+    grid: { left: 100, right: 40, top: 20, bottom: 20 },
+    xAxis: {
+      type: 'value',
+      name: '胜场数',
+      max: 70,
+      axisLabel: { color: '#94a3b8' },
+      splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)' } }
+    },
+    yAxis: {
+      type: 'category',
+      data: teams.map(function(t) { return t.name + '  ' + t.abbr; }),
+      axisLabel: {
+        color: '#e2e8f0',
+        fontSize: 12,
+        fontWeight: '500',
+        formatter: function(value, index) {
+          var t = teams[index];
+          var confColor = t.conf === 'East' ? eastColor : westColor;
+          // Add conference badge
+          return '{conf|' + t.conf[0] + '} ' + value;
+        },
+        rich: {
+          conf: { fontSize: 10, padding: [2,4], borderRadius: 3 }
+        }
+      },
+      axisTick: { show: false },
+      axisLine: { lineStyle: { color: 'rgba(255,255,255,0.1)' } }
+    },
+    series: [{
+      type: 'bar',
+      data: teams.map(function(t) {
+        var alpha = zoneColors[t.zone];
+        var color = t.conf === 'East' ? eastColor : westColor;
+        return {
+          value: t.w,
+          itemStyle: {
+            color: color,
+            opacity: alpha,
+            borderRadius: [0, 4, 4, 0]
+          }
+        };
+      }),
+      barMaxWidth: 22,
+      label: {
+        show: true,
+        position: 'right',
+        color: '#94a3b8',
+        fontSize: 11,
+        formatter: function(p) {
+          var t = teams[p.dataIndex];
+          return t.w + '-' + t.l + '  ' + (t.w * 100.0 / (t.w + t.l)).toFixed(1) + '%';
+        }
+      },
+      emphasis: {
+        itemStyle: { opacity: 1, shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.3)' }
+      },
+      markLine: {
+        silent: true,
+        symbol: 'none',
+        label: { color: '#64748b', fontSize: 11, formatter: '{b}' },
+        lineStyle: { color: 'rgba(148,163,184,0.4)', type: 'dashed' },
+        data: [
+          { yAxis: 5, name: '季后赛区' },
+          { yAxis: 19, name: '附加赛区' }
+        ]
+      }
+    }],
+    graphic: [
+      { type:'text', left:60, top:6, style:{ text:'WESTERN', fill:westColor, fontSize:10, fontWeight:'bold' } },
+      { type:'text', left:60, top:374, style:{ text:'EASTERN', fill:eastColor, fontSize:10, fontWeight:'bold' } }
+    ]
+  };
+
+  chart.setOption(option);
+  window.addEventListener('resize', function() { chart.resize(); });
+})();
+</script>
+</body>
+</html>

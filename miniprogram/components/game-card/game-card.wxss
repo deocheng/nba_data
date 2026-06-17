@@ -1,0 +1,55 @@
+/* components/game-card/game-card.wxss */
+.game-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+}
+
+.game-card:active {
+  background: var(--color-bg-hover);
+}
+
+.game-card-date {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  width: 90rpx;
+}
+
+.game-card-matchup {
+  flex: 1;
+  padding: 0 var(--spacing-sm);
+}
+
+.team-score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rpx 0;
+}
+
+.team-abbr {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--team-color, var(--color-text-primary));
+}
+
+.score {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.score.win {
+  color: var(--color-text-primary);
+}
+
+.game-card-status {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  width: 70rpx;
+  text-align: right;
+}

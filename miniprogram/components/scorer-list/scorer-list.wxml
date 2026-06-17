@@ -1,0 +1,20 @@
+<!-- components/scorer-list/scorer-list.wxml -->
+<view class="scorer-list">
+  <view class="scorer-row {{item.medal}}"
+        wx:for="{{scorers}}"
+        wx:key="rank"
+        bindtap="onPlayerTap"
+        data-name="{{item.player_name}}">
+    <view class="rank-badge {{item.medal}}">
+      <text>{{item.rank}}</text>
+    </view>
+    <view class="scorer-info">
+      <text class="scorer-name">{{item.player_name}}</text>
+      <text class="scorer-team team-{{item.team_abbr}}">{{item.team_abbr}}</text>
+    </view>
+    <view class="scorer-stat">
+      <text class="scorer-ppg">{{item.ppg}}</text>
+      <text class="scorer-label">PPG</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Data Platform — 2025-26 赛季数据中心</title>
+<link rel="stylesheet" href="/src/styles/base.css">
+</head>
+<body>
+
+<!-- ═══════════ Layout ═══════════ -->
+<div class="nba-layout">
+
+  <!-- 侧边栏 -->
+  <aside class="nba-sidebar" id="sidebar"></aside>
+
+  <!-- 主内容区 -->
+  <div class="nba-main">
+
+    <!-- 顶部栏 -->
+    <header class="nba-header">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="搜索球员、球队...">
+      </div>
+      <button class="refresh-btn" id="refresh-btn" aria-label="刷新数据" title="刷新数据">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
+      <button class="theme-toggle" id="theme-toggle" aria-label="切换主题" title="切换主题">🌓</button>
+    </header>
+
+    <!-- 内容网格 -->
+    <div class="content-area">
+
+      <!-- 骨架屏 -->
+      <section class="skeleton-loader" id="skeleton-loader">
+        <div class="sk-row" style="width:30%"></div>
+        <div class="sk-row" style="width:60%"></div>
+        <div class="sk-row" style="width:50%"></div>
+        <div class="sk-row" style="width:80%"></div>
+      </section>
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid" id="kpi-grid"></section>
+
+      <!-- Charts -->
+      <div class="chart-grid">
+        <!-- 球队战绩 -->
+        <div class="data-card anim-fade-up">
+          <div class="card-header">
+            <span class="card-title">球队战绩排行</span>
+            <span class="card-badge">Top 12</span>
+          </div>
+          <div class="chart-container" id="chart-standings"></div>
+        </div>
+
+        <!-- 得分榜 -->
+        <div class="data-card anim-fade-up">
+          <div class="card-header">
+            <span class="card-title">得分榜</span>
+            <span class="card-badge">Top 12</span>
+          </div>
+          <div class="chart-container" id="chart-scorers"></div>
+        </div>
+      </div>
+
+      <!-- 页脚 -->
+      <div class="nba-footer">
+        NBA Analytics · Data: 2025-26 Season · Built with WorkBuddy
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/pages/dashboard.ts"></script>
+</body>
+</html>

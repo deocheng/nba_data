@@ -1,0 +1,63 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page-container">
+  <!-- App Header -->
+  <view class="profile-header">
+    <view class="app-logo">NBA</view>
+    <view class="app-info">
+      <text class="app-name">NBA Data</text>
+      <text class="app-version">v{{version}}</text>
+    </view>
+    <view class="api-badge {{apiStatus}}">
+      <text>{{apiStatus === 'online' ? 'Online' : apiStatus === 'offline' ? 'Offline' : '...'}}</text>
+    </view>
+  </view>
+
+  <!-- About Cards -->
+  <view class="about-grid">
+    <view class="about-card" wx:for="{{aboutItems}}" wx:key="title">
+      <text class="about-icon">{{item.icon}}</text>
+      <text class="about-title">{{item.title}}</text>
+      <text class="about-desc">{{item.desc}}</text>
+    </view>
+  </view>
+
+  <!-- Quick Actions -->
+  <view class="card">
+    <view class="card-title">Quick Access</view>
+    <view class="action-row" bindtap="goToPlayerList">
+      <text class="action-icon">🏀</text>
+      <text class="action-text">Player Rankings</text>
+      <text class="action-arrow">&#10095;</text>
+    </view>
+    <view class="divider"></view>
+    <view class="action-row" bindtap="feedback">
+      <text class="action-icon">💬</text>
+      <text class="action-text">Feedback</text>
+      <text class="action-arrow">&#10095;</text>
+    </view>
+  </view>
+
+  <!-- Settings -->
+  <view class="card">
+    <view class="card-title">Settings</view>
+    <view class="action-row" bindtap="toggleTheme">
+      <text class="action-icon">{{theme === 'dark' ? '🌙' : '☀️'}}</text>
+      <text class="action-text">{{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}}</text>
+      <view class="toggle {{theme === 'dark' ? 'toggle-on' : ''}}">
+        <view class="toggle-knob"></view>
+      </view>
+    </view>
+    <view class="divider"></view>
+    <view class="action-row" bindtap="clearCache">
+      <text class="action-icon">🗑️</text>
+      <text class="action-text">Clear Cache</text>
+      <text class="cache-size">{{cacheSize}}</text>
+    </view>
+  </view>
+
+  <!-- Footer -->
+  <view class="footer">
+    <text class="footer-text">Built with WeChat Mini Program</text>
+    <text class="footer-text">Data: Basketball-Reference + NBA API</text>
+  </view>
+</view>

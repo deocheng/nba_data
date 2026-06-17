@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 NBA Playoffs - Interactive Player Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root {
+  --bg: #0a0b0f;
+  --bg2: #12141c;
+  --bg3: #1a1d28;
+  --ink: #e8eaf0;
+  --muted: #6b7089;
+  --accent: #f97316;
+  --accent2: #06b6d4;
+  --green: #22c55e;
+  --red: #ef4444;
+  --purple: #8b5cf6;
+  --pink: #ec4899;
+  --yellow: #eab308;
+  --border: #2a2d3a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); overflow-x: hidden; }
+.container { max-width: 1440px; margin: 0 auto; padding: 24px; }
+.header { text-align: center; padding: 40px 0 20px; }
+.header h1 { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.header .sub { color: var(--muted); font-size: 0.95rem; margin-top: 8px; letter-spacing: 0.05em; }
+.stats-bar { display: flex; gap: 12px; justify-content: center; margin: 24px 0 36px; flex-wrap: wrap; }
+.stat-pill { background: var(--bg2); border: 1px solid var(--border); border-radius: 100px; padding: 8px 20px; display: flex; align-items: center; gap: 8px; }
+.stat-pill .val { font-weight: 700; font-size: 1.1rem; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+.stat-pill .lbl { color: var(--muted); font-size: 0.8rem; }
+.section { margin: 48px 0; }
+.section-title { font-size: 1.3rem; font-weight: 700; color: var(--ink); margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+.section-title::before { content: ''; width: 4px; height: 24px; background: var(--accent); border-radius: 2px; }
+.section-desc { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; padding-left: 14px; }
+.circular-container { display: flex; gap: 24px; align-items: flex-start; }
+.circular-chart-wrap { flex: 1; min-width: 0; }
+.detail-panel { width: 360px; flex-shrink: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; position: sticky; top: 24px; }
+.detail-panel .player-name { font-size: 1.5rem; font-weight: 800; margin-bottom: 4px; }
+.detail-panel .player-team { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
+.detail-panel .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.metric-box { background: var(--bg3); border-radius: 10px; padding: 14px; }
+.metric-box .m-val { font-size: 1.4rem; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.metric-box .m-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.metric-box.highlight .m-val { color: var(--accent); }
+.detail-panel .shot-breakdown { margin-top: 20px; }
+.detail-panel .shot-bar { margin: 8px 0; }
+.detail-panel .shot-bar .bar-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+.detail-panel .shot-bar .bar-track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.detail-panel .shot-bar .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.rings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+.ring-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.3s ease; }
+.ring-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(249,115,22,0.15); }
+.ring-card .ring-wrap { width: 160px; height: 160px; margin: 0 auto 16px; position: relative; }
+.ring-card .ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+.ring-card .ring-center .rv { font-size: 1.8rem; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.ring-card .ring-center .rl { font-size: 0.7rem; color: var(--muted); }
+.ring-card .pname { font-weight: 600; font-size: 0.95rem; }
+.ring-card .psub { color: var(--muted); font-size: 0.75rem; margin-top: 2px; }
+.controls { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.ctrl-btn { background: var(--bg2); border: 1px solid var(--border); color: var(--ink); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-family: 'Inter', sans-serif; transition: all 0.2s; }
+.ctrl-btn:hover { border-color: var(--accent); }
+.ctrl-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.multi-chart { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.scatter-section { display: flex; gap: 24px; }
+.scatter-chart-wrap { flex: 1; }
+.scatter-detail { width: 320px; flex-shrink: 0; background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.scatter-detail .sd-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+.scatter-detail .sd-player { font-size: 1.3rem; font-weight: 700; margin-bottom: 16px; }
+.scatter-detail .sd-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+.scatter-detail .sd-row:last-child { border: none; }
+.scatter-detail .sd-row .sd-lbl { color: var(--muted); }
+.scatter-detail .sd-row .sd-val { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.footer { text-align: center; padding: 40px 0; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 48px; }
+@media (max-width: 900px) {
+  .circular-container, .scatter-section { flex-direction: column; }
+  .detail-panel, .scatter-detail { width: 100%; position: static; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+  <h1>2026 NBA Playoffs</h1>
+  <div class="sub">Interactive Player Analysis Dashboard</div>
+</div>
+<div class="stats-bar">
+  <div class="stat-pill"><span class="val">85</span><span class="lbl">Games</span></div>
+  <div class="stat-pill"><span class="val">15</span><span class="lbl">Series</span></div>
+  <div class="stat-pill"><span class="val">15</span><span class="lbl">Players</span></div>
+  <div class="stat-pill"><span class="val">40,461</span><span class="lbl">PBP Events</span></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Circular Dot Plot - Player Comparison</div>
+  <div class="section-desc">Click any dot to view detailed player statistics. Dot size represents scoring volume.</div>
+  <div class="circular-container">
+    <div class="circular-chart-wrap"><div id="circular-chart" style="width:100%;height:560px;"></div></div>
+    <div class="detail-panel" id="detail-panel">
+      <div class="player-name" id="dp-name">V. Wembanyama</div>
+      <div class="player-team" id="dp-games">22 Games Played</div>
+      <div class="metric-grid" id="dp-metrics"></div>
+      <div class="shot-breakdown" id="dp-shots"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Radial Progress Rings - Shooting Efficiency</div>
+  <div class="section-desc">Multi-segment rings showing rim, mid-range, and free throw accuracy. Click to highlight.</div>
+  <div class="rings-grid" id="rings-grid"></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Multi-metric Comparison View</div>
+  <div class="section-desc">Switch metrics to compare all players. Bars are sorted by the selected metric.</div>
+  <div class="controls" id="metric-controls"></div>
+  <div class="multi-chart"><div id="multi-chart" style="width:100%;height:480px;"></div></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Efficiency vs Volume Scatter</div>
+  <div class="section-desc">Bubble size = points per game. Click a bubble to see full breakdown.</div>
+  <div class="scatter-section">
+    <div class="scatter-chart-wrap"><div id="scatter-chart" style="width:100%;height:480px;"></div></div>
+    <div class="scatter-detail" id="scatter-detail">
+      <div class="sd-title">Player Detail</div>
+      <div class="sd-player" id="sd-name">Select a player</div>
+      <div id="sd-rows"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">2026 NBA Playoffs Data Visualization &mdash; Based on Play-by-Play Analysis</div>
+</div>
+
+<script>
+const PLAYERS = [{"name": "V. Wembanyama", "games": 22, "fg_pct": 69.2, "ft_pct": 84.4, "fg_made": 101, "fg_total": 146, "ft_made": 124, "ft_total": 147, "reb_off": 55, "reb_def": 184, "reb_total": 239, "assists": 59, "turnovers": 58, "fouls": 53, "ast_per_g": 2.7, "reb_per_g": 10.9, "to_per_g": 2.6, "foul_per_g": 2.4, "pts": 326, "pts_per_g": 14.8, "rim_pct": 71.6, "close_pct": 36.4, "mid_pct": 100.0, "shot_types": {"layup": {"made": 47, "total": 87}, "dunk": {"made": 54, "total": 59}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 96, "total": 134}, "近距离(4-10ft)": {"made": 4, "total": 11}, "中距离(11-16ft)": {"made": 1, "total": 1}}}, {"name": "J. Brunson", "games": 19, "fg_pct": 62.2, "ft_pct": 84.6, "fg_made": 61, "fg_total": 98, "ft_made": 110, "ft_total": 130, "reb_off": 11, "reb_def": 49, "reb_total": 60, "assists": 115, "turnovers": 51, "fouls": 39, "ast_per_g": 6.1, "reb_per_g": 3.2, "to_per_g": 2.7, "foul_per_g": 2.1, "pts": 232, "pts_per_g": 12.2, "rim_pct": 64.6, "close_pct": 50.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 61, "total": 98}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 53, "total": 82}, "近距离(4-10ft)": {"made": 8, "total": 16}}}, {"name": "S. Castle", "games": 23, "fg_pct": 60.8, "ft_pct": 81.3, "fg_made": 62, "fg_total": 102, "ft_made": 109, "ft_total": 134, "reb_off": 33, "reb_def": 83, "reb_total": 116, "assists": 141, "turnovers": 80, "fouls": 92, "ast_per_g": 6.1, "reb_per_g": 5.0, "to_per_g": 3.5, "foul_per_g": 4.0, "pts": 233, "pts_per_g": 10.1, "rim_pct": 68.2, "close_pct": 14.3, "mid_pct": 0.0, "shot_types": {"dunk": {"made": 18, "total": 19}, "layup": {"made": 44, "total": 83}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 60, "total": 88}, "近距离(4-10ft)": {"made": 2, "total": 14}}}, {"name": "K. Towns", "games": 19, "fg_pct": 68.2, "ft_pct": 91.3, "fg_made": 60, "fg_total": 88, "ft_made": 63, "ft_total": 69, "reb_off": 48, "reb_def": 153, "reb_total": 201, "assists": 94, "turnovers": 50, "fouls": 78, "ast_per_g": 4.9, "reb_per_g": 10.6, "to_per_g": 2.6, "foul_per_g": 4.1, "pts": 183, "pts_per_g": 9.6, "rim_pct": 73.8, "close_pct": 12.5, "mid_pct": 0.0, "shot_types": {"layup": {"made": 53, "total": 78}, "dunk": {"made": 7, "total": 10}}, "distance_breakdown": {"近距离(4-10ft)": {"made": 1, "total": 8}, "篮下(0-3ft)": {"made": 59, "total": 80}}}, {"name": "D. Harper", "games": 23, "fg_pct": 65.2, "ft_pct": 82.7, "fg_made": 75, "fg_total": 115, "ft_made": 62, "ft_total": 75, "reb_off": 29, "reb_def": 99, "reb_total": 128, "assists": 62, "turnovers": 35, "fouls": 53, "ast_per_g": 2.7, "reb_per_g": 5.6, "to_per_g": 1.5, "foul_per_g": 2.3, "pts": 212, "pts_per_g": 9.2, "rim_pct": 68.2, "close_pct": 25.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 64, "total": 100}, "dunk": {"made": 11, "total": 15}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 73, "total": 107}, "近距离(4-10ft)": {"made": 2, "total": 8}}}, {"name": "A. Thompson", "games": 20, "fg_pct": 57.9, "ft_pct": 62.5, "fg_made": 66, "fg_total": 114, "ft_made": 45, "ft_total": 72, "reb_off": 60, "reb_def": 92, "reb_total": 152, "assists": 78, "turnovers": 38, "fouls": 58, "ast_per_g": 3.9, "reb_per_g": 7.6, "to_per_g": 1.9, "foul_per_g": 2.9, "pts": 177, "pts_per_g": 8.8, "rim_pct": 70.3, "close_pct": 35.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 39, "total": 86}, "dunk": {"made": 27, "total": 28}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 52, "total": 74}, "近距离(4-10ft)": {"made": 14, "total": 40}}}, {"name": "D. Fox", "games": 21, "fg_pct": 51.4, "ft_pct": 75.8, "fg_made": 36, "fg_total": 70, "ft_made": 47, "ft_total": 62, "reb_off": 12, "reb_def": 67, "reb_total": 79, "assists": 125, "turnovers": 43, "fouls": 55, "ast_per_g": 6.0, "reb_per_g": 3.8, "to_per_g": 2.0, "foul_per_g": 2.6, "pts": 119, "pts_per_g": 5.7, "rim_pct": 56.4, "close_pct": 33.3, "mid_pct": 0.0, "shot_types": {"layup": {"made": 35, "total": 69}, "dunk": {"made": 1, "total": 1}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 31, "total": 55}, "近距离(4-10ft)": {"made": 5, "total": 15}}}, {"name": "M. Bridges", "games": 19, "fg_pct": 84.0, "ft_pct": 92.0, "fg_made": 42, "fg_total": 50, "ft_made": 23, "ft_total": 25, "reb_off": 7, "reb_def": 54, "reb_total": 61, "assists": 52, "turnovers": 17, "fouls": 36, "ast_per_g": 2.7, "reb_per_g": 3.2, "to_per_g": 0.9, "foul_per_g": 1.9, "pts": 107, "pts_per_g": 5.6, "rim_pct": 85.7, "close_pct": 0.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 34, "total": 42}, "dunk": {"made": 8, "total": 8}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 42, "total": 49}, "近距离(4-10ft)": {"made": 0, "total": 1}}}, {"name": "J. Hart", "games": 19, "fg_pct": 64.4, "ft_pct": 59.4, "fg_made": 38, "fg_total": 59, "ft_made": 19, "ft_total": 32, "reb_off": 22, "reb_def": 148, "reb_total": 170, "assists": 87, "turnovers": 36, "fouls": 52, "ast_per_g": 4.6, "reb_per_g": 8.9, "to_per_g": 1.9, "foul_per_g": 2.7, "pts": 95, "pts_per_g": 5.0, "rim_pct": 64.9, "close_pct": 50.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 33, "total": 54}, "dunk": {"made": 5, "total": 5}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 37, "total": 57}, "近距离(4-10ft)": {"made": 1, "total": 2}}}, {"name": "K. Johnson", "games": 23, "fg_pct": 46.4, "ft_pct": 58.1, "fg_made": 32, "fg_total": 69, "ft_made": 25, "ft_total": 43, "reb_off": 29, "reb_def": 47, "reb_total": 76, "assists": 20, "turnovers": 24, "fouls": 52, "ast_per_g": 0.9, "reb_per_g": 3.3, "to_per_g": 1.0, "foul_per_g": 2.3, "pts": 89, "pts_per_g": 3.9, "rim_pct": 47.6, "close_pct": 33.3, "mid_pct": 0.0, "shot_types": {"layup": {"made": 28, "total": 65}, "dunk": {"made": 4, "total": 4}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 30, "total": 63}, "近距离(4-10ft)": {"made": 2, "total": 6}}}, {"name": "L. Kornet", "games": 23, "fg_pct": 59.6, "ft_pct": 77.3, "fg_made": 31, "fg_total": 52, "ft_made": 17, "ft_total": 22, "reb_off": 40, "reb_def": 50, "reb_total": 90, "assists": 16, "turnovers": 12, "fouls": 42, "ast_per_g": 0.7, "reb_per_g": 3.9, "to_per_g": 0.5, "foul_per_g": 1.8, "pts": 79, "pts_per_g": 3.4, "rim_pct": 61.2, "close_pct": 33.3, "mid_pct": 0.0, "shot_types": {"dunk": {"made": 21, "total": 23}, "layup": {"made": 10, "total": 29}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 30, "total": 49}, "近距离(4-10ft)": {"made": 1, "total": 3}}}, {"name": "D. Vassell", "games": 23, "fg_pct": 66.7, "ft_pct": 84.8, "fg_made": 18, "fg_total": 27, "ft_made": 28, "ft_total": 33, "reb_off": 19, "reb_def": 103, "reb_total": 122, "assists": 62, "turnovers": 22, "fouls": 47, "ast_per_g": 2.7, "reb_per_g": 5.3, "to_per_g": 1.0, "foul_per_g": 2.0, "pts": 64, "pts_per_g": 2.8, "rim_pct": 66.7, "close_pct": 0.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 11, "total": 20}, "dunk": {"made": 7, "total": 7}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 18, "total": 27}}}, {"name": "J. Champagnie", "games": 23, "fg_pct": 73.1, "ft_pct": 79.2, "fg_made": 19, "fg_total": 26, "ft_made": 19, "ft_total": 24, "reb_off": 21, "reb_def": 110, "reb_total": 131, "assists": 36, "turnovers": 13, "fouls": 51, "ast_per_g": 1.6, "reb_per_g": 5.7, "to_per_g": 0.6, "foul_per_g": 2.2, "pts": 57, "pts_per_g": 2.5, "rim_pct": 76.0, "close_pct": 0.0, "mid_pct": 0.0, "shot_types": {"layup": {"made": 16, "total": 23}, "dunk": {"made": 3, "total": 3}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 19, "total": 25}, "近距离(4-10ft)": {"made": 0, "total": 1}}}, {"name": "H. Barnes", "games": 20, "fg_pct": 60.0, "ft_pct": 82.4, "fg_made": 3, "fg_total": 5, "ft_made": 14, "ft_total": 17, "reb_off": 16, "reb_def": 10, "reb_total": 26, "assists": 5, "turnovers": 5, "fouls": 8, "ast_per_g": 0.2, "reb_per_g": 1.3, "to_per_g": 0.2, "foul_per_g": 0.4, "pts": 20, "pts_per_g": 1.0, "rim_pct": 60.0, "close_pct": 0.0, "mid_pct": 0.0, "shot_types": {"dunk": {"made": 2, "total": 2}, "layup": {"made": 1, "total": 3}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 3, "total": 5}}}, {"name": "C. Bryant", "games": 22, "fg_pct": 72.7, "ft_pct": 33.3, "fg_made": 8, "fg_total": 11, "ft_made": 2, "ft_total": 6, "reb_off": 9, "reb_def": 29, "reb_total": 38, "assists": 15, "turnovers": 14, "fouls": 40, "ast_per_g": 0.7, "reb_per_g": 1.7, "to_per_g": 0.6, "foul_per_g": 1.8, "pts": 18, "pts_per_g": 0.8, "rim_pct": 80.0, "close_pct": 0.0, "mid_pct": 0.0, "shot_types": {"dunk": {"made": 7, "total": 7}, "layup": {"made": 1, "total": 4}}, "distance_breakdown": {"篮下(0-3ft)": {"made": 8, "total": 10}, "近距离(4-10ft)": {"made": 0, "total": 1}}}];
+
+function getColor(i) {
+  const c = ['#f97316','#06b6d4','#22c55e','#8b5cf6','#ec4899','#eab308','#ef4444','#14b8a6','#f43f5e','#6366f1','#84cc16','#f59e0b','#0ea5e9','#d946ef','#fb923c'];
+  return c[i % c.length];
+}
+
+// ===== 1. Circular Dot Plot =====
+const dims = [
+  { key: 'fg_pct', label: 'FG%', max: 100 },
+  { key: 'reb_per_g', label: 'REB/G', max: 12 },
+  { key: 'ast_per_g', label: 'AST/G', max: 7 },
+  { key: 'ft_pct', label: 'FT%', max: 100 },
+  { key: 'pts_per_g', label: 'PTS/G', max: 16 },
+  { key: 'to_per_g', label: 'TO/G', max: 4, inverse: true }
+];
+
+const circularData = PLAYERS.map((p, i) => ({
+  name: p.name,
+  value: dims.map(d => {
+    let v = p[d.key] / d.max * 100;
+    if (d.inverse) v = (1 - p[d.key] / d.max) * 100;
+    return Math.min(Math.max(v, 5), 100);
+  }),
+  symbolSize: Math.max(12, p.pts_per_g * 3),
+  itemStyle: { color: getColor(i), shadowBlur: 10, shadowColor: getColor(i) + '66' }
+}));
+
+const circularChart = echarts.init(document.getElementById('circular-chart'));
+circularChart.setOption({
+  tooltip: {
+    trigger: 'item',
+    formatter: function(params) {
+      const p = PLAYERS[params.dataIndex];
+      return '<b>' + p.name + '</b><br/>PTS/G: ' + p.pts_per_g + ' | FG%: ' + p.fg_pct + '%<br/>REB/G: ' + p.reb_per_g + ' | AST/G: ' + p.ast_per_g;
+    }
+  },
+  radar: {
+    shape: 'circle',
+    indicator: dims.map(d => ({ name: d.label, max: 100 })),
+    axisName: { color: '#e8eaf0', fontSize: 12, fontWeight: 600 },
+    splitArea: { areaStyle: { color: ['#12141c', '#0a0b0f'] } },
+    splitLine: { lineStyle: { color: '#2a2d3a' } },
+    axisLine: { lineStyle: { color: '#2a2d3a' } }
+  },
+  series: [{
+    type: 'radar',
+    data: circularData,
+    emphasis: { lineStyle: { width: 3 }, areaStyle: { color: 'rgba(249,115,22,0.35)' } }
+  }]
+});
+
+circularChart.on('click', function(params) { updateDetailPanel(params.dataIndex); });
+updateDetailPanel(0);
+
+function updateDetailPanel(idx) {
+  const p = PLAYERS[idx];
+  document.getElementById('dp-name').textContent = p.name;
+  document.getElementById('dp-games').textContent = p.games + ' Games Played';
+  const metrics = [
+    { val: p.pts_per_g, lbl: 'Points/G', hl: true },
+    { val: p.fg_pct + '%', lbl: 'FG%', hl: true },
+    { val: p.ft_pct + '%', lbl: 'FT%', hl: false },
+    { val: p.reb_per_g, lbl: 'Rebounds/G', hl: false },
+    { val: p.ast_per_g, lbl: 'Assists/G', hl: false },
+    { val: p.to_per_g, lbl: 'Turnovers/G', hl: false }
+  ];
+  document.getElementById('dp-metrics').innerHTML = metrics.map(m =>
+    '<div class="metric-box' + (m.hl ? ' highlight' : '') + '"><div class="m-val">' + m.val + '</div><div class="m-lbl">' + m.lbl + '</div></div>'
+  ).join('');
+  const dists = [
+    { name: 'Rim (0-3ft)', pct: p.rim_pct, color: '#f97316' },
+    { name: 'Close (4-10ft)', pct: p.close_pct, color: '#06b6d4' },
+    { name: 'Mid (11-16ft)', pct: p.mid_pct, color: '#22c55e' }
+  ];
+  document.getElementById('dp-shots').innerHTML = '<div style="font-size:0.8rem;color:#6b7089;margin-bottom:8px;">Shooting by Distance</div>' +
+    dists.map(d => '<div class="shot-bar"><div class="bar-label"><span>' + d.name + '</span><span>' + d.pct + '%</span></div><div class="bar-track"><div class="bar-fill" style="width:' + d.pct + '%;background:' + d.color + ';"></div></div></div>').join('');
+}
+
+// ===== 2. Radial Progress Rings =====
+const ringsGrid = document.getElementById('rings-grid');
+const top8 = PLAYERS.slice(0, 8);
+top8.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'ring-card';
+  card.onclick = () => updateDetailPanel(PLAYERS.indexOf(p));
+  card.innerHTML = '<div class="ring-wrap"><canvas id="ring-' + i + '" width="160" height="160"></canvas><div class="ring-center"><div class="rv" style="color:' + getColor(i) + '">' + p.fg_pct + '%</div><div class="rl">FG%</div></div></div><div class="pname">' + p.name + '</div><div class="psub">' + p.pts_per_g + ' PTS/G &middot; ' + p.reb_per_g + ' REB/G</div>';
+  ringsGrid.appendChild(card);
+  setTimeout(() => drawRing(i, p), 50);
+});
+
+function drawRing(idx, p) {
+  const canvas = document.getElementById('ring-' + idx);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx = 80, cy = 80, r = 60, lw = 10;
+  const segments = [
+    { pct: p.rim_pct / 100, color: '#f97316' },
+    { pct: p.close_pct / 100, color: '#06b6d4' },
+    { pct: p.ft_pct / 100, color: '#22c55e' }
+  ];
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = '#1a1d28';
+  ctx.lineWidth = lw;
+  ctx.stroke();
+  let startAngle = -Math.PI / 2;
+  segments.forEach(seg => {
+    const endAngle = startAngle + seg.pct * Math.PI * 2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, startAngle, endAngle);
+    ctx.strokeStyle = seg.color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    startAngle = endAngle + 0.04;
+  });
+}
+
+// ===== 3. Multi-metric Comparison =====
+const metrics = [
+  { key: 'pts_per_g', label: 'Points/G' },
+  { key: 'fg_pct', label: 'FG%' },
+  { key: 'reb_per_g', label: 'Rebounds/G' },
+  { key: 'ast_per_g', label: 'Assists/G' },
+  { key: 'to_per_g', label: 'Turnovers/G' },
+  { key: 'reb_total', label: 'Total Rebounds' },
+  { key: 'assists', label: 'Total Assists' }
+];
+const ctrlContainer = document.getElementById('metric-controls');
+metrics.forEach((m, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'ctrl-btn' + (i === 0 ? ' active' : '');
+  btn.textContent = m.label;
+  btn.onclick = () => {
+    ctrlContainer.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateMultiChart(m.key, m.label);
+  };
+  ctrlContainer.appendChild(btn);
+});
+const multiChart = echarts.init(document.getElementById('multi-chart'));
+updateMultiChart('pts_per_g', 'Points/G');
+
+function updateMultiChart(key, label) {
+  const sorted = PLAYERS.slice().sort((a, b) => b[key] - a[key]);
+  multiChart.setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: '3%', right: '4%', bottom: '12%', containLabel: true },
+    xAxis: { type: 'category', data: sorted.map(p => p.name), axisLabel: { color: '#6b7089', rotate: 45, fontSize: 11 } },
+    yAxis: { type: 'value', axisLabel: { color: '#6b7089' }, splitLine: { lineStyle: { color: '#2a2d3a' } } },
+    series: [{
+      type: 'bar',
+      data: sorted.map((p, i) => ({
+        value: p[key],
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: getColor(PLAYERS.indexOf(p)) },
+            { offset: 1, color: getColor(PLAYERS.indexOf(p)) + '33' }
+          ]),
+          borderRadius: [6, 6, 0, 0]
+        }
+      })),
+      barWidth: '50%',
+      animationDuration: 600,
+      animationEasing: 'cubicOut'
+    }]
+  });
+}
+
+// ===== 4. Interactive Scatter =====
+const scatterChart = echarts.init(document.getElementById('scatter-chart'));
+const scatterData = PLAYERS.map((p, i) => ({
+  name: p.name,
+  value: [p.fg_total, p.fg_pct, p.pts_per_g],
+  symbolSize: Math.max(10, p.pts_per_g * 4),
+  itemStyle: { color: getColor(i), shadowBlur: 8, shadowColor: getColor(i) + '55' }
+}));
+scatterChart.setOption({
+  tooltip: {
+    formatter: function(params) {
+      const p = PLAYERS[params.dataIndex];
+      return '<b>' + p.name + '</b><br/>FG Attempts: ' + p.fg_total + '<br/>FG%: ' + p.fg_pct + '%<br/>PTS/G: ' + p.pts_per_g;
+    }
+  },
+  grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+  xAxis: { name: 'Field Goal Attempts', nameTextStyle: { color: '#6b7089' }, type: 'value', axisLabel: { color: '#6b7089' }, splitLine: { lineStyle: { color: '#2a2d3a' } } },
+  yAxis: { name: 'FG%', nameTextStyle: { color: '#6b7089' }, type: 'value', axisLabel: { color: '#6b7089' }, splitLine: { lineStyle: { color: '#2a2d3a' } } },
+  series: [{ type: 'scatter', data: scatterData, emphasis: { itemStyle: { shadowBlur: 20, shadowColor: 'rgba(249,115,22,0.5)' } } }]
+});
+scatterChart.on('click', function(params) { updateScatterDetail(params.dataIndex); });
+updateScatterDetail(0);
+
+function updateScatterDetail(idx) {
+  const p = PLAYERS[idx];
+  document.getElementById('sd-name').textContent = p.name;
+  const rows = [
+    ['Games', p.games], ['FG', p.fg_made + '/' + p.fg_total], ['FG%', p.fg_pct + '%'],
+    ['FT', p.ft_made + '/' + p.ft_total], ['FT%', p.ft_pct + '%'],
+    ['Rebounds', p.reb_total + ' (' + p.reb_off + ' ORB)'],
+    ['Assists', p.assists], ['Turnovers', p.turnovers], ['Fouls', p.fouls],
+    ['PTS/G', p.pts_per_g], ['REB/G', p.reb_per_g], ['AST/G', p.ast_per_g]
+  ];
+  document.getElementById('sd-rows').innerHTML = rows.map(r =>
+    '<div class="sd-row"><span class="sd-lbl">' + r[0] + '</span><span class="sd-val">' + r[1] + '</span></div>'
+  ).join('');
+}
+
+window.addEventListener('resize', () => {
+  circularChart.resize();
+  multiChart.resize();
+  scatterChart.resize();
+});
+</script>
+</body>
+</html>

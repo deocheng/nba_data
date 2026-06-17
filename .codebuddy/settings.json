@@ -1,0 +1,49 @@
+{
+  "language": "简体中文",
+  "description": "NBA Data Platform — 全链路NBA数据采集、存储、分析与可视化平台",
+  "env": {
+    "NBA_DATA_ROOT": "C:/autopick/AutoPick/nba_data",
+    "NBA_DB_HOST": "localhost",
+    "NBA_DB_PORT": "5433",
+    "NBA_DB_NAME": "nba",
+    "NBA_DB_USER": "postgres"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(pip:*)",
+      "Bash(npm:*)",
+      "Bash(git:*)",
+      "Bash(ls:*)",
+      "Bash(cd:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(rm:*)",
+      "Bash(psql:*)",
+      "Bash(cat:*)",
+      "Read(C:/autopick/AutoPick/nba_data/**)",
+      "Write(C:/autopick/AutoPick/nba_data/**)",
+      "Edit(C:/autopick/AutoPick/nba_data/**)",
+      "Glob(C:/autopick/AutoPick/nba_data/**)",
+      "Grep(C:/autopick/AutoPick/nba_data/**)",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./secrets/**)",
+      "Read(C:/autopick/AutoPick/nba_data/cookies.json)",
+      "Read(C:/autopick/AutoPick/nba_data/ultimate_cookies.json)"
+    ]
+  },
+  "cleanupPeriodDays": 60,
+  "includeCoAuthoredBy": false,
+  "trustedDirectories": [
+    "C:/autopick/AutoPick/nba_data"
+  ],
+  "hooks": {
+    "PostToolUse": []
+  }
+}

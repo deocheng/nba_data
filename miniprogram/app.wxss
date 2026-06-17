@@ -1,0 +1,177 @@
+/* app.wxss - Global styles for NBA Data Mini Program */
+
+/* Design Tokens */
+page {
+  --color-bg-primary: #0f0f1a;
+  --color-bg-secondary: #1a1a2e;
+  --color-bg-card: #16213e;
+  --color-bg-hover: #1f2b47;
+  --color-text-primary: #e8e8f0;
+  --color-text-secondary: #8b8b9e;
+  --color-text-accent: #ff6b35;
+  --color-text-gold: #ffd700;
+  --color-text-silver: #c0c0c0;
+  --color-text-bronze: #cd7f32;
+  --color-border: #2a2a4a;
+  --color-accent: #ff6b35;
+  --color-accent-light: #ff8c5a;
+  --color-success: #00c853;
+  --color-danger: #ff1744;
+  --color-warning: #ffc107;
+  --color-info: #2196f3;
+  --color-east: #4fc3f7;
+  --color-west: #ff8a65;
+  --color-win: #00c853;
+  --color-loss: #ff1744;
+
+  --font-xs: 20rpx;
+  --font-sm: 24rpx;
+  --font-md: 28rpx;
+  --font-lg: 32rpx;
+  --font-xl: 36rpx;
+  --font-2xl: 44rpx;
+  --font-3xl: 56rpx;
+
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-xl: 32rpx;
+
+  --spacing-xs: 8rpx;
+  --spacing-sm: 16rpx;
+  --spacing-md: 24rpx;
+  --spacing-lg: 32rpx;
+  --spacing-xl: 48rpx;
+
+  font-size: var(--font-md);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Light theme */
+page[data-theme="light"] {
+  --color-bg-primary: #f5f5f7;
+  --color-bg-secondary: #ffffff;
+  --color-bg-card: #ffffff;
+  --color-bg-hover: #f0f0f2;
+  --color-text-primary: #1a1a2e;
+  --color-text-secondary: #6b6b80;
+  --color-text-accent: #e55a2b;
+  --color-border: #e0e0e6;
+}
+
+/* Common container */
+.container {
+  padding: var(--spacing-md);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* Card component */
+.card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  border: 1rpx solid var(--color-border);
+}
+
+.card-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* Section header */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-title {
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.section-action {
+  font-size: var(--font-sm);
+  color: var(--color-accent);
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, var(--color-bg-card) 25%, var(--color-bg-hover) 50%, var(--color-bg-card) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Empty state */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xl);
+  color: var(--color-text-secondary);
+}
+
+.empty-state text {
+  font-size: var(--font-md);
+  margin-top: var(--spacing-sm);
+}
+
+/* Tag/Badge */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  font-weight: 500;
+}
+
+.tag-east {
+  background: rgba(79, 195, 247, 0.15);
+  color: var(--color-east);
+}
+
+.tag-west {
+  background: rgba(255, 138, 101, 0.15);
+  color: var(--color-west);
+}
+
+.tag-win {
+  background: rgba(0, 200, 83, 0.15);
+  color: var(--color-win);
+}
+
+.tag-loss {
+  background: rgba(255, 23, 68, 0.15);
+  color: var(--color-loss);
+}
+
+/* Divider */
+.divider {
+  height: 1rpx;
+  background: var(--color-border);
+  margin: var(--spacing-sm) 0;
+}
+
+/* Scrollbar hidden */
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+  color: transparent;
+}

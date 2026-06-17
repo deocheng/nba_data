@@ -1,0 +1,61 @@
+<!-- subpackages/player/pages/player-detail/player-detail.wxml -->
+<view class="page-container">
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="skeleton" style="height:120rpx;margin-bottom:16rpx;"></view>
+    <view class="skeleton" style="height:400rpx;"></view>
+  </view>
+
+  <block wx:else>
+    <!-- Player Header -->
+    <view class="player-header card">
+      <text class="player-name">{{playerName}}</text>
+    </view>
+
+    <!-- Tab Toggle -->
+    <view class="tab-bar">
+      <view class="tab-item {{activeTab === 'overview' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="overview">
+        <text>Overview</text>
+      </view>
+      <view class="tab-item {{activeTab === 'shots' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="shots">
+        <text>Shot Chart</text>
+      </view>
+    </view>
+
+    <!-- Overview Tab -->
+    <view wx:if="{{activeTab === 'overview'}}" class="tab-content">
+      <!-- Zone Stats -->
+      <view class="card" wx:if="{{zoneStats}}">
+        <view class="card-title">Shooting Zones</view>
+        <view class="zone-row" wx:for="{{zoneStats}}" wx:key="zone">
+          <text class="zone-name">{{item.zone}}</text>
+          <text class="zone-att">{{item.att || item.attempts}} att</text>
+          <text class="zone-pct">{{item.pct ? (item.pct * 100).toFixed(1) + '%' : '-'}}</text>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{!zoneStats}}">
+        <text>No zone data available for this player</text>
+      </view>
+    </view>
+
+    <!-- Shot Chart Tab -->
+    <view wx:if="{{activeTab === 'shots'}}" class="tab-content">
+      <view class="card">
+        <view class="card-title">Shot Chart</view>
+        <view class="chart-wrapper">
+          <canvas type="2d" id="shotCanvas"
+                  style="width:100%;height:500rpx;"
+                  disable-scroll="true">
+          </canvas>
+        </view>
+      </view>
+
+      <view class="empty-state" wx:if="{{!shots || shots.length === 0}}">
+        <text>No shot data available for this player</text>
+      </view>
+    </view>
+  </block>
+</view>

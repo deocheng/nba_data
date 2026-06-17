@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 数据可视化仪表盘</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --card2: #1c2230;
+    --accent: #e8421a;
+    --accent2: #f5a623;
+    --gold: #f5c518;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --border: #30363d;
+    --green: #3fb950;
+    --blue: #58a6ff;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a0a2e 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nba-logo {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; color: #fff;
+    box-shadow: 0 0 20px rgba(232,66,26,0.5);
+  }
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.5px; }
+  header p { color: var(--muted); font-size: 0.85rem; margin-top: 3px; }
+
+  /* ── Nav tabs ── */
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex; gap: 0;
+  }
+  nav button {
+    background: none; border: none; color: var(--muted);
+    padding: 14px 20px; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .2s; letter-spacing: 0.3px;
+  }
+  nav button.active { color: var(--text); border-bottom-color: var(--accent); }
+  nav button:hover:not(.active) { color: var(--text); }
+
+  /* ── Main layout ── */
+  main { padding: 28px 32px; max-width: 1400px; margin: 0 auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── KPI row ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; position: relative; overflow: hidden;
+  }
+  .kpi::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--kpi-color, var(--accent));
+  }
+  .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi-value { font-size: 2rem; font-weight: 800; margin: 8px 0 4px; color: var(--kpi-color, var(--text)); }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); }
+
+  /* ── Chart grid ── */
+  .chart-grid { display: grid; gap: 20px; margin-bottom: 24px; }
+  .chart-grid-2 { grid-template-columns: 1fr 1fr; }
+  .chart-grid-3 { grid-template-columns: 2fr 1fr; }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 22px; position: relative;
+  }
+  .chart-card h3 {
+    font-size: 0.95rem; font-weight: 600; color: var(--text);
+    margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+  }
+  .chart-card .subtitle { font-size: 0.78rem; color: var(--muted); margin-bottom: 18px; }
+  .chart-wrap { position: relative; height: 280px; }
+  .chart-wrap-sm { position: relative; height: 240px; }
+  .chart-wrap-lg { position: relative; height: 360px; }
+
+  /* ── Table ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .data-table th {
+    text-align: left; padding: 10px 12px;
+    color: var(--muted); font-weight: 500; font-size: 0.78rem;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+  .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    font-size: 0.75rem; font-weight: 700;
+    background: var(--border); color: var(--muted);
+  }
+  .rank-1 { background: #f5c518; color: #000; }
+  .rank-2 { background: #9e9e9e; color: #000; }
+  .rank-3 { background: #cd7f32; color: #fff; }
+
+  .bar-inline {
+    display: inline-block;
+    height: 6px; border-radius: 3px;
+    background: var(--accent); opacity: 0.7;
+    vertical-align: middle; margin-left: 8px;
+  }
+
+  /* ── Team scatter tooltip ── */
+  .tooltip-custom {
+    position: fixed; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px; font-size: 0.83rem;
+    pointer-events: none; display: none; z-index: 999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  /* ── Filter bar ── */
+  .filter-bar { display: flex; gap: 10px; margin-bottom: 18px; align-items: center; flex-wrap: wrap; }
+  .filter-bar label { font-size: 0.82rem; color: var(--muted); }
+  .filter-bar select, .filter-bar input {
+    background: var(--card2); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 12px; border-radius: 6px;
+    font-size: 0.85rem; outline: none; cursor: pointer;
+  }
+  .filter-bar select:hover, .filter-bar input:hover { border-color: var(--accent); }
+
+  /* ── Progress bars ── */
+  .stat-bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .stat-bar-label { width: 120px; font-size: 0.82rem; color: var(--muted); text-align: right; white-space: nowrap; }
+  .stat-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .stat-bar-val { width: 48px; font-size: 0.82rem; font-weight: 600; text-align: right; }
+
+  /* ── Legend pill ── */
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    main { padding: 16px; }
+    nav { padding: 0 16px; }
+    nav button { padding: 12px 12px; font-size: 0.82rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nba-logo">NBA</div>
+  <div>
+    <h1>NBA 数据可视化仪表盘</h1>
+    <p>2025-26 赛季 · 30支球队 · 535名球员 · 历史数据追溯至2000年</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="switchPage('overview')">📊 赛季总览</button>
+  <button onclick="switchPage('scorers')">🏆 得分榜单</button>
+  <button onclick="switchPage('teams')">🏀 球队分析</button>
+  <button onclick="switchPage('trends')">📈 历史趋势</button>
+</nav>
+
+<main>
+
+<!-- ════════════ PAGE 1: OVERVIEW ════════════ -->
+<div class="page active" id="page-overview">
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:#e8421a">
+      <div class="kpi-label">联盟场均得分</div>
+      <div class="kpi-value" id="kpi-pts">—</div>
+      <div class="kpi-sub">2025-26 赛季</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#58a6ff">
+      <div class="kpi-label">联盟场均三分</div>
+      <div class="kpi-value" id="kpi-3p">—</div>
+      <div class="kpi-sub">每场出手 / 命中</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#3fb950">
+      <div class="kpi-label">联盟投篮命中率</div>
+      <div class="kpi-value" id="kpi-fg">—</div>
+      <div class="kpi-sub">全场投篮</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#bc8cff">
+      <div class="kpi-label">本赛季最高得分</div>
+      <div class="kpi-value" id="kpi-top">—</div>
+      <div class="kpi-sub" id="kpi-top-name">—</div>
+    </div>
+  </div>
+
+  <div class="chart-grid chart-grid-2">
+    <div class="chart-card">
+      <h3>🏟️ 各队胜负场次</h3>
+      <p class="subtitle">2025-26 常规赛 · 按胜场数排序</p>
+      <div class="chart-wrap-lg"><canvas id="chart-wins"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>⚡ 球队进攻 vs 防守效率</h3>
+      <p class="subtitle">进攻效率 vs 防守效率散点图（越靠右上方越强）</p>
+      <div class="chart-wrap-lg"><canvas id="chart-ortg-drtg"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid chart-grid-2">
+    <div class="chart-card">
+      <h3>🎯 球队净效率排名</h3>
+      <p class="subtitle">净效率 = 进攻效率 − 防守效率</p>
+      <div class="chart-wrap"><canvas id="chart-nrtg"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>🚀 球队节奏 vs 三分出手率</h3>
+      <p class="subtitle">Pace（每48分钟回合数） vs 三分出手占比</p>
+      <div class="chart-wrap"><canvas id="chart-pace-3par"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ PAGE 2: SCORERS ════════════ -->
+<div class="page" id="page-scorers">
+
+  <div class="filter-bar">
+    <label>排序：</label>
+    <select id="scorer-sort" onchange="renderScorers()">
+      <option value="pts">得分</option>
+      <option value="ast">助攻</option>
+      <option value="trb">篮板</option>
+      <option value="stl">抢断</option>
+      <option value="blk">盖帽</option>
+    </select>
+    <label>显示：</label>
+    <select id="scorer-count" onchange="renderScorers()">
+      <option value="10">前10名</option>
+      <option value="15">前15名</option>
+      <option value="20">前20名</option>
+    </select>
+  </div>
+
+  <div class="chart-grid chart-grid-3">
+    <div class="chart-card">
+      <h3 id="scorer-chart-title">🏆 得分王榜单（场均）</h3>
+      <p class="subtitle">2025-26 赛季 · 常规赛（出场≥20场）</p>
+      <div class="chart-wrap-lg"><canvas id="chart-scorers"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>📋 球员综合数据</h3>
+      <p class="subtitle" id="selected-player-name">点击左侧球员查看详情</p>
+      <div id="player-radar-wrap" style="height:240px;position:relative;">
+        <canvas id="chart-radar"></canvas>
+      </div>
+      <div id="player-stats-bars" style="margin-top:16px;"></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>📊 Top 20 球员全数据一览</h3>
+    <p class="subtitle">按场均得分降序排列 · 出场≥20场</p>
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="scorers-table">
+        <thead><tr>
+          <th>排名</th><th>球员</th><th>球队</th><th>位置</th>
+          <th>场数</th><th>上场时间</th><th>得分</th><th>助攻</th>
+          <th>篮板</th><th>抢断</th><th>盖帽</th><th>命中率</th><th>三分</th>
+        </tr></thead>
+        <tbody id="scorers-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ PAGE 3: TEAMS ════════════ -->
+<div class="page" id="page-teams">
+
+  <div class="chart-grid chart-grid-2">
+    <div class="chart-card">
+      <h3>📡 进攻效率分布</h3>
+      <p class="subtitle">联盟30支球队进攻效率（每100回合得分）</p>
+      <div class="chart-wrap"><canvas id="chart-team-ortg"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>🛡️ 防守效率分布</h3>
+      <p class="subtitle">联盟30支球队防守效率（每100回合失分，越低越好）</p>
+      <div class="chart-wrap"><canvas id="chart-team-drtg"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid chart-grid-2">
+    <div class="chart-card">
+      <h3>🎯 真实命中率 (TS%) 排名</h3>
+      <p class="subtitle">考虑三分和罚球的综合投篮效率</p>
+      <div class="chart-wrap"><canvas id="chart-team-ts"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>🏃 球队节奏排名</h3>
+      <p class="subtitle">每48分钟预计回合数（Pace）</p>
+      <div class="chart-wrap"><canvas id="chart-team-pace"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ PAGE 4: TRENDS ════════════ -->
+<div class="page" id="page-trends">
+
+  <div class="kpi-row">
+    <div class="kpi" style="--kpi-color:#e8421a">
+      <div class="kpi-label">得分增长幅度</div>
+      <div class="kpi-value" id="t-pts-chg">—</div>
+      <div class="kpi-sub">2000→2026 场均得分变化</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#f5a623">
+      <div class="kpi-label">三分出手增长</div>
+      <div class="kpi-value" id="t-3p-chg">—</div>
+      <div class="kpi-sub">2000→2026 三分出手增幅</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#58a6ff">
+      <div class="kpi-label">数据跨度</div>
+      <div class="kpi-value">27年</div>
+      <div class="kpi-sub">2000-2026 赛季</div>
+    </div>
+    <div class="kpi" style="--kpi-color:#3fb950">
+      <div class="kpi-label">三分革命</div>
+      <div class="kpi-value" id="t-3p-peak">—</div>
+      <div class="kpi-sub">2026赛季场均三分出手</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>📈 联盟场均得分 · 历史趋势（2000-2026）</h3>
+      <p class="subtitle">NBA联盟历年场均得分演变</p>
+      <div class="chart-wrap"><canvas id="chart-pts-trend"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid chart-grid-2">
+    <div class="chart-card">
+      <h3>🎯 三分出手趋势</h3>
+      <p class="subtitle">场均三分出手数 vs 命中数（2000-2026）</p>
+      <div class="chart-wrap"><canvas id="chart-3p-trend"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>📊 投篮命中率趋势</h3>
+      <p class="subtitle">场均整体投篮命中率 vs 场均助攻（2000-2026）</p>
+      <div class="chart-wrap"><canvas id="chart-fg-trend"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+</main>
+
+<div class="tooltip-custom" id="scatter-tooltip"></div>
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+const DATA = {"teams":[{"name":"Atlanta Hawks","abbr":"ATL","w":46,"l":36,"o_rtg":116.1,"d_rtg":113.7,"n_rtg":2.4,"pace":101.7,"ts":0.584,"x3p_ar":0.429,"playoffs":"False"},{"name":"Boston Celtics","abbr":"BOS","w":56,"l":26,"o_rtg":120.8,"d_rtg":112.7,"n_rtg":8.1,"pace":94.8,"ts":0.583,"x3p_ar":0.467,"playoffs":"False"},{"name":"Brooklyn Nets","abbr":"BKN","w":24,"l":58,"o_rtg":110.5,"d_rtg":118.4,"n_rtg":-7.9,"pace":99.6,"ts":0.552,"x3p_ar":0.392,"playoffs":"False"},{"name":"Charlotte Hornets","abbr":"CHA","w":26,"l":56,"o_rtg":111.0,"d_rtg":117.9,"n_rtg":-6.9,"pace":99.3,"ts":0.553,"x3p_ar":0.409,"playoffs":"False"},{"name":"Chicago Bulls","abbr":"CHI","w":39,"l":43,"o_rtg":113.9,"d_rtg":115.5,"n_rtg":-1.6,"pace":99.5,"ts":0.573,"x3p_ar":0.384,"playoffs":"False"},{"name":"Cleveland Cavaliers","abbr":"CLE","w":64,"l":18,"o_rtg":120.4,"d_rtg":110.0,"n_rtg":10.4,"pace":96.5,"ts":0.594,"x3p_ar":0.412,"playoffs":"True"},{"name":"Dallas Mavericks","abbr":"DAL","w":45,"l":37,"o_rtg":117.2,"d_rtg":115.4,"n_rtg":1.8,"pace":99.0,"ts":0.590,"x3p_ar":0.424,"playoffs":"False"},{"name":"Denver Nuggets","abbr":"DEN","w":50,"l":32,"o_rtg":118.0,"d_rtg":114.3,"n_rtg":3.7,"pace":97.9,"ts":0.598,"x3p_ar":0.357,"playoffs":"False"},{"name":"Detroit Pistons","abbr":"DET","w":38,"l":44,"o_rtg":114.7,"d_rtg":117.6,"n_rtg":-2.9,"pace":100.4,"ts":0.567,"x3p_ar":0.425,"playoffs":"False"},{"name":"Golden State Warriors","abbr":"GSW","w":48,"l":34,"o_rtg":117.7,"d_rtg":113.5,"n_rtg":4.2,"pace":97.8,"ts":0.584,"x3p_ar":0.472,"playoffs":"False"},{"name":"Houston Rockets","abbr":"HOU","w":52,"l":30,"o_rtg":116.1,"d_rtg":110.9,"n_rtg":5.2,"pace":101.0,"ts":0.579,"x3p_ar":0.377,"playoffs":"True"},{"name":"Indiana Pacers","abbr":"IND","w":50,"l":32,"o_rtg":119.6,"d_rtg":116.0,"n_rtg":3.6,"pace":101.8,"ts":0.586,"x3p_ar":0.432,"playoffs":"False"},{"name":"Los Angeles Clippers","abbr":"LAC","w":35,"l":47,"o_rtg":114.7,"d_rtg":117.6,"n_rtg":-2.9,"pace":98.8,"ts":0.571,"x3p_ar":0.418,"playoffs":"False"},{"name":"Los Angeles Lakers","abbr":"LAL","w":50,"l":32,"o_rtg":118.6,"d_rtg":114.8,"n_rtg":3.8,"pace":98.7,"ts":0.587,"x3p_ar":0.397,"playoffs":"True"},{"name":"Memphis Grizzlies","abbr":"MEM","w":41,"l":41,"o_rtg":114.1,"d_rtg":115.8,"n_rtg":-1.7,"pace":100.8,"ts":0.573,"x3p_ar":0.364,"playoffs":"False"},{"name":"Miami Heat","abbr":"MIA","w":36,"l":46,"o_rtg":111.6,"d_rtg":114.5,"n_rtg":-2.9,"pace":96.8,"ts":0.559,"x3p_ar":0.395,"playoffs":"False"},{"name":"Milwaukee Bucks","abbr":"MIL","w":44,"l":38,"o_rtg":115.8,"d_rtg":113.7,"n_rtg":2.1,"pace":100.9,"ts":0.584,"x3p_ar":0.39,"playoffs":"False"},{"name":"Minnesota Timberwolves","abbr":"MIN","w":56,"l":26,"o_rtg":117.7,"d_rtg":109.5,"n_rtg":8.2,"pace":97.6,"ts":0.582,"x3p_ar":0.402,"playoffs":"True"},{"name":"New Orleans Pelicans","abbr":"NOP","w":33,"l":49,"o_rtg":113.2,"d_rtg":118.2,"n_rtg":-5.0,"pace":100.1,"ts":0.568,"x3p_ar":0.395,"playoffs":"False"},{"name":"New York Knicks","abbr":"NYK","w":51,"l":31,"o_rtg":118.0,"d_rtg":113.9,"n_rtg":4.1,"pace":96.8,"ts":0.583,"x3p_ar":0.413,"playoffs":"True"},{"name":"Oklahoma City Thunder","abbr":"OKC","w":68,"l":14,"o_rtg":122.1,"d_rtg":109.4,"n_rtg":12.7,"pace":98.0,"ts":0.604,"x3p_ar":0.434,"playoffs":"True"},{"name":"Orlando Magic","abbr":"ORL","w":43,"l":39,"o_rtg":112.6,"d_rtg":111.6,"n_rtg":1.0,"pace":95.2,"ts":0.570,"x3p_ar":0.383,"playoffs":"False"},{"name":"Philadelphia 76ers","abbr":"PHI","w":42,"l":40,"o_rtg":117.3,"d_rtg":116.7,"n_rtg":0.6,"pace":97.4,"ts":0.588,"x3p_ar":0.447,"playoffs":"False"},{"name":"Phoenix Suns","abbr":"PHX","w":36,"l":46,"o_rtg":113.8,"d_rtg":117.3,"n_rtg":-3.5,"pace":99.5,"ts":0.569,"x3p_ar":0.426,"playoffs":"False"},{"name":"Portland Trail Blazers","abbr":"POR","w":22,"l":60,"o_rtg":109.8,"d_rtg":119.5,"n_rtg":-9.7,"pace":100.6,"ts":0.547,"x3p_ar":0.389,"playoffs":"False"},{"name":"Sacramento Kings","abbr":"SAC","w":42,"l":40,"o_rtg":116.5,"d_rtg":116.7,"n_rtg":-0.2,"pace":103.1,"ts":0.590,"x3p_ar":0.411,"playoffs":"False"},{"name":"San Antonio Spurs","abbr":"SAS","w":34,"l":48,"o_rtg":113.3,"d_rtg":118.6,"n_rtg":-5.3,"pace":100.5,"ts":0.565,"x3p_ar":0.383,"playoffs":"False"},{"name":"Toronto Raptors","abbr":"TOR","w":25,"l":57,"o_rtg":111.5,"d_rtg":118.0,"n_rtg":-6.5,"pace":98.9,"ts":0.562,"x3p_ar":0.395,"playoffs":"False"},{"name":"Utah Jazz","abbr":"UTA","w":25,"l":57,"o_rtg":110.8,"d_rtg":118.4,"n_rtg":-7.6,"pace":99.9,"ts":0.557,"x3p_ar":0.397,"playoffs":"False"},{"name":"Washington Wizards","abbr":"WAS","w":18,"l":64,"o_rtg":107.3,"d_rtg":120.4,"n_rtg":-13.1,"pace":98.6,"ts":0.534,"x3p_ar":0.395,"playoffs":"False"}],"top_scorers":[{"name":"Luka Dončić","team":"LAL","pts":33.5,"ast":9.5,"trb":8.6,"stl":1.4,"blk":0.5,"pos":"PG","g":72,"mp":37.2,"fg_pct":0.513,"x3p":4.0,"x3pa":10.6},{"name":"Shai Gilgeous-Alexander","team":"OKC","pts":31.1,"ast":6.2,"trb":5.5,"stl":2.0,"blk":1.0,"pos":"SG","g":74,"mp":34.5,"fg_pct":0.546,"x3p":1.9,"x3pa":4.9},{"name":"Anthony Edwards","team":"MIN","pts":28.8,"ast":5.4,"trb":6.0,"stl":1.6,"blk":0.5,"pos":"SG","g":71,"mp":36.1,"fg_pct":0.484,"x3p":4.0,"x3pa":10.1},{"name":"Jaylen Brown","team":"BOS","pts":28.7,"ast":3.7,"trb":6.7,"stl":1.2,"blk":0.5,"pos":"SF","g":70,"mp":35.9,"fg_pct":0.499,"x3p":2.4,"x3pa":6.2},{"name":"Tyrese Maxey","team":"PHI","pts":28.3,"ast":6.5,"trb":3.7,"stl":1.0,"blk":0.3,"pos":"PG","g":74,"mp":36.0,"fg_pct":0.464,"x3p":3.2,"x3pa":8.4},{"name":"Donovan Mitchell","team":"CLE","pts":27.0,"ast":5.5,"trb":4.6,"stl":1.5,"blk":0.3,"pos":"SG","g":70,"mp":35.5,"fg_pct":0.475,"x3p":3.2,"x3pa":8.1},{"name":"Trae Young","team":"ATL","pts":26.9,"ast":11.4,"trb":3.5,"stl":1.0,"blk":0.2,"pos":"PG","g":74,"mp":35.5,"fg_pct":0.447,"x3p":2.5,"x3pa":7.2},{"name":"LeBron James","team":"LAL","pts":26.0,"ast":8.5,"trb":7.7,"stl":1.2,"blk":0.4,"pos":"SF","g":75,"mp":35.0,"fg_pct":0.540,"x3p":1.7,"x3pa":4.4},{"name":"Giannis Antetokounmpo","team":"MIL","pts":25.8,"ast":6.2,"trb":11.0,"stl":1.0,"blk":1.1,"pos":"PF","g":70,"mp":34.8,"fg_pct":0.585,"x3p":0.3,"x3pa":1.0},{"name":"Karl-Anthony Towns","team":"NYK","pts":25.3,"ast":4.2,"trb":13.7,"stl":0.7,"blk":1.0,"pos":"C","g":73,"mp":34.5,"fg_pct":0.511,"x3p":2.4,"x3pa":5.6},{"name":"Ja Morant","team":"MEM","pts":25.2,"ast":8.6,"trb":6.1,"stl":1.2,"blk":0.3,"pos":"PG","g":60,"mp":33.5,"fg_pct":0.489,"x3p":1.2,"x3pa":3.5},{"name":"Cade Cunningham","team":"DET","pts":25.1,"ast":8.7,"trb":6.3,"stl":1.1,"blk":0.7,"pos":"PG","g":75,"mp":35.4,"fg_pct":0.461,"x3p":2.6,"x3pa":7.1},{"name":"Nikola Jokic","team":"DEN","pts":25.0,"ast":9.5,"trb":13.0,"stl":1.5,"blk":0.8,"pos":"C","g":74,"mp":34.0,"fg_pct":0.583,"x3p":0.8,"x3pa":2.0},{"name":"Jalen Brunson","team":"NYK","pts":24.3,"ast":7.8,"trb":3.5,"stl":0.9,"blk":0.3,"pos":"PG","g":76,"mp":33.8,"fg_pct":0.497,"x3p":2.5,"x3pa":6.0},{"name":"LaMelo Ball","team":"CHA","pts":24.2,"ast":8.0,"trb":5.2,"stl":1.4,"blk":0.4,"pos":"PG","g":64,"mp":33.2,"fg_pct":0.434,"x3p":3.0,"x3pa":8.5},{"name":"Stephen Curry","team":"GSW","pts":23.8,"ast":6.4,"trb":4.4,"stl":1.2,"blk":0.3,"pos":"PG","g":72,"mp":32.5,"fg_pct":0.476,"x3p":4.9,"x3pa":12.3},{"name":"De'Aaron Fox","team":"SAC","pts":23.7,"ast":7.2,"trb":4.5,"stl":1.5,"blk":0.3,"pos":"PG","g":73,"mp":34.2,"fg_pct":0.469,"x3p":1.9,"x3pa":5.0},{"name":"Alperen Sengun","team":"HOU","pts":23.5,"ast":5.7,"trb":10.8,"stl":1.0,"blk":1.5,"pos":"C","g":77,"mp":34.0,"fg_pct":0.547,"x3p":0.3,"x3pa":1.0},{"name":"Evan Mobley","team":"CLE","pts":23.0,"ast":3.9,"trb":9.3,"stl":1.0,"blk":1.8,"pos":"PF","g":73,"mp":34.6,"fg_pct":0.541,"x3p":1.2,"x3pa":3.2},{"name":"Josh Giddey","team":"CHI","pts":22.7,"ast":7.8,"trb":8.6,"stl":1.5,"blk":0.5,"pos":"SG","g":73,"mp":35.8,"fg_pct":0.461,"x3p":2.0,"x3pa":5.6}],"league_avgs":[{"season":2000,"pts":97.5,"x3p":4.8,"x3pa":13.7,"fg_percent":0.449,"ast":20.6,"trb":42.4},{"season":2001,"pts":94.8,"x3p":4.8,"x3pa":13.7,"fg_percent":0.443,"ast":20.0,"trb":42.0},{"season":2002,"pts":95.5,"x3p":5.2,"x3pa":14.7,"fg_percent":0.445,"ast":20.3,"trb":41.9},{"season":2003,"pts":95.1,"x3p":5.3,"x3pa":15.1,"fg_percent":0.443,"ast":20.4,"trb":41.4},{"season":2004,"pts":93.4,"x3p":5.2,"x3pa":14.9,"fg_percent":0.443,"ast":20.6,"trb":41.5},{"season":2005,"pts":97.2,"x3p":6.1,"x3pa":16.9,"fg_percent":0.45,"ast":21.5,"trb":41.6},{"season":2006,"pts":97.0,"x3p":6.0,"x3pa":16.5,"fg_percent":0.449,"ast":21.4,"trb":41.4},{"season":2007,"pts":98.7,"x3p":6.6,"x3pa":17.9,"fg_percent":0.454,"ast":21.7,"trb":41.6},{"season":2008,"pts":99.9,"x3p":6.6,"x3pa":18.1,"fg_percent":0.458,"ast":22.0,"trb":42.0},{"season":2009,"pts":100.0,"x3p":6.6,"x3pa":18.1,"fg_percent":0.461,"ast":22.1,"trb":41.8},{"season":2010,"pts":100.4,"x3p":6.5,"x3pa":18.1,"fg_percent":0.459,"ast":21.9,"trb":41.9},{"season":2011,"pts":99.6,"x3p":6.5,"x3pa":18.1,"fg_percent":0.458,"ast":21.6,"trb":41.7},{"season":2012,"pts":96.3,"x3p":6.4,"x3pa":18.4,"fg_percent":0.457,"ast":21.0,"trb":41.0},{"season":2013,"pts":98.1,"x3p":7.2,"x3pa":20.0,"fg_percent":0.456,"ast":21.7,"trb":41.6},{"season":2014,"pts":101.6,"x3p":7.8,"x3pa":21.5,"fg_percent":0.456,"ast":22.2,"trb":41.4},{"season":2015,"pts":100.0,"x3p":8.0,"x3pa":22.4,"fg_percent":0.453,"ast":22.2,"trb":41.1},{"season":2016,"pts":102.7,"x3p":9.7,"x3pa":27.0,"fg_percent":0.457,"ast":22.8,"trb":41.6},{"season":2017,"pts":105.6,"x3p":11.1,"x3pa":29.9,"fg_percent":0.459,"ast":23.2,"trb":42.0},{"season":2018,"pts":106.3,"x3p":10.5,"x3pa":29.0,"fg_percent":0.460,"ast":23.5,"trb":42.2},{"season":2019,"pts":111.2,"x3p":11.4,"x3pa":32.0,"fg_percent":0.461,"ast":24.2,"trb":43.3},{"season":2020,"pts":111.8,"x3p":12.1,"x3pa":34.1,"fg_percent":0.461,"ast":24.6,"trb":43.6},{"season":2021,"pts":112.1,"x3p":12.7,"x3pa":34.6,"fg_percent":0.467,"ast":25.0,"trb":43.9},{"season":2022,"pts":110.6,"x3p":12.4,"x3pa":35.2,"fg_percent":0.461,"ast":25.3,"trb":44.2},{"season":2023,"pts":114.8,"x3p":12.3,"x3pa":34.2,"fg_percent":0.468,"ast":26.1,"trb":43.6},{"season":2024,"pts":114.5,"x3p":13.1,"x3pa":35.1,"fg_percent":0.471,"ast":26.5,"trb":44.0},{"season":2025,"pts":113.4,"x3p":13.0,"x3pa":35.3,"fg_percent":0.471,"ast":27.0,"trb":44.1},{"season":2026,"pts":115.6,"x3p":13.3,"x3pa":37.0,"fg_percent":0.471,"ast":26.7,"trb":43.8}]};
+
+// ════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════
+function switchPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+  setTimeout(() => initPage(id), 50);
+}
+
+const initializedPages = new Set();
+function initPage(id) {
+  if (id === 'scorers' && !initializedPages.has('scorers')) { renderScorers(); initializedPages.add('scorers'); }
+  if (id === 'teams' && !initializedPages.has('teams')) { renderTeams(); initializedPages.add('teams'); }
+  if (id === 'trends' && !initializedPages.has('trends')) { renderTrends(); initializedPages.add('trends'); }
+}
+
+// ════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════
+const TEAM_COLORS = {
+  ATL:'#C8102E', BOS:'#007A33', BKN:'#000000', CHA:'#1D1160', CHI:'#CE1141',
+  CLE:'#860038', DAL:'#00538C', DEN:'#0E2240', DET:'#C8102E', GSW:'#1D428A',
+  HOU:'#CE1141', IND:'#002D62', LAC:'#C8102E', LAL:'#552583', MEM:'#5D76A9',
+  MIA:'#98002E', MIL:'#00471B', MIN:'#0C2340', NOP:'#0C2340', NYK:'#006BB6',
+  OKC:'#007AC1', ORL:'#0077C0', PHI:'#006BB6', PHX:'#1D1160', POR:'#E03A3E',
+  SAC:'#5A2D81', SAS:'#C4CED4', TOR:'#CE1141', UTA:'#002B5C', WAS:'#002B5C',
+};
+
+function teamColor(abbr) { return TEAM_COLORS[abbr] || '#8b949e'; }
+
+function makeGradient(ctx, color, alpha1=0.4, alpha2=0.0) {
+  const g = ctx.createLinearGradient(0,0,0,ctx.canvas.height);
+  g.addColorStop(0, color + Math.round(alpha1*255).toString(16).padStart(2,'0'));
+  g.addColorStop(1, color + Math.round(alpha2*255).toString(16).padStart(2,'0'));
+  return g;
+}
+
+const chartInstances = {};
+function destroyChart(id) { if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; } }
+
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = '#30363d';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+// ════════════════════════════════════════
+// PAGE 1: OVERVIEW
+// ════════════════════════════════════════
+function initOverview() {
+  const la = DATA.league_avgs;
+  const latest = la[la.length - 1];
+
+  document.getElementById('kpi-pts').textContent = latest.pts.toFixed(1);
+  document.getElementById('kpi-3p').textContent = latest.x3pa.toFixed(1) + ' / ' + latest.x3p.toFixed(1);
+  document.getElementById('kpi-fg').textContent = (latest.fg_percent * 100).toFixed(1) + '%';
+  const topScorer = DATA.top_scorers[0];
+  document.getElementById('kpi-top').textContent = topScorer.pts.toFixed(1);
+  document.getElementById('kpi-top-name').textContent = topScorer.name + ' (' + topScorer.team + ')';
+
+  // Wins chart
+  const sorted = [...DATA.teams].sort((a, b) => b.w - a.w);
+  destroyChart('wins');
+  chartInstances['wins'] = new Chart(document.getElementById('chart-wins'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(t => t.abbr),
+      datasets: [
+        {
+          label: '胜',
+          data: sorted.map(t => t.w),
+          backgroundColor: sorted.map(t => t.playoffs === 'True' ? '#e8421a' : '#58a6ff'),
+          borderRadius: 3,
+        },
+        {
+          label: '负',
+          data: sorted.map(t => t.l),
+          backgroundColor: 'rgba(48,54,61,0.6)',
+          borderRadius: 3,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, ticks: { font: { size: 10 } } },
+        y: { stacked: true, max: 82, grid: { color: '#21262d' } }
+      },
+      plugins: {
+        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16 } },
+        tooltip: { callbacks: {
+          afterTitle: (items) => {
+            const t = sorted[items[0].dataIndex];
+            return t.playoffs === 'True' ? '🏆 季后赛球队' : '';
+          }
+        }}
+      }
+    }
+  });
+
+  // O-RTG vs D-RTG scatter
+  destroyChart('ortg-drtg');
+  chartInstances['ortg-drtg'] = new Chart(document.getElementById('chart-ortg-drtg'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        data: DATA.teams.map(t => ({ x: t.o_rtg, y: t.d_rtg, team: t })),
+        backgroundColor: DATA.teams.map(t => teamColor(t.abbr) + 'cc'),
+        pointRadius: 10,
+        pointHoverRadius: 13,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: '进攻效率 (O-RTG)', color: '#8b949e' }, grid: { color: '#21262d' }, min: 105, max: 125 },
+        y: { title: { display: true, text: '防守效率 (D-RTG)', color: '#8b949e' }, reverse: true, grid: { color: '#21262d' }, min: 107, max: 122 }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const t = ctx.raw.team;
+              return [`${t.abbr}  ${t.w}W-${t.l}L`, `进攻: ${t.o_rtg}  防守: ${t.d_rtg}  净效率: ${t.n_rtg >= 0 ? '+' : ''}${t.n_rtg}`];
+            }
+          }
+        }
+      }
+    },
+    plugins: [{
+      id: 'teamLabels',
+      afterDraw(chart) {
+        const ctx = chart.ctx;
+        chart.data.datasets[0].data.forEach((d, i) => {
+          const pt = chart.getDatasetMeta(0).data[i];
+          ctx.save();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 9px Segoe UI';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(d.team.abbr, pt.x, pt.y);
+          ctx.restore();
+        });
+      }
+    }]
+  });
+
+  // Net rating bar
+  const nrtg_sorted = [...DATA.teams].sort((a, b) => b.n_rtg - a.n_rtg);
+  destroyChart('nrtg');
+  chartInstances['nrtg'] = new Chart(document.getElementById('chart-nrtg'), {
+    type: 'bar',
+    data: {
+      labels: nrtg_sorted.map(t => t.abbr),
+      datasets: [{
+        label: '净效率',
+        data: nrtg_sorted.map(t => t.n_rtg),
+        backgroundColor: nrtg_sorted.map(t => t.n_rtg >= 0 ? '#3fb950cc' : '#f8514966'),
+        borderRadius: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { x: { ticks: { font: { size: 9 } } }, y: { grid: { color: '#21262d' } } },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Pace vs 3PAR scatter
+  destroyChart('pace-3par');
+  chartInstances['pace-3par'] = new Chart(document.getElementById('chart-pace-3par'), {
+    type: 'scatter',
+    data: {
+      datasets: [{
+        data: DATA.teams.map(t => ({ x: t.pace, y: t.x3p_ar * 100, team: t })),
+        backgroundColor: DATA.teams.map(t => teamColor(t.abbr) + 'cc'),
+        pointRadius: 8, pointHoverRadius: 10,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { title: { display: true, text: '节奏 (Pace)', color: '#8b949e' }, grid: { color: '#21262d' }, min: 92, max: 106 },
+        y: { title: { display: true, text: '三分出手率 (%)', color: '#8b949e' }, grid: { color: '#21262d' } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.raw.team.abbr}  Pace: ${ctx.raw.x.toFixed(1)}  3PAr: ${ctx.raw.y.toFixed(1)}%` } }
+      }
+    },
+    plugins: [{
+      id: 'paceLabels',
+      afterDraw(chart) {
+        const ctx = chart.ctx;
+        chart.data.datasets[0].data.forEach((d, i) => {
+          const pt = chart.getDatasetMeta(0).data[i];
+          ctx.save(); ctx.fillStyle = '#fff'; ctx.font = 'bold 8px Segoe UI';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(d.team.abbr, pt.x, pt.y); ctx.restore();
+        });
+      }
+    }]
+  });
+}
+
+// ════════════════════════════════════════
+// PAGE 2: SCORERS
+// ════════════════════════════════════════
+let radarChart = null;
+function renderScorers() {
+  const metric = document.getElementById('scorer-sort').value;
+  const count = parseInt(document.getElementById('scorer-count').value);
+  const labels = { pts:'得分', ast:'助攻', trb:'篮板', stl:'抢断', blk:'盖帽' };
+  document.getElementById('scorer-chart-title').textContent = `🏆 ${labels[metric]}榜单（场均）`;
+
+  const sorted = [...DATA.top_scorers].sort((a, b) => b[metric] - a[metric]).slice(0, count);
+
+  destroyChart('scorers');
+  const ctx = document.getElementById('chart-scorers').getContext('2d');
+  chartInstances['scorers'] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: sorted.map(p => p.name),
+      datasets: [{
+        label: labels[metric],
+        data: sorted.map(p => p[metric]),
+        backgroundColor: sorted.map(p => teamColor(p.team) + 'cc'),
+        borderColor: sorted.map(p => teamColor(p.team)),
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: '#21262d' } },
+        y: { ticks: { font: { size: 11 } } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          afterLabel: (ctx) => {
+            const p = sorted[ctx.dataIndex];
+            return `球队: ${p.team}  位置: ${p.pos}  场数: ${p.g}`;
+          }
+        }}
+      },
+      onClick: (e, elements) => {
+        if (elements.length > 0) updateRadar(sorted[elements[0].index]);
+      }
+    }
+  });
+
+  // default radar
+  updateRadar(sorted[0]);
+
+  // table
+  const tbody = document.getElementById('scorers-tbody');
+  const allSorted = [...DATA.top_scorers].sort((a, b) => b.pts - a.pts);
+  tbody.innerHTML = allSorted.map((p, i) => {
+    const maxPts = allSorted[0].pts;
+    return `<tr>
+      <td><span class="rank-badge rank-${i+1}">${i+1}</span></td>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span style="color:${teamColor(p.team)};font-weight:700">${p.team}</span></td>
+      <td style="color:var(--muted)">${p.pos}</td>
+      <td>${p.g}</td>
+      <td>${p.mp.toFixed(1)}'</td>
+      <td style="font-weight:700;color:var(--accent)">${p.pts.toFixed(1)}<span class="bar-inline" style="width:${p.pts/maxPts*60}px"></span></td>
+      <td>${p.ast.toFixed(1)}</td>
+      <td>${p.trb.toFixed(1)}</td>
+      <td>${p.stl.toFixed(1)}</td>
+      <td>${p.blk.toFixed(1)}</td>
+      <td>${(p.fg_pct*100).toFixed(1)}%</td>
+      <td>${p.x3p.toFixed(1)}/${p.x3pa.toFixed(1)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateRadar(player) {
+  document.getElementById('selected-player-name').textContent = player.name + ' · ' + player.team;
+
+  // Normalize to 0-100
+  const maxVals = { pts: 35, ast: 12, trb: 14, stl: 2.5, blk: 2 };
+  const vals = [
+    (player.pts / maxVals.pts * 100),
+    (player.ast / maxVals.ast * 100),
+    (player.trb / maxVals.trb * 100),
+    (player.stl / maxVals.stl * 100),
+    (player.blk / maxVals.blk * 100),
+  ];
+
+  if (radarChart) radarChart.destroy();
+  const color = teamColor(player.team);
+  radarChart = new Chart(document.getElementById('chart-radar'), {
+    type: 'radar',
+    data: {
+      labels: ['得分', '助攻', '篮板', '抢断', '盖帽'],
+      datasets: [{
+        data: vals,
+        backgroundColor: color + '33',
+        borderColor: color,
+        borderWidth: 2,
+        pointBackgroundColor: color,
+        pointRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: { r: {
+        min: 0, max: 100,
+        grid: { color: '#30363d' },
+        ticks: { display: false },
+        pointLabels: { color: '#8b949e', font: { size: 11 } },
+        angleLines: { color: '#30363d' },
+      }},
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // stat bars
+  const bars = document.getElementById('player-stats-bars');
+  const items = [
+    { label: '场均得分', val: player.pts, max: 35, color: '#e8421a' },
+    { label: '场均助攻', val: player.ast, max: 12, color: '#58a6ff' },
+    { label: '场均篮板', val: player.trb, max: 14, color: '#3fb950' },
+    { label: '场均抢断', val: player.stl, max: 2.5, color: '#f5a623' },
+    { label: '场均盖帽', val: player.blk, max: 2, color: '#bc8cff' },
+  ];
+  bars.innerHTML = items.map(item => `
+    <div class="stat-bar-row">
+      <div class="stat-bar-label">${item.label}</div>
+      <div class="stat-bar-track"><div class="stat-bar-fill" style="width:${Math.min(item.val/item.max*100,100)}%;background:${item.color}"></div></div>
+      <div class="stat-bar-val" style="color:${item.color}">${item.val.toFixed(1)}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════
+// PAGE 3: TEAMS
+// ════════════════════════════════════════
+function renderTeams() {
+  const ortg_sorted = [...DATA.teams].sort((a, b) => b.o_rtg - a.o_rtg);
+  const drtg_sorted = [...DATA.teams].sort((a, b) => a.d_rtg - b.d_rtg);
+  const ts_sorted = [...DATA.teams].sort((a, b) => b.ts - a.ts);
+  const pace_sorted = [...DATA.teams].sort((a, b) => b.pace - a.pace);
+
+  function makeHBar(id, data, labelKey, valKey, colorFn, title, formatter) {
+    destroyChart(id);
+    chartInstances[id] = new Chart(document.getElementById('chart-' + id), {
+      type: 'bar',
+      data: {
+        labels: data.map(t => t[labelKey]),
+        datasets: [{ label: title, data: data.map(t => t[valKey]), backgroundColor: data.map(colorFn), borderRadius: 3 }]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { grid: { color: '#21262d' }, ticks: { callback: formatter } },
+          y: { ticks: { font: { size: 10 } } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+
+  makeHBar('team-ortg', ortg_sorted, 'abbr', 'o_rtg', t => teamColor(t.abbr) + 'cc', '进攻效率', v => v.toFixed(1));
+  makeHBar('team-drtg', drtg_sorted, 'abbr', 'd_rtg', t => '#3fb95099', '防守效率', v => v.toFixed(1));
+  makeHBar('team-ts', ts_sorted, 'abbr', 'ts', t => teamColor(t.abbr) + 'cc', 'TS%', v => (v*100).toFixed(1)+'%');
+  makeHBar('team-pace', pace_sorted, 'abbr', 'pace', t => '#58a6ff88', 'Pace', v => v.toFixed(1));
+}
+
+// ════════════════════════════════════════
+// PAGE 4: TRENDS
+// ════════════════════════════════════════
+function renderTrends() {
+  const la = DATA.league_avgs;
+  const seasons = la.map(d => d.season);
+  const first = la[0], last = la[la.length - 1];
+
+  document.getElementById('t-pts-chg').textContent = '+' + (last.pts - first.pts).toFixed(1);
+  document.getElementById('t-3p-chg').textContent = '+' + (last.x3pa - first.x3pa).toFixed(1);
+  document.getElementById('t-3p-peak').textContent = last.x3pa.toFixed(1);
+
+  // Pts trend
+  destroyChart('pts-trend');
+  const ptCtx = document.getElementById('chart-pts-trend').getContext('2d');
+  chartInstances['pts-trend'] = new Chart(ptCtx, {
+    type: 'line',
+    data: {
+      labels: seasons,
+      datasets: [{
+        label: '场均得分',
+        data: la.map(d => d.pts),
+        borderColor: '#e8421a',
+        backgroundColor: makeGradient(ptCtx, '#e8421a', 0.3, 0.0),
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4, pointHoverRadius: 7,
+        pointBackgroundColor: '#e8421a',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: '#21262d' } },
+        y: { min: 88, grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(0) } }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `场均得分: ${ctx.raw.toFixed(1)}` } },
+        annotation: {
+          annotations: {
+            line1: { type: 'line', xMin: '2016', xMax: '2016', borderColor: '#f5a623', borderWidth: 1, borderDash: [4,4], label: { display: true, content: '三分革命', color: '#f5a623', font: { size: 10 } } }
+          }
+        }
+      }
+    }
+  });
+
+  // 3P trend
+  destroyChart('3p-trend');
+  chartInstances['3p-trend'] = new Chart(document.getElementById('chart-3p-trend'), {
+    type: 'line',
+    data: {
+      labels: seasons,
+      datasets: [
+        {
+          label: '三分出手',
+          data: la.map(d => d.x3pa),
+          borderColor: '#58a6ff',
+          backgroundColor: 'transparent',
+          tension: 0.4,
+          pointRadius: 3,
+        },
+        {
+          label: '三分命中',
+          data: la.map(d => d.x3p),
+          borderColor: '#3fb950',
+          backgroundColor: 'transparent',
+          tension: 0.4,
+          pointRadius: 3,
+          borderDash: [4, 2],
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: '#21262d' } },
+        y: { grid: { color: '#21262d' } }
+      },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16 } } }
+    }
+  });
+
+  // FG% + AST trend
+  destroyChart('fg-trend');
+  chartInstances['fg-trend'] = new Chart(document.getElementById('chart-fg-trend'), {
+    type: 'line',
+    data: {
+      labels: seasons,
+      datasets: [
+        {
+          label: '投篮命中率 (%)',
+          data: la.map(d => (d.fg_percent * 100)),
+          borderColor: '#bc8cff',
+          yAxisID: 'y',
+          tension: 0.4,
+          pointRadius: 3,
+        },
+        {
+          label: '场均助攻',
+          data: la.map(d => d.ast),
+          borderColor: '#f5a623',
+          yAxisID: 'y2',
+          tension: 0.4,
+          pointRadius: 3,
+          borderDash: [4, 2],
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: { grid: { color: '#21262d' } },
+        y: { position: 'left', grid: { color: '#21262d' }, ticks: { callback: v => v.toFixed(1) + '%' }, min: 43, max: 49 },
+        y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v.toFixed(0) } }
+      },
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 16 } } }
+    }
+  });
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', initOverview);
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!-- subpackages/player/pages/player-list/player-list.wxml -->
+<view class="page-container">
+  <!-- Search -->
+  <view class="search-bar">
+    <input class="search-input"
+           placeholder="Search player..."
+           placeholder-style="color:var(--color-text-secondary);"
+           bindinput="onSearch"
+           confirm-type="search"
+    />
+  </view>
+
+  <!-- Position Filter -->
+  <scroll-view scroll-x class="position-filters">
+    <view class="filter-chip {{positionFilter === item ? 'active' : ''}}"
+          wx:for="{{positions}}"
+          wx:key="*this"
+          bindtap="onPositionFilter"
+          data-position="{{item}}">
+      <text>{{item}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- Player List -->
+  <view class="player-list" wx:if="{{!loading}}">
+    <view class="player-row"
+          wx:for="{{filteredPlayers}}"
+          wx:key="rank"
+          bindtap="goToDetail"
+          data-name="{{item.player_name}}">
+      <view class="player-rank">{{item.rank}}</view>
+      <view class="player-info">
+        <text class="player-name">{{item.player_name}}</text>
+        <text class="player-meta">
+          <text class="team-{{item.team_abbr}}">{{item.team_abbr}}</text>
+          <text wx:if="{{item.position || item.pos}}"> | {{item.position || item.pos}}</text>
+        </text>
+      </view>
+      <view class="player-ppg">{{item.ppg}}</view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredPlayers.length === 0}}">
+      <text>No players found</text>
+    </view>
+  </view>
+
+  <!-- Loading -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="skeleton" style="height:80rpx;margin-bottom:12rpx;"></view>
+    <view class="skeleton" style="height:80rpx;margin-bottom:12rpx;"></view>
+    <view class="skeleton" style="height:80rpx;margin-bottom:12rpx;"></view>
+  </view>
+</view>

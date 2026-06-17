@@ -1,0 +1,15 @@
+/* ═══════════════════════════════════════════
+   NBA Data Platform — Font Loading
+   Google Fonts: Fira Code + Fira Sans
+   设计规范: nba-design-spec.html §2
+   ═══════════════════════════════════════════ */
+
+/* Fira Code — 等宽，所有数据展示 */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap');
+
+/* Fira Sans — 无衬线，界面文字 */
+@import url('https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+/* 回退字体栈 */
+/* --font-display: 'Fira Code', 'JetBrains Mono', monospace; */
+/* --font-body:    'Fira Sans', -apple-system, BlinkMacSystemFont, sans-serif; */

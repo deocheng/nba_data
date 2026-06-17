@@ -1,0 +1,53 @@
+<!-- components/team-standings/team-standings.wxml -->
+<view class="standings">
+  <!-- Conference Toggle -->
+  <view class="conf-toggle">
+    <view class="conf-btn {{activeConf === 'east' ? 'conf-active east-active' : ''}}"
+          bindtap="switchConf" data-conf="east">
+      <text>East</text>
+    </view>
+    <view class="conf-btn {{activeConf === 'west' ? 'conf-active west-active' : ''}}"
+          bindtap="switchConf" data-conf="west">
+      <text>West</text>
+    </view>
+  </view>
+
+  <!-- Table Header -->
+  <view class="standings-header">
+    <text class="col-rank">#</text>
+    <text class="col-team">Team</text>
+    <text class="col-wl">W-L</text>
+    <text class="col-pct">PCT</text>
+    <text class="col-bar">Win Rate</text>
+  </view>
+
+  <!-- East Standings -->
+  <view wx:if="{{activeConf === 'east'}}" class="standings-list">
+    <view class="standings-row" wx:for="{{east}}" wx:key="abbr">
+      <text class="col-rank rank-num">{{index + 1}}</text>
+      <view class="col-team">
+        <text class="team-abbr team-{{item.abbr}}">{{item.abbr}}</text>
+      </view>
+      <text class="col-wl">{{item.wins}}-{{item.losses}}</text>
+      <text class="col-pct">{{item.winPct}}</text>
+      <view class="col-bar">
+        <view class="win-bar" style="width:{{item.winPctWidth}};background:var(--color-win);"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- West Standings -->
+  <view wx:if="{{activeConf === 'west'}}" class="standings-list">
+    <view class="standings-row" wx:for="{{west}}" wx:key="abbr">
+      <text class="col-rank rank-num">{{index + 1}}</text>
+      <view class="col-team">
+        <text class="team-abbr team-{{item.abbr}}">{{item.abbr}}</text>
+      </view>
+      <text class="col-wl">{{item.wins}}-{{item.losses}}</text>
+      <text class="col-pct">{{item.winPct}}</text>
+      <view class="col-bar">
+        <view class="win-bar" style="width:{{item.winPctWidth}};background:var(--color-win);"></view>
+      </view>
+    </view>
+  </view>
+</view>

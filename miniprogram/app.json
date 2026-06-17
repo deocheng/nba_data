@@ -1,0 +1,58 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/games/games",
+    "pages/profile/profile"
+  ],
+  "subpackages": [
+    {
+      "root": "subpackages/player",
+      "name": "player",
+      "pages": [
+        "pages/player-list/player-list",
+        "pages/player-detail/player-detail"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#1a1a2e",
+    "navigationBarTitleText": "NBA Data",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0f0f1a",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#8b8b9e",
+    "selectedColor": "#ff6b35",
+    "backgroundColor": "#1a1a2e",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "Home",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/games/games",
+        "text": "Games",
+        "iconPath": "images/tab-games.png",
+        "selectedIconPath": "images/tab-games-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "Me",
+        "iconPath": "images/tab-profile.png",
+        "selectedIconPath": "images/tab-profile-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "requiredBackgroundModes": [],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "Used to show nearby NBA events"
+    }
+  }
+}

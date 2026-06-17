@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "game-card": "../../components/game-card/game-card"
+  },
+  "navigationBarTitleText": "Games",
+  "enablePullDownRefresh": true
+}

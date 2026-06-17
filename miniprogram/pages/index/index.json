@@ -1,0 +1,10 @@
+{
+  "usingComponents": {
+    "kpi-card": "../../components/kpi-card/kpi-card",
+    "team-standings": "../../components/team-standings/team-standings",
+    "scorer-list": "../../components/scorer-list/scorer-list"
+  },
+  "navigationBarTitleText": "NBA Data",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}

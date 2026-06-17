@@ -1,0 +1,392 @@
+/* ═══════════════════════════════════════════
+   NBA Data Platform — Component Styles
+   设计规范: nba-design-spec.html §5
+   ═══════════════════════════════════════════ */
+
+/* ── KPI 卡片 ── */
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-card-pad-sm);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  transition: box-shadow var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out);
+  position: relative;
+  overflow: hidden;
+  min-height: var(--kpi-card-height);
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-lt));
+}
+
+.kpi-card:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.kpi-card.orange-bar::before {
+  background: linear-gradient(90deg, var(--color-orange), var(--color-orange-light));
+}
+
+.kpi-card.green-bar::before {
+  background: linear-gradient(90deg, var(--color-green), #10B981);
+}
+
+.kpi-card.purple-bar::before {
+  background: linear-gradient(90deg, var(--color-purple), #A78BFA);
+}
+
+.kpi-label {
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-kpi-value);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-subtitle {
+  font-size: var(--fs-caption);
+  color: var(--color-text-2);
+  font-family: var(--font-body);
+}
+
+/* ── 数据卡片 ── */
+.data-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-card-pad);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-inner);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+}
+
+.card-badge {
+  height: var(--badge-height);
+  padding: 0 8px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-bold);
+  border-radius: var(--radius-badge);
+  display: flex;
+  align-items: center;
+}
+
+.card-subtitle {
+  font-size: var(--fs-caption);
+  color: var(--color-text-2);
+  margin-top: -12px;
+}
+
+/* ── 排名列表 ── */
+.rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-nav-gap);
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--rank-row-height);
+  padding: 0 10px;
+  border-radius: var(--radius-row);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.rank-row:nth-child(even) {
+  background: var(--color-bg);
+}
+
+.rank-row:hover {
+  background: rgba(219, 234, 254, 0.4);
+}
+
+.rank-num {
+  font-family: var(--font-display);
+  font-size: var(--fs-rank-num);
+  font-weight: var(--fw-bold);
+  color: var(--color-text-2);
+  width: 24px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rank-row.first .rank-num {
+  color: var(--color-orange);
+}
+
+.rank-logo {
+  width: var(--team-logo-size);
+  height: var(--team-logo-size);
+  border-radius: var(--radius-logo);
+  flex-shrink: 0;
+}
+
+.rank-name {
+  font-family: var(--font-body);
+  font-size: var(--fs-player-name);
+  font-weight: var(--fw-semibold);
+  color: var(--color-primary);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rank-team-tag {
+  font-size: var(--fs-caption);
+  color: var(--color-text-3);
+  margin-left: 6px;
+  font-weight: var(--fw-regular);
+}
+
+.rank-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-data-value);
+  font-weight: var(--fw-bold);
+  color: var(--color-accent);
+  text-align: right;
+  min-width: 56px;
+  flex-shrink: 0;
+}
+
+.rank-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-accent-soft);
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.rank-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-accent-lt);
+  transition: width 1s var(--ease-out);
+}
+
+/* ── 骨架屏 ── */
+.skeleton-loader {
+  position: absolute;
+  inset: 0;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  padding: var(--space-card-pad-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+  transition: opacity 0.3s ease;
+}
+
+.skeleton-loader.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sk-row {
+  height: 16px;
+  background: linear-gradient(90deg, var(--color-bg-alt) 25%, var(--color-accent-soft) 50%, var(--color-bg-alt) 75%);
+  background-size: 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── 图表容器 — 请使用 charts.css 中的定义 ── */
+
+/* ── 主题切换按钮 ── */
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-btn);
+  background: var(--color-bg-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  transition: background var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.theme-toggle:hover {
+  background: var(--color-accent-soft);
+}
+
+/* ── 刷新按钮 ── */
+.refresh-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-btn);
+  background: var(--color-bg-alt);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--duration-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.refresh-btn:hover {
+  background: var(--color-accent-soft);
+}
+
+.refresh-btn.spinning svg {
+  animation: spin 0.8s linear;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 侧边栏附加元素 ── */
+.sidebar-slogan {
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  color: rgba(255, 255, 255, 0.5);
+  margin-top: 2px;
+}
+
+.sidebar-footer {
+  padding: 8px 0;
+}
+
+.sidebar-version {
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  color: rgba(255, 255, 255, 0.3);
+}
+
+/* ── 页脚链接 ── */
+.footer-links {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.footer-link {
+  font-size: var(--fs-footer);
+  color: var(--color-text-3);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.footer-link:hover {
+  color: var(--color-accent);
+}
+
+.nba-footer.no-divider {
+  border-top: none;
+}
+
+/* ── 动画相关 ── */
+.anim-fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--ease-out),
+              transform 0.6s var(--ease-out);
+}
+
+.anim-fade-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.anim-scale-x {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.anim-scale-x.visible {
+  transform: scaleX(1);
+}
+
+/* 交错延迟辅助 */
+.delay-1 { transition-delay: 0.05s; }
+.delay-2 { transition-delay: 0.10s; }
+.delay-3 { transition-delay: 0.15s; }
+.delay-4 { transition-delay: 0.20s; }
+.delay-5 { transition-delay: 0.25s; }
+.delay-6 { transition-delay: 0.30s; }
+.delay-7 { transition-delay: 0.35s; }
+.delay-8 { transition-delay: 0.40s; }
+.delay-9 { transition-delay: 0.45s; }
+.delay-10 { transition-delay: 0.50s; }
+
+/* ── Toast 提示 ── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  padding: 12px 20px;
+  border-radius: var(--radius-btn);
+  font-size: var(--fs-nav);
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-lg);
+  animation: toast-in 0.3s var(--ease-out);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

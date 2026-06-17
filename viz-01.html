@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Players — 球员效率分析</title>
+<link rel="stylesheet" href="/src/styles/base.css">
+</head>
+<body>
+
+<div class="nba-layout">
+  <aside class="nba-sidebar">
+    <div class="sidebar-brand">
+      <img src="/static/logos/nba.png" alt="NBA" onerror="this.style.display='none'">
+      <span>NBA Analytics</span>
+    </div>
+    <div class="sidebar-divider"></div>
+    <nav class="nav-list">
+      <a href="/dashboard.html" class="nav-item">
+        <span class="nav-icon" style="background:#3B82F6"></span>
+        Overview
+      </a>
+      <a href="/viz-01.html" class="nav-item active">
+        <span class="nav-icon" style="background:#059669"></span>
+        Players
+      </a>
+      <a href="/viz-02.html" class="nav-item">
+        <span class="nav-icon" style="background:#DC2626"></span>
+        Teams
+      </a>
+      <a href="/viz-03.html" class="nav-item">
+        <span class="nav-icon" style="background:#7C3AED"></span>
+        Trends
+      </a>
+    </nav>
+  </aside>
+
+  <div class="nba-main">
+    <header class="nba-header">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" placeholder="搜索球员...">
+      </div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="切换主题">🌓</button>
+    </header>
+
+    <div class="content-area">
+      <section class="skeleton-loader" id="skeleton-loader">
+        <div class="sk-row" style="width:30%"></div>
+        <div class="sk-row" style="width:60%"></div>
+        <div class="sk-row" style="width:50%"></div>
+      </section>
+
+      <!-- KPI 摘要 -->
+      <section class="kpi-grid" id="players-kpi">
+        <div class="kpi-card anim-fade-up delay-1">
+          <div class="kpi-label">联盟 TOP 球员数</div>
+          <div class="kpi-value">12</div>
+          <div class="kpi-subtitle">PER ≥ 20 + USG% ≥ 25%</div>
+        </div>
+        <div class="kpi-card orange-bar anim-fade-up delay-2">
+          <div class="kpi-label">效率王</div>
+          <div class="kpi-value">Jokic</div>
+          <div class="kpi-subtitle">PER 31.2 · 丹佛掘金</div>
+        </div>
+        <div class="kpi-card green-bar anim-fade-up delay-3">
+          <div class="kpi-label">使用率最高</div>
+          <div class="kpi-value">Giannis</div>
+          <div class="kpi-subtitle">USG% 35.2 · 密尔沃基雄鹿</div>
+        </div>
+        <div class="kpi-card purple-bar anim-fade-up delay-4">
+          <div class="kpi-label">BPM 领先</div>
+          <div class="kpi-value">SGA</div>
+          <div class="kpi-subtitle">雷霆后卫</div>
+        </div>
+      </section>
+
+      <!-- PER vs USG% -->
+      <div class="data-card anim-fade-up">
+        <div class="card-header">
+          <span class="card-title">PER vs USG% 球员效率象限</span>
+          <span class="card-badge">效率分析</span>
+        </div>
+        <div class="card-subtitle">效率值 (PER) × 使用率 (USG%) — 四象限定位球员角色</div>
+        <div class="chart-container lg" id="chart-efficiency"></div>
+      </div>
+
+      <div class="nba-footer">
+        NBA Analytics · Data: 2025-26 Season · Built with WorkBuddy
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="/src/pages/players.ts"></script>
+</body>
+</html>

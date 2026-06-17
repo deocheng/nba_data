@@ -1,0 +1,111 @@
+<!-- pages/index/index.wxml - Dashboard Home -->
+<view class="page-container">
+  <!-- Loading State -->
+  <view wx:if="{{loading}}" class="loading-wrapper">
+    <view class="skeleton kpi-skeleton">
+      <view class="skeleton-row">
+        <view class="skeleton-box" style="width:23%;height:120rpx;"></view>
+        <view class="skeleton-box" style="width:23%;height:120rpx;"></view>
+        <view class="skeleton-box" style="width:23%;height:120rpx;"></view>
+        <view class="skeleton-box" style="width:23%;height:120rpx;"></view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Main Content -->
+  <block wx:else>
+    <!-- KPI Cards -->
+    <view class="kpi-grid">
+      <kpi-card title="PPG" value="{{kpi.ppg}}" icon="🏀" color="#ff6b35"/>
+      <kpi-card title="RPG" value="{{kpi.rpg}}" icon="📊" color="#4fc3f7"/>
+      <kpi-card title="APG" value="{{kpi.apg}}" icon="🎯" color="#00c853"/>
+      <kpi-card title="3P%" value="{{kpi.three_pct}}" icon="💯" color="#ffc107"/>
+    </view>
+
+    <!-- Tab Navigation -->
+    <view class="tab-bar">
+      <view class="tab-item {{activeTab === 'standings' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="standings">
+        <text>Standings</text>
+      </view>
+      <view class="tab-item {{activeTab === 'scorers' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="scorers">
+        <text>Scorers</text>
+      </view>
+      <view class="tab-item {{activeTab === 'trend' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="trend">
+        <text>Trend</text>
+      </view>
+      <view class="tab-item {{activeTab === 'efficiency' ? 'active' : ''}}"
+            bindtap="switchTab" data-tab="efficiency">
+        <text>Efficiency</text>
+      </view>
+    </view>
+
+    <!-- Standings Tab -->
+    <view class="tab-content" wx:if="{{activeTab === 'standings'}}">
+      <team-standings
+        east="{{standingsEast}}"
+        west="{{standingsWest}}"
+      />
+    </view>
+
+    <!-- Scorers Tab -->
+    <view class="tab-content" wx:if="{{activeTab === 'scorers'}}">
+      <scorer-list
+        scorers="{{scorers}}"
+        bind:playerTap="goToPlayer"
+      />
+    </view>
+
+    <!-- Trend Tab -->
+    <view class="tab-content" wx:if="{{activeTab === 'trend'}}">
+      <view class="card">
+        <view class="card-title">League Scoring Trend</view>
+        <view class="chart-wrapper">
+          <canvas type="2d" id="trendCanvas"
+                  style="width:100%;height:400rpx;"
+                  disable-scroll="true">
+          </canvas>
+        </view>
+        <view class="chart-legend">
+          <view class="legend-item">
+            <view class="legend-dot" style="background:#ff6b35;"></view>
+            <text class="legend-text">PPG (Points Per Game)</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot" style="background:#4fc3f7;"></view>
+            <text class="legend-text">3PA (3-Point Attempts)</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Efficiency Tab -->
+    <view class="tab-content" wx:if="{{activeTab === 'efficiency'}}">
+      <view class="card">
+        <view class="card-title">Player Efficiency Quadrant</view>
+        <view class="chart-wrapper">
+          <canvas type="2d" id="efficiencyCanvas"
+                  style="width:100%;height:400rpx;"
+                  disable-scroll="true">
+          </canvas>
+        </view>
+        <view class="chart-legend">
+          <view class="legend-item">
+            <view class="legend-dot" style="background:#ff6b35;"></view>
+            <text class="legend-text">High PER + High USG</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot" style="background:#00c853;"></view>
+            <text class="legend-text">High PER + Low USG</text>
+          </view>
+          <view class="legend-item">
+            <view class="legend-dot" style="background:#ffc107;"></view>
+            <text class="legend-text">Low PER + High USG</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

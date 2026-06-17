@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 球队雷达图 · 六维能力对比</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #0f1923; color: #e0e6ed; min-height: 100vh; }
+.header { text-align: center; padding: 28px 20px 12px; }
+.header h1 { font-size: 26px; font-weight: 700; letter-spacing: 1px; background: linear-gradient(135deg, #f7971e, #ffd200); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.header p { color: #8899aa; margin-top: 6px; font-size: 14px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px 40px; }
+.toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; padding: 14px 20px; background: #1a2733; border-radius: 12px; }
+.toolbar-left { color: #aabbcc; font-size: 13px; }
+.toolbar-left strong { color: #f7971e; }
+.toolbar-right { display: flex; gap: 8px; }
+.action-btn { padding: 7px 14px; border: 1.5px solid #334455; border-radius: 6px; background: #1e2d3d; color: #aabbcc; cursor: pointer; font-size: 12px; transition: all .2s; }
+.action-btn:hover { border-color: #f7971e; color: #fff; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 16px; padding: 16px; background: #1a2733; border-radius: 12px; }
+.team-btn { padding: 8px 16px; border: 1.5px solid #334455; border-radius: 8px; background: #1e2d3d; color: #aabbcc; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .2s; user-select: none; }
+.team-btn:hover { border-color: #f7971e; color: #fff; }
+.team-btn.active { background: linear-gradient(135deg, #f7971e, #e67e22); border-color: #f7971e; color: #fff; font-weight: 700; }
+.team-btn .record { font-size: 11px; opacity: 0.7; margin-left: 4px; }
+.chart-wrap { background: #1a2733; border-radius: 12px; padding: 10px; margin-bottom: 16px; }
+#radarChart { width: 100%; height: 620px; }
+.info { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.info-item { font-size: 12px; color: #8899aa; padding: 6px 12px; background: #0f1923; border-radius: 6px; }
+.info-item strong { color: #f7971e; }
+.empty-hint { text-align: center; color: #556677; font-size: 14px; padding: 80px 20px; }
+.footer { text-align: center; color: #556677; font-size: 12px; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>NBA 2025-26 球队六维雷达图</h1>
+  <p>30支球队 · 百分位排名对比 · 点按钮切换显示</p>
+</div>
+<div class="container">
+  <div class="toolbar">
+    <div class="toolbar-left">已选 <strong id="cnt">0</strong> / 30 队 · 最多 8 队同时对比</div>
+    <div class="toolbar-right">
+      <button class="action-btn" id="btnClear">清空</button>
+      <button class="action-btn" id="btnTop">战绩 Top 5</button>
+    </div>
+  </div>
+  <div class="controls" id="teamBtns"></div>
+  <div class="chart-wrap"><div id="radarChart"></div></div>
+  <div class="info" id="infoBar"></div>
+</div>
+<div class="footer">NBA Data Platform · 2025-26 Regular Season · Powered by ECharts</div>
+
+<script>
+const TEAM_DATA = [{"abbr": "OKC", "name": "OKC", "team_full": "Oklahoma City Thunder", "wins": 64, "losses": 18, "net_rtg": 11.2, "pct": {"off_rtg": 78.3, "def_rtg": 98.3, "ts_pct": 88.3, "efg_pct": 86.7, "reb": 60.0, "ast": 40.0}, "raw": {"off_rtg": 118.9, "def_rtg": 107.7, "ts_pct": 0.599, "efg_pct": 0.561, "reb": 44.1, "ast": 25.8}}, {"abbr": "SAS", "name": "SAS", "team_full": "San Antonio Spurs", "wins": 62, "losses": 20, "net_rtg": 8.3, "pct": {"off_rtg": 88.3, "def_rtg": 91.7, "ts_pct": 83.3, "efg_pct": 78.3, "reb": 95.0, "ast": 71.7}, "raw": {"off_rtg": 119.6, "def_rtg": 111.3, "ts_pct": 0.595, "efg_pct": 0.559, "reb": 47.0, "ast": 28.1}}, {"abbr": "DET", "name": "DET", "team_full": "Detroit Pistons", "wins": 60, "losses": 22, "net_rtg": 8.2, "pct": {"off_rtg": 68.3, "def_rtg": 95.0, "ts_pct": 56.7, "efg_pct": 50.0, "reb": 76.7, "ast": 66.7}, "raw": {"off_rtg": 117.9, "def_rtg": 109.7, "ts_pct": 0.583, "efg_pct": 0.546, "reb": 45.6, "ast": 27.8}}, {"abbr": "BOS", "name": "BOS", "team_full": "Boston Celtics", "wins": 56, "losses": 26, "net_rtg": 8.1, "pct": {"off_rtg": 95.0, "def_rtg": 88.3, "ts_pct": 56.7, "efg_pct": 65.0, "reb": 91.7, "ast": 8.3}, "raw": {"off_rtg": 120.8, "def_rtg": 112.7, "ts_pct": 0.583, "efg_pct": 0.553, "reb": 46.4, "ast": 24.6}}, {"abbr": "DEN", "name": "DEN", "team_full": "Denver Nuggets", "wins": 54, "losses": 28, "net_rtg": 5.2, "pct": {"off_rtg": 98.3, "def_rtg": 31.7, "ts_pct": 98.3, "efg_pct": 98.3, "reb": 55.0, "ast": 86.7}, "raw": {"off_rtg": 122.6, "def_rtg": 117.4, "ts_pct": 0.616, "efg_pct": 0.577, "reb": 44.0, "ast": 29.0}}, {"abbr": "LAL", "name": "LAL", "team_full": "Los Angeles Lakers", "wins": 53, "losses": 29, "net_rtg": 1.8, "pct": {"off_rtg": 71.7, "def_rtg": 38.3, "ts_pct": 95.0, "efg_pct": 95.0, "reb": 11.7, "ast": 45.0}, "raw": {"off_rtg": 118.2, "def_rtg": 116.4, "ts_pct": 0.609, "efg_pct": 0.573, "reb": 41.0, "ast": 25.9}}, {"abbr": "NYK", "name": "NYK", "team_full": "New York Knicks", "wins": 53, "losses": 29, "net_rtg": 6.5, "pct": {"off_rtg": 91.7, "def_rtg": 78.3, "ts_pct": 75.0, "efg_pct": 71.7, "reb": 76.7, "ast": 58.3}, "raw": {"off_rtg": 119.8, "def_rtg": 113.3, "ts_pct": 0.59, "efg_pct": 0.557, "reb": 45.6, "ast": 27.4}}, {"abbr": "CLE", "name": "CLE", "team_full": "Cleveland Cavaliers", "wins": 52, "losses": 30, "net_rtg": 4.1, "pct": {"off_rtg": 81.7, "def_rtg": 51.7, "ts_pct": 83.3, "efg_pct": 86.7, "reb": 65.0, "ast": 75.0}, "raw": {"off_rtg": 119.2, "def_rtg": 115.1, "ts_pct": 0.595, "efg_pct": 0.561, "reb": 44.4, "ast": 28.3}}, {"abbr": "HOU", "name": "HOU", "team_full": "Houston Rockets", "wins": 52, "losses": 30, "net_rtg": 5.4, "pct": {"off_rtg": 75.0, "def_rtg": 81.7, "ts_pct": 40.0, "efg_pct": 43.3, "reb": 98.3, "ast": 31.7}, "raw": {"off_rtg": 118.6, "def_rtg": 113.2, "ts_pct": 0.576, "efg_pct": 0.542, "reb": 48.1, "ast": 25.4}}, {"abbr": "MIN", "name": "MIN", "team_full": "Minnesota Timberwolves", "wins": 49, "losses": 33, "net_rtg": 3.3, "pct": {"off_rtg": 61.7, "def_rtg": 75.0, "ts_pct": 78.3, "efg_pct": 78.3, "reb": 60.0, "ast": 48.3}, "raw": {"off_rtg": 116.8, "def_rtg": 113.5, "ts_pct": 0.592, "efg_pct": 0.559, "reb": 44.1, "ast": 26.1}}, {"abbr": "TOR", "name": "TOR", "team_full": "Toronto Raptors", "wins": 46, "losses": 36, "net_rtg": 2.9, "pct": {"off_rtg": 51.7, "def_rtg": 85.0, "ts_pct": 51.7, "efg_pct": 50.0, "reb": 23.3, "ast": 91.7}, "raw": {"off_rtg": 115.9, "def_rtg": 113.0, "ts_pct": 0.581, "efg_pct": 0.546, "reb": 42.1, "ast": 29.5}}, {"abbr": "ATL", "name": "ATL", "team_full": "Atlanta Hawks", "wins": 46, "losses": 36, "net_rtg": 2.4, "pct": {"off_rtg": 55.0, "def_rtg": 71.7, "ts_pct": 63.3, "efg_pct": 68.3, "reb": 41.7, "ast": 98.3}, "raw": {"off_rtg": 116.1, "def_rtg": 113.7, "ts_pct": 0.584, "efg_pct": 0.554, "reb": 43.5, "ast": 30.1}}, {"abbr": "PHI", "name": "PHI", "team_full": "Philadelphia 76ers", "wins": 45, "losses": 37, "net_rtg": -0.1, "pct": {"off_rtg": 46.7, "def_rtg": 48.3, "ts_pct": 31.7, "efg_pct": 15.0, "reb": 45.0, "ast": 8.3}, "raw": {"off_rtg": 115.4, "def_rtg": 115.5, "ts_pct": 0.572, "efg_pct": 0.53, "reb": 43.6, "ast": 24.6}}, {"abbr": "ORL", "name": "ORL", "team_full": "Orlando Magic", "wins": 45, "losses": 37, "net_rtg": 0.6, "pct": {"off_rtg": 38.3, "def_rtg": 65.0, "ts_pct": 40.0, "efg_pct": 18.3, "reb": 38.3, "ast": 55.0}, "raw": {"off_rtg": 114.9, "def_rtg": 114.3, "ts_pct": 0.576, "efg_pct": 0.531, "reb": 43.4, "ast": 26.5}}, {"abbr": "PHO", "name": "PHO", "team_full": "Phoenix Suns", "wins": 45, "losses": 37, "net_rtg": 1.5, "pct": {"off_rtg": 46.7, "def_rtg": 68.3, "ts_pct": 18.3, "efg_pct": 38.3, "reb": 35.0, "ast": 8.3}, "raw": {"off_rtg": 115.4, "def_rtg": 113.9, "ts_pct": 0.568, "efg_pct": 0.537, "reb": 43.1, "ast": 24.6}}, {"abbr": "CHO", "name": "CHO", "team_full": "Charlotte Hornets", "wins": 44, "losses": 38, "net_rtg": 5.0, "pct": {"off_rtg": 85.0, "def_rtg": 61.7, "ts_pct": 70.0, "efg_pct": 61.7, "reb": 85.0, "ast": 51.7}, "raw": {"off_rtg": 119.4, "def_rtg": 114.4, "ts_pct": 0.589, "efg_pct": 0.552, "reb": 46.1, "ast": 26.3}}, {"abbr": "MIA", "name": "MIA", "team_full": "Miami Heat", "wins": 43, "losses": 39, "net_rtg": 2.2, "pct": {"off_rtg": 58.3, "def_rtg": 58.3, "ts_pct": 46.7, "efg_pct": 43.3, "reb": 88.3, "ast": 86.7}, "raw": {"off_rtg": 116.7, "def_rtg": 114.5, "ts_pct": 0.58, "efg_pct": 0.542, "reb": 46.3, "ast": 29.0}}, {"abbr": "LAC", "name": "LAC", "team_full": "Los Angeles Clippers", "wins": 42, "losses": 40, "net_rtg": 1.2, "pct": {"off_rtg": 65.0, "def_rtg": 41.7, "ts_pct": 91.7, "efg_pct": 78.3, "reb": 5.0, "ast": 1.7}, "raw": {"off_rtg": 117.3, "def_rtg": 116.1, "ts_pct": 0.602, "efg_pct": 0.559, "reb": 40.6, "ast": 23.7}}, {"abbr": "POR", "name": "POR", "team_full": "Portland Trail Blazers", "wins": 42, "losses": 40, "net_rtg": -0.3, "pct": {"off_rtg": 33.3, "def_rtg": 55.0, "ts_pct": 26.7, "efg_pct": 28.3, "reb": 81.7, "ast": 23.3}, "raw": {"off_rtg": 114.4, "def_rtg": 114.7, "ts_pct": 0.57, "efg_pct": 0.534, "reb": 46.0, "ast": 25.1}}, {"abbr": "GSW", "name": "GSW", "team_full": "Golden State Warriors", "wins": 37, "losses": 45, "net_rtg": -0.6, "pct": {"off_rtg": 41.7, "def_rtg": 45.0, "ts_pct": 63.3, "efg_pct": 58.3, "reb": 30.0, "ast": 81.7}, "raw": {"off_rtg": 115.0, "def_rtg": 115.6, "ts_pct": 0.584, "efg_pct": 0.549, "reb": 42.3, "ast": 28.9}}, {"abbr": "MIL", "name": "MIL", "team_full": "Milwaukee Bucks", "wins": 32, "losses": 50, "net_rtg": -6.4, "pct": {"off_rtg": 20.0, "def_rtg": 11.7, "ts_pct": 70.0, "efg_pct": 91.7, "reb": 8.3, "ast": 40.0}, "raw": {"off_rtg": 112.9, "def_rtg": 119.3, "ts_pct": 0.589, "efg_pct": 0.565, "reb": 40.7, "ast": 25.8}}, {"abbr": "CHI", "name": "CHI", "team_full": "Chicago Bulls", "wins": 31, "losses": 51, "net_rtg": -5.1, "pct": {"off_rtg": 25.0, "def_rtg": 28.3, "ts_pct": 46.7, "efg_pct": 55.0, "reb": 71.7, "ast": 78.3}, "raw": {"off_rtg": 113.0, "def_rtg": 118.1, "ts_pct": 0.58, "efg_pct": 0.547, "reb": 45.0, "ast": 28.5}}, {"abbr": "DAL", "name": "DAL", "team_full": "Dallas Mavericks", "wins": 26, "losses": 56, "net_rtg": -5.3, "pct": {"off_rtg": 11.7, "def_rtg": 35.0, "ts_pct": 8.3, "efg_pct": 10.0, "reb": 68.3, "ast": 28.3}, "raw": {"off_rtg": 111.2, "def_rtg": 116.5, "ts_pct": 0.564, "efg_pct": 0.527, "reb": 44.7, "ast": 25.3}}, {"abbr": "NOP", "name": "NOP", "team_full": "New Orleans Pelicans", "wins": 26, "losses": 56, "net_rtg": -4.5, "pct": {"off_rtg": 33.3, "def_rtg": 18.3, "ts_pct": 18.3, "efg_pct": 10.0, "reb": 51.7, "ast": 23.3}, "raw": {"off_rtg": 114.4, "def_rtg": 118.9, "ts_pct": 0.568, "efg_pct": 0.527, "reb": 43.9, "ast": 25.1}}, {"abbr": "MEM", "name": "MEM", "team_full": "Memphis Grizzlies", "wins": 25, "losses": 57, "net_rtg": -5.9, "pct": {"off_rtg": 20.0, "def_rtg": 23.3, "ts_pct": 26.7, "efg_pct": 23.3, "reb": 23.3, "ast": 66.7}, "raw": {"off_rtg": 112.9, "def_rtg": 118.8, "ts_pct": 0.57, "efg_pct": 0.533, "reb": 42.1, "ast": 27.8}}, {"abbr": "SAC", "name": "SAC", "team_full": "Sacramento Kings", "wins": 22, "losses": 60, "net_rtg": -10.1, "pct": {"off_rtg": 15.0, "def_rtg": 8.3, "ts_pct": 5.0, "efg_pct": 5.0, "reb": 30.0, "ast": 35.0}, "raw": {"off_rtg": 111.4, "def_rtg": 121.5, "ts_pct": 0.56, "efg_pct": 0.525, "reb": 42.3, "ast": 25.5}}, {"abbr": "UTA", "name": "UTA", "team_full": "Utah Jazz", "wins": 22, "losses": 60, "net_rtg": -8.2, "pct": {"off_rtg": 28.3, "def_rtg": 5.0, "ts_pct": 35.0, "efg_pct": 35.0, "reb": 48.3, "ast": 95.0}, "raw": {"off_rtg": 114.1, "def_rtg": 122.3, "ts_pct": 0.575, "efg_pct": 0.536, "reb": 43.8, "ast": 29.6}}, {"abbr": "BRK", "name": "BRK", "team_full": "Brooklyn Nets", "wins": 20, "losses": 62, "net_rtg": -10.3, "pct": {"off_rtg": 1.7, "def_rtg": 15.0, "ts_pct": 1.7, "efg_pct": 1.7, "reb": 1.7, "ast": 16.7}, "raw": {"off_rtg": 108.7, "def_rtg": 119.0, "ts_pct": 0.559, "efg_pct": 0.52, "reb": 39.3, "ast": 25.0}}, {"abbr": "IND", "name": "IND", "team_full": "Indiana Pacers", "wins": 19, "losses": 63, "net_rtg": -7.9, "pct": {"off_rtg": 5.0, "def_rtg": 23.3, "ts_pct": 18.3, "efg_pct": 23.3, "reb": 16.7, "ast": 61.7}, "raw": {"off_rtg": 110.9, "def_rtg": 118.8, "ts_pct": 0.568, "efg_pct": 0.533, "reb": 41.9, "ast": 27.7}}, {"abbr": "WAS", "name": "WAS", "team_full": "Washington Wizards", "wins": 17, "losses": 65, "net_rtg": -11.7, "pct": {"off_rtg": 8.3, "def_rtg": 1.7, "ts_pct": 11.7, "efg_pct": 31.7, "reb": 16.7, "ast": 16.7}, "raw": {"off_rtg": 111.0, "def_rtg": 122.7, "ts_pct": 0.566, "efg_pct": 0.535, "reb": 41.9, "ast": 25.0}}];
+const DIM_LABELS = ["进攻效率", "防守效率", "真实命中率", "有效命中率", "篮板", "助攻"];
+const DIM_KEYS = ["off_rtg", "def_rtg", "ts_pct", "efg_pct", "reb", "ast"];
+const TEAM_NAMES = {"ATL": "老鹰", "BOS": "凯尔特人", "BRK": "篮网", "CHI": "公牛", "CHO": "黄蜂", "CLE": "骑士", "DAL": "独行侠", "DEN": "掘金", "DET": "活塞", "GSW": "勇士", "HOU": "火箭", "IND": "步行者", "LAC": "快船", "LAL": "湖人", "MEM": "灰熊", "MIA": "热火", "MIL": "雄鹿", "MIN": "森林狼", "NOP": "鹈鹕", "NYK": "尼克斯", "OKC": "雷霆", "ORL": "魔术", "PHI": "76人", "PHO": "太阳", "POR": "开拓者", "SAC": "国王", "SAS": "马刺", "TOR": "猛龙", "UTA": "爵士", "WAS": "奇才"};
+const DEFAULT = ["OKC", "SAS", "DET", "BOS", "DEN"];
+
+const COLORS = ['#f7971e','#00b4d8','#e63946','#2ec4b6','#9b5de5','#f15bb5','#fee440','#00bbf9'];
+
+const btnContainer = document.getElementById('teamBtns');
+let selected = new Set();   // start EMPTY — fix: nothing shown until user picks
+
+function renderBtns() {
+  btnContainer.innerHTML = '';
+  TEAM_DATA.forEach(t => {
+    const btn = document.createElement('div');
+    btn.className = 'team-btn' + (selected.has(t.abbr) ? ' active' : '');
+    const name = TEAM_NAMES[t.abbr] || t.abbr;
+    btn.innerHTML = name + ' <span class="record">' + t.wins + '-' + t.losses + '</span>';
+    btn.title = name + ' ' + t.wins + '-' + t.losses + ' 净效率' + (t.net_rtg > 0 ? '+' : '') + t.net_rtg.toFixed(1);
+    btn.onclick = function() {
+      if (selected.has(t.abbr)) {
+        selected.delete(t.abbr);
+      } else {
+        if (selected.size >= 8) {
+          // 超过 8 队，移除最早选中的
+          var first = Array.from(selected)[0];
+          selected.delete(first);
+        }
+        selected.add(t.abbr);
+      }
+      renderBtns();
+      updateChart();
+    };
+    btnContainer.appendChild(btn);
+  });
+  document.getElementById('cnt').textContent = selected.size;
+}
+
+var chart = echarts.init(document.getElementById('radarChart'));
+
+function updateChart() {
+  var selectedTeams = TEAM_DATA.filter(function(t) { return selected.has(t.abbr); });
+
+  if (selectedTeams.length === 0) {
+    chart.clear();
+    chart.setOption({
+      title: { text: '请从上方选择球队', left: 'center', top: 'middle',
+               textStyle: { color: '#556677', fontSize: 18, fontWeight: 'normal' } }
+    });
+    document.getElementById('infoBar').innerHTML = '';
+    return;
+  }
+
+  var indicator = DIM_LABELS.map(function(label) {
+    return { name: label, max: 100 };
+  });
+
+  var series = selectedTeams.map(function(t, idx) {
+    return {
+      name: TEAM_NAMES[t.abbr] || t.abbr,
+      type: 'radar',
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: { width: 2.5, color: COLORS[idx % COLORS.length] },
+      areaStyle: { color: COLORS[idx % COLORS.length], opacity: 0.12 },
+      itemStyle: { color: COLORS[idx % COLORS.length] },
+      data: [{
+        value: DIM_KEYS.map(function(k) { return t.pct[k]; }),
+        name: TEAM_NAMES[t.abbr] || t.abbr
+      }]
+    };
+  });
+
+  chart.setOption({
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(15,25,35,0.95)',
+      borderColor: '#334455',
+      textStyle: { color: '#e0e6ed', fontSize: 13 },
+      formatter: function(p) {
+        if (!p.value) return '';
+        var html = '<b>' + p.seriesName + '</b><br/>';
+        var teamObj = selectedTeams.find(function(t) {
+          return (TEAM_NAMES[t.abbr] || t.abbr) === p.seriesName;
+        });
+        if (teamObj) {
+          html += '战绩 <b>' + teamObj.wins + '-' + teamObj.losses + '</b> 净效率 <b>' +
+            (teamObj.net_rtg > 0 ? '+' : '') + teamObj.net_rtg.toFixed(1) + '</b><br/>';
+        }
+        DIM_KEYS.forEach(function(k, i) {
+          var rv = teamObj ? teamObj.raw[k] : null;
+          var rvStr = typeof rv === 'number' ? rv.toFixed(k.includes('pct') ? 3 : 1) : rv;
+          html += DIM_LABELS[i] + ': 百分位 <b>' + p.value[i] + '</b> / 原值 ' + rvStr + '<br/>';
+        });
+        return html;
+      }
+    },
+    legend: {
+      data: selectedTeams.map(function(t) { return TEAM_NAMES[t.abbr] || t.abbr; }),
+      bottom: 10,
+      textStyle: { color: '#aabbcc', fontSize: 13 },
+      icon: 'roundRect'
+    },
+    radar: {
+      center: ['50%', '52%'],
+      radius: '62%',
+      indicator: indicator,
+      axisName: { color: '#8899aa', fontSize: 11, borderRadius: 3, padding: [3, 5] },
+      splitArea: { areaStyle: { color: ['rgba(255,255,255,0.02)','rgba(255,255,255,0.04)'] } },
+      splitLine: { lineStyle: { color: 'rgba(255,255,255,0.08)' } },
+      axisLine: { lineStyle: { color: 'rgba(255,255,255,0.12)' } }
+    },
+    series: series
+  });
+
+  document.getElementById('infoBar').innerHTML = selectedTeams.map(function(t) {
+    var name = TEAM_NAMES[t.abbr] || t.abbr;
+    var vals = Object.values(t.pct);
+    var avg = (vals.reduce(function(a,b){return a+b;},0) / vals.length).toFixed(1);
+    return '<div class="info-item">' + name + ' <strong>' + t.wins + '-' + t.losses + '</strong> 净效率<strong>' + (t.net_rtg > 0 ? '+' : '') + t.net_rtg.toFixed(1) + '</strong> 综合<strong>' + avg + '</strong></div>';
+  }).join('');
+}
+
+// Toolbar actions
+document.getElementById('btnClear').onclick = function() {
+  selected.clear();
+  renderBtns();
+  updateChart();
+};
+document.getElementById('btnTop').onclick = function() {
+  selected.clear();
+  TEAM_DATA.slice(0, 5).forEach(function(t) { selected.add(t.abbr); });
+  renderBtns();
+  updateChart();
+};
+
+renderBtns();
+updateChart();
+window.addEventListener('resize', function() { chart.resize(); });
+</script>
+</body>
+</html>

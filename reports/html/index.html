@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 2025-26 赛季 · 30队深度报告</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; line-height:1.6; min-height:100vh; }
+.hero { background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 50%, #1a0a2e 100%); padding:60px 32px 48px; text-align:center; border-bottom:2px solid #334155; }
+.hero h1 { font-size:48px; font-weight:800; letter-spacing:-1px; background: linear-gradient(135deg, #f59e0b, #ef4444, #ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.hero .sub { margin-top:12px; font-size:18px; color:#94a3b8; }
+.hero .stats { margin-top:20px; display:flex; justify-content:center; gap:40px; }
+.hero .stat { text-align:center; }
+.hero .stat .val { font-size:32px; font-weight:700; color:#f8fafc; }
+.hero .stat .lbl { font-size:13px; color:#64748b; }
+.container { max-width:1400px; margin:0 auto; padding:32px 20px; }
+.toolbar { display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+.toolbar input { flex:1; min-width:250px; padding:12px 16px; background:#1e293b; border:1px solid #334155; border-radius:10px; color:#f1f5f9; font-size:15px; outline:none; }
+.toolbar input:focus { border-color:#f59e0b; }
+.toolbar select { padding:12px 16px; background:#1e293b; border:1px solid #334155; border-radius:10px; color:#f1f5f9; font-size:15px; cursor:pointer; }
+.team-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(380px, 1fr)); gap:16px; }
+.team-card { background:#1e293b; border-radius:14px; padding:24px; border:1px solid #334155; cursor:pointer; transition: all 0.2s; text-decoration:none; color:inherit; display:block; }
+.team-card:hover { border-color:#f59e0b; transform:translateY(-2px); box-shadow:0 8px 25px rgba(245,158,11,0.1); }
+.team-card .rank { font-size:12px; font-weight:700; color:#64748b; margin-bottom:4px; }
+.team-card .team-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.team-card .team-name { font-size:22px; font-weight:700; }
+.team-card .team-record { font-size:16px; color:#94a3b8; margin-left:auto; }
+.team-card .bar-row { display:flex; align-items:center; gap:8px; margin:4px 0; font-size:13px; }
+.team-card .bar-row .label { width:80px; text-align:right; color:#94a3b8; }
+.team-card .bar-row .bar-bg { flex:1; height:6px; background:#334155; border-radius:3px; overflow:hidden; }
+.team-card .bar-row .bar-fill { height:100%; border-radius:3px; }
+.team-card .tags { display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+.team-card .tag { padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; }
+.tag-elite { background:rgba(245,158,11,0.2); color:#f59e0b; }
+.tag-good { background:rgba(34,197,94,0.2); color:#22c55e; }
+.tag-avg { background:rgba(148,163,184,0.2); color:#94a3b8; }
+.tag-weak { background:rgba(239,68,68,0.2); color:#ef4444; }
+.tag-bad { background:rgba(239,68,68,0.3); color:#fca5a5; }
+.playoff-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; background:rgba(34,197,94,0.15); color:#22c55e; margin-left:6px; }
+.no-results { text-align:center; padding:60px; color:#64748b; font-size:18px; }
+.footer { text-align:center; padding:32px; color:#475569; font-size:13px; border-top:1px solid #1e293b; margin-top:40px; }
+@media (max-width:768px) { .team-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>NBA 2025-26 赛季 · 30队深度分析报告</h1>
+  <div class="sub">基于 Basketball-Reference 数据 · 攻防效率 · 核心球员表现 · 完整阵容</div>
+  <div class="stats">
+    <div class="stat"><div class="val">30</div><div class="lbl">球队报告</div></div>
+    <div class="stat"><div class="val">~450</div><div class="lbl">球员分析</div></div>
+    <div class="stat"><div class="val">115.8</div><div class="lbl">联盟场均分</div></div>
+    <div class="stat"><div class="val">5</div><div class="lbl">AI并行输出</div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="🔍 搜索球队或球员..." oninput="filter()">
+    <select id="tierFilter" onchange="filter()">
+      <option value="all">全部梯队</option>
+      <option value="elite">🏆 顶级争冠 (NetRtg > 5)</option>
+      <option value="good">⭐ 季后赛强队 (NetRtg 2~5)</option>
+      <option value="avg">🎯 季后赛边缘 (NetRtg -2~2)</option>
+      <option value="weak">📉 乐透区 (NetRtg -6~-2)</option>
+      <option value="bad">🔻 重建 (NetRtg < -6)</option>
+    </select>
+    <select id="quadrantFilter" onchange="filter()">
+      <option value="all">全部类型</option>
+      <option value="攻守兼备">⚔️ 攻守兼备</option>
+      <option value="攻强守弱">🔥 攻强守弱</option>
+      <option value="守强攻弱">🛡️ 守强攻弱</option>
+      <option value="攻守皆弱">📉 攻守皆弱</option>
+    </select>
+  </div>
+
+  <div class="team-grid" id="grid"></div>
+  <div class="no-results" id="noResults" style="display:none">没有找到匹配的球队</div>
+</div>
+
+<div class="footer">
+  数据来源: NBA 2025-26 赛季 · Basketball-Reference / NBA API · 生成于 AutoPick NBA Data Platform
+</div>
+
+<script>
+const TEAMS = [
+  {"abbr":"OKC","name":"Oklahoma City Thunder","w":64,"l":18,"ortg":118.9,"drtg":107.7,"nrtg":11.2,"pace":99.3,"tier":"elite","quadrant":"攻守兼备","playoffs":true},
+  {"abbr":"SAS","name":"San Antonio Spurs","w":62,"l":20,"ortg":119.6,"drtg":111.3,"nrtg":8.3,"pace":99.9,"tier":"elite","quadrant":"攻守兼备","playoffs":true},
+  {"abbr":"DET","name":"Detroit Pistons","w":60,"l":22,"ortg":117.9,"drtg":109.7,"nrtg":8.2,"pace":99.3,"tier":"elite","quadrant":"攻守兼备","playoffs":true},
+  {"abbr":"BOS","name":"Boston Celtics","w":56,"l":26,"ortg":120.8,"drtg":112.7,"nrtg":8.1,"pace":94.8,"tier":"elite","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"DEN","name":"Denver Nuggets","w":54,"l":28,"ortg":122.6,"drtg":117.4,"nrtg":5.2,"pace":98.4,"tier":"elite","quadrant":"攻强守弱","playoffs":false},
+  {"abbr":"LAL","name":"Los Angeles Lakers","w":53,"l":29,"ortg":118.2,"drtg":116.4,"nrtg":1.8,"pace":98.3,"tier":"avg","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"NYK","name":"New York Knicks","w":53,"l":29,"ortg":119.8,"drtg":113.3,"nrtg":6.5,"pace":96.8,"tier":"elite","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"CLE","name":"Cleveland Cavaliers","w":52,"l":30,"ortg":119.2,"drtg":115.1,"nrtg":4.1,"pace":99.9,"tier":"good","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"HOU","name":"Houston Rockets","w":52,"l":30,"ortg":118.6,"drtg":113.2,"nrtg":5.4,"pace":96.1,"tier":"elite","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"MIN","name":"Minnesota Timberwolves","w":49,"l":33,"ortg":116.8,"drtg":113.5,"nrtg":3.3,"pace":100.5,"tier":"good","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"ATL","name":"Atlanta Hawks","w":46,"l":36,"ortg":116.1,"drtg":113.7,"nrtg":2.4,"pace":101.7,"tier":"good","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"TOR","name":"Toronto Raptors","w":46,"l":36,"ortg":115.9,"drtg":113.0,"nrtg":2.9,"pace":98.4,"tier":"good","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"ORL","name":"Orlando Magic","w":45,"l":37,"ortg":114.9,"drtg":114.3,"nrtg":0.6,"pace":100.0,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"PHI","name":"Philadelphia 76ers","w":45,"l":37,"ortg":115.4,"drtg":115.5,"nrtg":-0.1,"pace":99.4,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"PHO","name":"Phoenix Suns","w":45,"l":37,"ortg":115.4,"drtg":113.9,"nrtg":1.5,"pace":97.2,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"CHO","name":"Charlotte Hornets","w":44,"l":38,"ortg":119.4,"drtg":114.4,"nrtg":5.0,"pace":96.8,"tier":"good","quadrant":"攻强守弱","playoffs":false},
+  {"abbr":"MIA","name":"Miami Heat","w":43,"l":39,"ortg":116.7,"drtg":114.5,"nrtg":2.2,"pace":103.4,"tier":"good","quadrant":"攻守兼备","playoffs":false},
+  {"abbr":"POR","name":"Portland Trail Blazers","w":42,"l":40,"ortg":114.4,"drtg":114.7,"nrtg":-0.3,"pace":100.5,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"LAC","name":"Los Angeles Clippers","w":42,"l":40,"ortg":117.3,"drtg":116.1,"nrtg":1.2,"pace":96.5,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"GSW","name":"Golden State Warriors","w":37,"l":45,"ortg":115.0,"drtg":115.6,"nrtg":-0.6,"pace":99.0,"tier":"avg","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"MIL","name":"Milwaukee Bucks","w":32,"l":50,"ortg":112.9,"drtg":119.3,"nrtg":-6.4,"pace":97.6,"tier":"bad","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"CHI","name":"Chicago Bulls","w":31,"l":51,"ortg":113.0,"drtg":118.1,"nrtg":-5.1,"pace":102.5,"tier":"weak","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"DAL","name":"Dallas Mavericks","w":26,"l":56,"ortg":111.2,"drtg":116.5,"nrtg":-5.3,"pace":101.7,"tier":"weak","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"NOP","name":"New Orleans Pelicans","w":26,"l":56,"ortg":114.4,"drtg":118.9,"nrtg":-4.5,"pace":100.3,"tier":"weak","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"MEM","name":"Memphis Grizzlies","w":25,"l":57,"ortg":112.9,"drtg":118.8,"nrtg":-5.9,"pace":101.3,"tier":"weak","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"UTA","name":"Utah Jazz","w":22,"l":60,"ortg":114.1,"drtg":122.3,"nrtg":-8.2,"pace":102.3,"tier":"bad","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"SAC","name":"Sacramento Kings","w":22,"l":60,"ortg":111.4,"drtg":121.5,"nrtg":-10.1,"pace":99.2,"tier":"bad","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"BRK","name":"Brooklyn Nets","w":20,"l":62,"ortg":108.7,"drtg":119.0,"nrtg":-10.3,"pace":97.1,"tier":"bad","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"IND","name":"Indiana Pacers","w":19,"l":63,"ortg":110.9,"drtg":118.8,"nrtg":-7.9,"pace":101.0,"tier":"bad","quadrant":"攻守皆弱","playoffs":false},
+  {"abbr":"WAS","name":"Washington Wizards","w":17,"l":65,"ortg":111.0,"drtg":122.7,"nrtg":-11.7,"pace":101.4,"tier":"bad","quadrant":"攻守皆弱","playoffs":false}
+];
+
+const L_ORTG = 115.8;
+const L_DRTG = 115.7;
+
+function tierTag(t) {
+  if (t === 'elite') return '<span class="tag tag-elite">🏆 顶级争冠</span>';
+  if (t === 'good') return '<span class="tag tag-good">⭐ 季后赛强队</span>';
+  if (t === 'avg') return '<span class="tag tag-avg">🎯 季后赛边缘</span>';
+  if (t === 'weak') return '<span class="tag tag-weak">📉 乐透区</span>';
+  return '<span class="tag tag-bad">🔻 重建中</span>';
+}
+
+function quadrantTag(q) {
+  if (q === '攻守兼备') return '<span class="tag tag-elite">⚔️ 攻守兼备</span>';
+  if (q === '攻强守弱') return '<span class="tag tag-good">🔥 攻强守弱</span>';
+  if (q === '守强攻弱') return '<span class="tag tag-good">🛡️ 守强攻弱</span>';
+  return '<span class="tag tag-avg">📉 攻守皆弱</span>';
+}
+
+function barColor(val, invert) {
+  if (invert) return val < 0 ? '#22c55e' : '#ef4444';
+  return val > 0 ? '#22c55e' : '#ef4444';
+}
+
+function renderGrid(teams) {
+  const grid = document.getElementById('grid');
+  const noResults = document.getElementById('noResults');
+  if (teams.length === 0) {
+    grid.innerHTML = '';
+    noResults.style.display = 'block';
+    return;
+  }
+  noResults.style.display = 'none';
+
+  let html = '';
+  teams.forEach((t, i) => {
+    const odiff = t.ortg - L_ORTG;
+    const ddiff = t.drtg - L_DRTG;
+    const oWidth = Math.max(5, Math.min(100, 50 + odiff * 8));
+    const dWidth = Math.max(5, Math.min(100, 50 - ddiff * 8));
+    html += `
+    <a href="${t.abbr}.html" class="team-card" data-tier="${t.tier}" data-quadrant="${t.quadrant}">
+      <div class="rank">NO.${t.w > 60 ? '1' : t.w > 55 ? '4' : t.w > 50 ? '7' : t.w > 45 ? '11' : t.w > 40 ? '17' : t.w > 30 ? '21' : t.w > 20 ? '25' : '28'}</div>
+      <div class="team-row">
+        <span class="team-name">${t.name}</span>
+        ${t.playoffs ? '<span class="playoff-badge">PLAYOFFS</span>' : ''}
+        <span class="team-record">${t.w}-${t.l}</span>
+      </div>
+      <div class="bar-row">
+        <span class="label">进攻</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:${oWidth}%;background:${barColor(odiff,false)}"></div></div>
+        <span>${t.ortg.toFixed(1)}</span>
+      </div>
+      <div class="bar-row">
+        <span class="label">防守</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:${dWidth}%;background:${barColor(ddiff,true)}"></div></div>
+        <span>${t.drtg.toFixed(1)}</span>
+      </div>
+      <div class="bar-row">
+        <span class="label">净效率</span>
+        <span style="font-weight:700;color:${t.nrtg>=0?'#22c55e':'#ef4444'}">${t.nrtg>=0?'+':''}${t.nrtg.toFixed(1)}</span>
+        <span style="margin-left:auto;color:#64748b">节奏 ${t.pace.toFixed(1)}</span>
+      </div>
+      <div class="tags">
+        ${tierTag(t.tier)}
+        ${quadrantTag(t.quadrant)}
+      </div>
+    </a>`;
+  });
+  grid.innerHTML = html;
+}
+
+function filter() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const tier = document.getElementById('tierFilter').value;
+  const quadrant = document.getElementById('quadrantFilter').value;
+
+  let filtered = TEAMS;
+  if (search) {
+    filtered = filtered.filter(t =>
+      t.name.toLowerCase().includes(search) || t.abbr.toLowerCase().includes(search)
+    );
+  }
+  if (tier !== 'all') {
+    filtered = filtered.filter(t => t.tier === tier);
+  }
+  if (quadrant !== 'all') {
+    filtered = filtered.filter(t => t.quadrant === quadrant);
+  }
+  renderGrid(filtered);
+}
+
+renderGrid(TEAMS);
+</script>
+</body>
+</html>

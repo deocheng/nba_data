@@ -1,0 +1,11 @@
+/* components/chart-container/chart-container.wxss */
+.chart-container {
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}

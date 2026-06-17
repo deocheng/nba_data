@@ -1,0 +1,129 @@
+/* pages/game-detail/game-detail.wxss */
+
+.page-container {
+  padding: var(--spacing-sm);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+}
+
+/* Scoreboard */
+.scoreboard {
+  text-align: center;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-lg);
+}
+
+.score-team {
+  width: 120rpx;
+  text-align: center;
+}
+
+.score-center {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.score-big {
+  font-size: var(--font-3xl);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.score-divider {
+  font-size: var(--font-xl);
+  color: var(--color-text-secondary);
+}
+
+.game-meta {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-sm);
+}
+
+/* Section Toggle */
+.section-toggle {
+  display: flex;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+  padding: 6rpx;
+  margin: var(--spacing-sm) 0;
+  border: 1rpx solid var(--color-border);
+}
+
+.section-btn {
+  flex: 1;
+  text-align: center;
+  padding: 14rpx 0;
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-md);
+}
+
+.section-btn.active {
+  background: var(--color-accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Stats */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8rpx 0;
+  border-bottom: 1rpx solid rgba(42, 42, 74, 0.3);
+}
+
+.stat-type {
+  font-size: var(--font-sm);
+  color: var(--color-text-secondary);
+}
+
+.stat-count {
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* PBP */
+.quarter-header {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--color-accent);
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1rpx solid var(--color-border);
+  margin-bottom: var(--spacing-xs);
+}
+
+.pbp-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 8rpx 0;
+  gap: var(--spacing-sm);
+}
+
+.pbp-time {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  width: 80rpx;
+  flex-shrink: 0;
+}
+
+.pbp-desc {
+  flex: 1;
+  font-size: var(--font-sm);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.pbp-score {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  width: 80rpx;
+  text-align: right;
+  flex-shrink: 0;
+}

@@ -1,0 +1,518 @@
+<!-- NBA Data Platform - SVG Visualization Specification -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Data Platform - SVG Visualization Specification</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/WorkSans-Regular.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/WorkSans-Bold.ttf') format('truetype'); font-weight: 700; }
+@font-face { font-family: 'Mono'; src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #1e3a8a;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --accent: #1e40af;
+  --accent-light: #3b82f6;
+  --accent-soft: #dbeafe;
+  --sidebar: #1e406f;
+  --orange: #d97706;
+  --border: #dbeafe;
+  --rule: #e2e8f0;
+  --shadow: rgba(30,58,138,0.06);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+.container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+h1 { font-size: 2rem; font-weight: 700; color: #0f2b6d; margin-bottom: 0.3rem; letter-spacing: -0.01em; }
+.subtitle { color: var(--text-secondary); font-size: 1rem; margin-bottom: 2rem; }
+h2 { font-size: 1.3rem; font-weight: 700; color: var(--accent); margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent-soft); }
+h3 { font-size: 1.05rem; font-weight: 700; margin: 2rem 0 0.8rem; color: #1e3a8a; }
+h4 { font-size: 0.9rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--text); }
+p { margin-bottom: 0.8rem; }
+strong { color: #1e3a8a; }
+code { font-family: 'Mono', monospace; font-size: 0.82em; background: #eef2ff; padding: 0.1em 0.4em; border-radius: 3px; color: var(--accent); }
+pre { background: #f1f5f9; border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; overflow-x: auto; margin: 1rem 0 1.5rem; font-size: 0.82rem; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.85rem; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 600; text-align: left; padding: 0.5rem 0.8rem; border-bottom: 2px solid var(--border); }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+tr:hover td { background: #f8fafc; }
+
+.badge { display: inline-block; padding: 0.15em 0.5em; border-radius: 3px; font-size: 0.75rem; font-weight: 600; }
+.badge-blue { background: rgba(30,64,175,0.12); color: var(--accent); }
+.badge-green { background: rgba(5,150,105,0.12); color: #059669; }
+.badge-orange { background: rgba(217,119,6,0.12); color: var(--orange); }
+.badge-red { background: rgba(220,38,38,0.12); color: #dc2626; }
+.badge-purple { background: rgba(124,58,237,0.12); color: #7c3aed; }
+
+.section-icon { display: inline-block; width: 28px; height: 28px; border-radius: 7px; text-align: center; line-height: 28px; font-size: 14px; margin-right: 8px; vertical-align: middle; }
+.icon-blue { background: var(--accent-soft); color: var(--accent); }
+.icon-green { background: #d1fae5; color: #059669; }
+.icon-orange { background: #fef3c7; color: #d97706; }
+.icon-purple { background: #ede9fe; color: #7c3aed; }
+.icon-red { background: #fee2e2; color: #dc2626; }
+
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1.5rem; margin: 1.5rem 0; box-shadow: 0 1px 3px var(--shadow); }
+.flow-row { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0.8rem 0; }
+.flow-item { padding: 0.4rem 0.8rem; border-radius: 6px; font-size: 0.82rem; font-weight: 600; }
+.flow-arrow { color: var(--text-muted); font-size: 1.2rem; }
+
+.toc { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1.2rem 1.5rem; margin: 1.5rem 0; }
+.toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+.toc a:hover { text-decoration: underline; }
+.toc ul { list-style: none; padding-left: 1.2rem; }
+.toc li { margin: 0.3rem 0; }
+
+@media (max-width: 640px) {
+  .container { padding: 1rem; }
+  h1 { font-size: 1.5rem; }
+  h2 { font-size: 1.15rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>NBA SVG 数据可视化规范</h1>
+<p class="subtitle">内联 SVG 图表 + 滚动触发动画 — 零外部依赖的轻量数据可视化方案</p>
+
+<div class="toc">
+<strong>目录</strong>
+<ul>
+  <li><a href="#overview">1. 方案概述</a></li>
+  <li><a href="#architecture">2. 技术架构</a></li>
+  <li><a href="#design-tokens">3. 设计令牌</a></li>
+  <li><a href="#sections">4. 页面区段规范</a></li>
+  <li><a href="#chart-specs">5. 图表技术规格</a></li>
+  <li><a href="#animation">6. 动画系统</a></li>
+  <li><a href="#data-schema">7. 数据模式</a></li>
+  <li><a href="#accessibility">8. 无障碍与响应式</a></li>
+</ul>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="overview">1. 方案概述</h2>
+
+<p><strong>设计哲学：</strong>以最简技术栈实现最大视觉表现力。所有图表均为内联 SVG，不引入任何图表库或框架依赖，通过原生 JavaScript + CSS 动画驱动滚动交互。</p>
+
+<div class="diagram-box">
+<div class="flow-row">
+  <span class="flow-item" style="background:#eef2ff;color:#1e40af;">JSON 数据</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-item" style="background:#eef2ff;color:#1e40af;">JavaScript 解析</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-item" style="background:#eef2ff;color:#1e40af;">内联 SVG 渲染</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-item" style="background:#eef2ff;color:#1e40af;">CSS 动画驱动</span>
+  <span class="flow-arrow">&rarr;</span>
+  <span class="flow-item" style="background:#eef2ff;color:#1e40af;">Intersection Observer 触发</span>
+</div>
+</div>
+
+<table>
+  <tr><th>属性</th><th>值</th></tr>
+  <tr><td>文件</td><td><code>nba_svg_viz.html</code></td></tr>
+  <tr><td>外部依赖</td><td>零（无框架、无库、无 CDN）</td></tr>
+  <tr><td>文件大小</td><td>~35KB（含内嵌数据）</td></tr>
+  <tr><td>图表引擎</td><td>原生 SVG + <code>createElementNS</code></td></tr>
+  <tr><td>动画引擎</td><td>CSS Transitions + <code>requestAnimationFrame</code></td></tr>
+  <tr><td>数据源</td><td><code>nba_viz_data_v2_compact.json</code>（提取后内嵌）</td></tr>
+  <tr><td>浏览器兼容</td><td>Chrome 80+ / Firefox 75+ / Safari 14+ / Edge 80+</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="architecture">2. 技术架构</h2>
+
+<h3>2.1 渲染管线</h3>
+
+<p>每个图表遵循相同的渲染管线：</p>
+
+<pre><code>数据排序 → 坐标映射 → SVG 元素创建 → 属性设置 → 挂载到 DOM → Observer 注册</code></pre>
+
+<p>核心工具函数：</p>
+
+<table>
+  <tr><th>函数</th><th>用途</th><th>示例</th></tr>
+  <tr><td><code>ns(tag)</code></td><td>创建 SVG 命名空间元素</td><td><code>ns('rect')</code> → <code>&lt;rect&gt;</code></td></tr>
+  <tr><td><code>setAttrs(el, attrs)</code></td><td>批量设置 SVG 属性</td><td><code>setAttrs(rect, {x:10, y:20, width:100})</code></td></tr>
+  <tr><td><code>textEl(x, y, txt)</code></td><td>创建 SVG 文本元素</td><td>自动设置 font-family</td></tr>
+  <tr><td><code>confColor(abbr)</code></td><td>根据球队缩写返回东西部色</td><td>东部 <code>#1e40af</code>，西部 <code>#dc2626</code></td></tr>
+</table>
+
+<h3>2.2 IIFE 隔离</h3>
+
+<p>每个图表渲染函数用 IIFE（立即执行函数表达式）封装，避免变量污染：</p>
+
+<pre><code>(function renderStandings() {
+  const svg = $('svg-standings');
+  // ... 所有逻辑和变量作用域隔离
+})();</code></pre>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="design-tokens">3. 设计令牌</h2>
+
+<h3>3.1 色彩系统</h3>
+
+<table>
+  <tr><th>令牌</th><th>值</th><th>用途</th><th>示例</th></tr>
+  <tr><td><code>--bg</code></td><td><code>#f8fafc</code></td><td>页面底色</td><td><span style="display:inline-block;width:20px;height:20px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--surface</code></td><td><code>#ffffff</code></td><td>卡片/容器表面</td><td><span style="display:inline-block;width:20px;height:20px;background:#ffffff;border:1px solid #e2e8f0;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--text</code></td><td><code>#0f2b6d</code></td><td>主文本（深蓝）</td><td><span style="display:inline-block;width:20px;height:20px;background:#0f2b6d;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--text-2</code></td><td><code>#475569</code></td><td>次文本</td><td><span style="display:inline-block;width:20px;height:20px;background:#475569;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--text-3</code></td><td><code>#94a3b8</code></td><td>弱文本/标签</td><td><span style="display:inline-block;width:20px;height:20px;background:#94a3b8;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--accent</code></td><td><code>#1e40af</code></td><td>主强调色（NBA 深蓝）</td><td><span style="display:inline-block;width:20px;height:20px;background:#1e40af;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--accent-2</code></td><td><code>#3b82f6</code></td><td>亮蓝辅助</td><td><span style="display:inline-block;width:20px;height:20px;background:#3b82f6;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--accent-soft</code></td><td><code>#dbeafe</code></td><td>淡蓝背景</td><td><span style="display:inline-block;width:20px;height:20px;background:#dbeafe;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--red</code></td><td><code>#dc2626</code></td><td>西部球队 / 下降指标</td><td><span style="display:inline-block;width:20px;height:20px;background:#dc2626;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--orange</code></td><td><code>#d97706</code></td><td>警告 / 中性指标</td><td><span style="display:inline-block;width:20px;height:20px;background:#d97706;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--green</code></td><td><code>#059669</code></td><td>正面指标 / Elite 象限</td><td><span style="display:inline-block;width:20px;height:20px;background:#059669;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--purple</code></td><td><code>#7c3aed</code></td><td>辅助数据 / 三分指标</td><td><span style="display:inline-block;width:20px;height:20px;background:#7c3aed;border-radius:3px;vertical-align:middle;"></span></td></tr>
+  <tr><td><code>--border</code></td><td><code>#e2e8f0</code></td><td>边框/分割线</td><td><span style="display:inline-block;width:20px;height:20px;background:#e2e8f0;border-radius:3px;vertical-align:middle;"></span></td></tr>
+</table>
+
+<h3>3.2 东西部语义色</h3>
+
+<p>战绩榜和散点图中使用会议（Conference）语义色：</p>
+
+<table>
+  <tr><th>会议</th><th>颜色</th><th>Hex</th><th>SVG 使用</th></tr>
+  <tr><td>东部 (East)</td><td><span style="display:inline-block;width:16px;height:16px;background:#1e40af;border-radius:3px;vertical-align:middle;"></span> 深蓝</td><td><code>#1e40af</code></td><td>条形图填充、散点图圆点</td></tr>
+  <tr><td>西部 (West)</td><td><span style="display:inline-block;width:16px;height:16px;background:#dc2626;border-radius:3px;vertical-align:middle;"></span> 红</td><td><code>#dc2626</code></td><td>条形图填充、散点图圆点</td></tr>
+</table>
+
+<h3>3.3 净效率语义色</h3>
+
+<table>
+  <tr><th>Net Rtg 范围</th><th>颜色</th><th>含义</th></tr>
+  <tr><td>&ge; +5.0</td><td><code>#059669</code> 绿色</td><td>争冠级别</td></tr>
+  <tr><td>0 ~ +5.0</td><td><code>#3b82f6</code> 蓝色</td><td>季后赛级别</td></tr>
+  <tr><td>&lt; 0</td><td><code>#dc2626</code> 红色</td><td>重建级别</td></tr>
+</table>
+
+<h3>3.4 排版</h3>
+
+<table>
+  <tr><th>场景</th><th>字号</th><th>字重</th><th>行高</th></tr>
+  <tr><td>Hero 标题</td><td><code>clamp(2.5rem, 6vw, 4rem)</code></td><td>800</td><td>1.1</td></tr>
+  <tr><td>区段标题 h2</td><td>1.75rem</td><td>700</td><td>—</td></tr>
+  <tr><td>KPI 数值</td><td>2.2rem</td><td>800</td><td>—</td></tr>
+  <tr><td>图表标题 h3</td><td>1.05rem</td><td>700</td><td>—</td></tr>
+  <tr><td>SVG 标签</td><td>10-13px</td><td>400-700</td><td>—</td></tr>
+  <tr><td>正文</td><td>15px / 0.9rem</td><td>400</td><td>1.6</td></tr>
+  <tr><td>弱文本</td><td>0.8-0.82rem</td><td>400-500</td><td>1.5</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="sections">4. 页面区段规范</h2>
+
+<h3><span class="section-icon icon-blue">N</span>4.1 固定导航栏</h3>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>定位</td><td><code>position: fixed; top: 0</code>，z-index 100</td></tr>
+  <tr><td>高度</td><td>56px</td></tr>
+  <tr><td>背景</td><td><code>rgba(255,255,255,0.85)</code> + <code>backdrop-filter: blur(12px)</code></td></tr>
+  <tr><td>品牌标识</td><td>28x28 圆角方块（<code>#1e40af</code> 底 + 白色 "N"）</td></tr>
+  <tr><td>导航链接</td><td>战绩 / 效率 / 趋势 / 球员，hover 时浅蓝底 + 深蓝字</td></tr>
+  <tr><td>交互</td><td><code>scrollIntoView({ behavior: 'smooth' })</code> 平滑锚点跳转</td></tr>
+</table>
+
+<h3><span class="section-icon icon-orange">&#9733;</span>4.2 Hero 区</h3>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>最小高度</td><td><code>100dvh</code>（动态视口高度）</td></tr>
+  <tr><td>布局</td><td>垂直居中 + 文本居中</td></tr>
+  <tr><td>背景</td><td>三层径向渐变（蓝/橙/紫，opacity 4-6%）</td></tr>
+  <tr><td>球场 SVG</td><td>600x320，opacity 6%，绝对定位底部居中</td></tr>
+  <tr><td>Badge</td><td>绿点脉冲动画 + 白底胶囊</td></tr>
+  <tr><td>标题动画</td><td><code>fadeUp 0.8s cubic-bezier(0.16,1,0.3,1)</code> 交错 0.1s</td></tr>
+  <tr><td>四项统计</td><td>30 球队 / 82 场 / 1,230 总比赛 / 1947 起始</td></tr>
+</table>
+
+<h3><span class="section-icon icon-green">&#9830;</span>4.3 KPI 卡片行</h3>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>布局</td><td>4 列网格，gap 20px</td></tr>
+  <tr><td>卡片</td><td>白底 + 1px 边框 + 16px 圆角 + 微阴影</td></tr>
+  <tr><td>顶部色带</td><td>3px 高，对应强调色</td></tr>
+  <tr><td>图标方块</td><td>40x40，10px 圆角，白字</td></tr>
+  <tr><td>数值</td><td>2.2rem / 字重 800，计数动画 1200ms</td></tr>
+  <tr><td>Hover</td><td><code>translateY(-2px)</code> + 加深阴影</td></tr>
+</table>
+
+<h4>四项 KPI</h4>
+<table>
+  <tr><th>指标</th><th>值</th><th>色带</th><th>图标色</th></tr>
+  <tr><td>联盟场均得分</td><td>115.6</td><td><code>#3b82f6</code></td><td>蓝</td></tr>
+  <tr><td>联盟三分命中率</td><td>36.0%</td><td><code>#7c3aed</code></td><td>紫</td></tr>
+  <tr><td>联盟 FG%</td><td>46.6%</td><td><code>#059669</code></td><td>绿</td></tr>
+  <tr><td>最强球队</td><td>OKC</td><td><code>#d97706</code></td><td>橙</td></tr>
+</table>
+
+<h3><span class="section-icon icon-blue">&#9646;</span>4.4 战绩榜</h3>
+
+<p>30 支球队按胜场数降序排列的横向条形图。</p>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>SVG viewBox</td><td><code>0 0 1100 660</code></td></tr>
+  <tr><td>条形高度</td><td>18px</td></tr>
+  <tr><td>条形间距</td><td>4px</td></tr>
+  <tr><td>左侧标签</td><td>球队缩写，右对齐，字重 600</td></tr>
+  <tr><td>条形填充</td><td>东部 <code>#1e40af</code>，西部 <code>#dc2626</code></td></tr>
+  <tr><td>条形内文字</td><td>白色 "64W" 格式（宽度 &gt; 30px 时显示）</td></tr>
+  <tr><td>右侧胜率</td><td>百分比格式，<code>#64748b</code></td></tr>
+  <tr><td>网格线</td><td>每 10 场一条，每 20 场标注数值</td></tr>
+  <tr><td>图例</td><td>东部蓝点 + 西部红点</td></tr>
+</table>
+
+<h3><span class="section-icon icon-purple">&#9678;</span>4.5 攻防效率象限</h3>
+
+<p>双图布局：左侧散点图 + 右侧净效率条形图。</p>
+
+<h4>散点图</h4>
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>SVG viewBox</td><td><code>0 0 560 480</code></td></tr>
+  <tr><td>X 轴</td><td>ORtg（进攻效率），范围 107-124，每 4 单位网格</td></tr>
+  <tr><td>Y 轴</td><td>DRtg（防守效率，反转 — 上低=优），范围 105-122</td></tr>
+  <tr><td>分割线</td><td>ORtg=115.6 / DRtg=115.6 虚线</td></tr>
+  <tr><td>圆点半径</td><td>5px，东西部色</td></tr>
+  <tr><td>标签</td><td>球队缩写，居中偏上</td></tr>
+  <tr><td>四象限标注</td><td>Elite(绿) / Off Heavy(橙) / Def Heavy(蓝) / Rebuild(灰)</td></tr>
+</table>
+
+<h4>净效率 Top 8</h4>
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>SVG viewBox</td><td><code>0 0 560 480</code></td></tr>
+  <tr><td>条形高度</td><td>36px，间距 14px</td></tr>
+  <tr><td>背景轨道</td><td><code>#f1f5f9</code>，6px 圆角</td></tr>
+  <tr><td>填充色</td><td>NetRtg &ge;+5 绿 / &ge;0 蓝 / &lt;0 红</td></tr>
+  <tr><td>条形内容</td><td>白色缩写 + 全名</td></tr>
+  <tr><td>右侧数值</td><td><code>+11.2</code> 格式，18px 字重 800</td></tr>
+</table>
+
+<h3><span class="section-icon icon-orange">&#8593;</span>4.6 联盟历史趋势</h3>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>SVG viewBox</td><td><code>0 0 1100 440</code></td></tr>
+  <tr><td>时间跨度</td><td>1997-98 至 2025-26（30 个赛季）</td></tr>
+  <tr><td>左 Y 轴</td><td>PPG（场均得分），范围 90-120，蓝色</td></tr>
+  <tr><td>右 Y 轴</td><td>3PA（三分出手），范围 10-45，红色</td></tr>
+  <tr><td>PPG 线</td><td>实线 2.5px + 面积填充（蓝色渐变 30% 透明）</td></tr>
+  <tr><td>3PA 线</td><td>虚线 <code>8,4</code> + 红色，2.5px</td></tr>
+  <tr><td>关键节点</td><td>Curry MVP(2015) / Moreyball Era(2018) / 3PT Peak(2023)</td></tr>
+  <tr><td>X 轴标签</td><td>隔季显示，<code>YY/YY</code> 格式</td></tr>
+</table>
+
+<h3><span class="section-icon icon-red">&#9733;</span>4.7 得分榜 Top 12</h3>
+
+<table>
+  <tr><th>属性</th><th>规格</th></tr>
+  <tr><td>SVG viewBox</td><td><code>0 0 1100 480</code></td></tr>
+  <tr><td>条形高度</td><td>30px，间距 8px</td></tr>
+  <tr><td>背景轨道</td><td><code>#f1f5f9</code>，4px 圆角</td></tr>
+  <tr><td>填充色</td><td>深蓝渐变（Top 3: <code>#1e40af</code> → Top 10-12: <code>#60a5fa</code>）</td></tr>
+  <tr><td>条形内容</td><td>排名数字 + 球员名（白色）</td></tr>
+  <tr><td>右侧数据</td><td>PPG 数值（18px 800） + 球队缩写 + AST/TRB</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="chart-specs">5. 图表技术规格</h2>
+
+<h3>5.1 SVG 命名空间</h3>
+
+<p>所有 SVG 元素必须通过 <code>document.createElementNS('http://www.w3.org/2000/svg', tag)</code> 创建，使用 <code>ns()</code> 工具函数封装。</p>
+
+<h3>5.2 viewBox 设计</h3>
+
+<table>
+  <tr><th>图表</th><th>viewBox</th><th>margin</th><th>chartW x chartH</th></tr>
+  <tr><td>战绩榜</td><td>0 0 1100 660</td><td>top:20 right:60 bottom:30 left:120</td><td>920 x 610</td></tr>
+  <tr><td>效率象限</td><td>0 0 560 480</td><td>top:40 right:30 bottom:50 left:60</td><td>470 x 390</td></tr>
+  <tr><td>净效率 Top 8</td><td>0 0 560 480</td><td>top:20 right:80 bottom:20 left:20</td><td>460 x 440</td></tr>
+  <tr><td>联盟趋势</td><td>0 0 1100 440</td><td>top:40 right:120 bottom:50 left:70</td><td>910 x 350</td></tr>
+  <tr><td>得分榜</td><td>0 0 1100 480</td><td>top:20 right:200 bottom:20 left:20</td><td>880 x 440</td></tr>
+</table>
+
+<h3>5.3 坐标映射函数</h3>
+
+<p>每个图表内部定义线性映射：</p>
+
+<pre><code>// 通用模式
+function mapX(value) {
+  return margin.left + ((value - dataMin) / (dataMax - dataMin)) * chartWidth;
+}
+function mapY(value) {
+  return margin.top + ((dataMax - value) / (dataMax - dataMin)) * chartHeight;
+}</code></pre>
+
+<h3>5.4 文本渲染</h3>
+
+<p>所有 SVG <code>&lt;text&gt;</code> 元素统一设置 <code>font-family: 'Brand, system-ui, sans-serif'</code>。中文内容使用系统字体回退，确保跨平台一致性。</p>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="animation">6. 动画系统</h2>
+
+<h3>6.1 Intersection Observer 配置</h3>
+
+<pre><code>const observer = new IntersectionObserver(callback, {
+  threshold: 0.15,
+  rootMargin: '0px 0px -40px 0px'
+});</code></pre>
+
+<p>元素 15% 可见时触发，底部留 40px 缓冲区避免"刚露头就动"。</p>
+
+<h3>6.2 动画类型</h3>
+
+<table>
+  <tr><th>类型</th><th>CSS 类</th><th>效果</th><th>参数</th></tr>
+  <tr><td>区段浮现</td><td><code>.reveal</code></td><td><code>opacity:0→1 + translateY(30→0)</code></td><td>0.7s <code>cubic-bezier(0.16,1,0.3,1)</code></td></tr>
+  <tr><td>条形拉伸</td><td><code>.reveal-bar</code></td><td><code>scaleX(0→1)</code></td><td>1s <code>cubic-bezier(0.16,1,0.3,1)</code>，交错 30ms</td></tr>
+  <tr><td>数字计数</td><td><code>.count-up</code></td><td>0→目标值缓动</td><td>1200ms easeOutCubic</td></tr>
+  <tr><td>Hero 入场</td><td><code>@keyframes fadeUp</code></td><td>opacity+translateY</td><td>0.8s，交错 0.1s</td></tr>
+  <tr><td>脉冲指示</td><td><code>@keyframes pulse-dot</code></td><td>opacity 1→0.3→1</td><td>2s infinite</td></tr>
+</table>
+
+<h3>6.3 计数动画实现</h3>
+
+<pre><code>function animateCount(el) {
+  const target = parseFloat(el.dataset.target);
+  const duration = 1200;
+  const start = performance.now();
+  function tick(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+    el.textContent = target % 1 === 0
+      ? Math.round(target * eased)
+      : (target * eased).toFixed(1);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}</code></pre>
+
+<h3>6.4 交错延迟</h3>
+
+<p>条形图使用 JavaScript 内联 <code>style.transitionDelay</code> 实现交错：</p>
+
+<pre><code>g.style.transitionDelay = (idx * 30) + 'ms';</code></pre>
+
+<p>30 支球队的条形图从上到下依次延迟 30ms，总动画时长 ≈ 870ms + 1s = ~1.9s。</p>
+
+<h3>6.5 GPU 加速</h3>
+
+<p>仅使用 GPU 友好属性进行动画：</p>
+<ul>
+  <li><code>transform</code>（translateY, scaleX）</li>
+  <li><code>opacity</code></li>
+  <li>不动画 <code>width</code>, <code>height</code>, <code>top</code>, <code>left</code>, <code>margin</code></li>
+</ul>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="data-schema">7. 数据模式</h2>
+
+<h3>7.1 内嵌数据结构</h3>
+
+<pre><code>{
+  "teams": [
+    {
+      "name": "OKC",           // 球队缩写（唯一键）
+      "full": "Oklahoma City Thunder",
+      "w": 64,                 // 胜场
+      "l": 18,                 // 负场
+      "pts": 119.0,            // 场均得分
+      "opp": 107.9,            // 场均失分
+      "ortg": 118.9,           // 进攻效率
+      "drtg": 107.7,           // 防守效率
+      "nrtg": 11.2,            // 净效率
+      "fgp": 48.4,             // 投篮命中率%
+      "x3pa": 37.9,            // 三分出手/场
+      "x3pp": 36.5,            // 三分命中率%
+      "ftp": 81.7,             // 罚球命中率%
+      "ast": 25.8,             // 助攻/场
+      "trb": 44.1,             // 篮板/场
+      "pace": 99.3,            // 节奏
+      "ts": 59.9,              // 真实命中率%
+      "efg": 56.1,             // 有效命中率%
+      "playoffs": true         // 是否进季后赛
+    }
+    // ... 30 teams
+  ],
+  "players": [
+    {
+      "name": "Luka Doncic",
+      "pts": 33.5,             // 场均得分
+      "team": "LAL",           // 球队缩写
+      "ast": 8.3,              // 助攻
+      "trb": 8.1               // 篮板
+    }
+    // ... 12 players
+  ]
+}</code></pre>
+
+<h3>7.2 东西部映射</h3>
+
+<pre><code>const EAST = ['BOS','BRK','NYK','PHI','TOR','CHI','CLE','DET','IND','MIL','ATL','CHO','MIA','ORL','WAS'];
+const WEST = ['OKC','SAS','HOU','MEM','LAL','DEN','DAL','LAC','MIN','GSW','SAC','PHX','POR','UTA','NOP'];</code></pre>
+
+<h3>7.3 数据去重</h3>
+
+<p>内嵌数据中球队可能因提取逻辑出现重复，加载时自动去重：</p>
+
+<pre><code>const seen = new Set();
+DATA.teams = DATA.teams.filter(t => {
+  const k = t.name;
+  if (seen.has(k)) return false;
+  seen.add(k); return true;
+});</code></pre>
+
+<!-- ═══════════════════════════════════════════ -->
+<h2 id="accessibility">8. 无障碍与响应式</h2>
+
+<h3>8.1 运动偏好</h3>
+
+<pre><code>@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-bar {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .hero h1, .hero-sub, .hero-stats {
+    animation: none;
+  }
+}</code></pre>
+
+<p>用户开启"减少动画"系统设置时，所有过渡和动画直接取消，元素以最终状态显示。</p>
+
+<h3>8.2 响应式断点</h3>
+
+<table>
+  <tr><th>断点</th><th>调整</th></tr>
+  <tr><td><code>&le; 768px</code></td><td>KPI 网格 2 列 / 双栏变单栏 / 区段 padding 缩小 / 导航链接字号缩小</td></tr>
+  <tr><td><code>&gt; 768px</code></td><td>KPI 网格 4 列 / 双栏并排 / 标准间距</td></tr>
+</table>
+
+<h3>8.3 视口高度</h3>
+
+<p>Hero 区使用 <code>min-h-[100dvh]</code>（动态视口高度），避免移动端地址栏收起/展开时产生高度跳动。</p>
+
+<hr style="margin: 3rem 0 1.5rem; border: none; border-top: 1px solid var(--rule);">
+
+<p style="text-align:center; color: var(--text-muted); font-size: 0.82rem;">
+  NBA Data Platform &middot; SVG Visualization Specification &middot; 2026-06-17
+</p>
+
+</div>
+</body>
+</html>

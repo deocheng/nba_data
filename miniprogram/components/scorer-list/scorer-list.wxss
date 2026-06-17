@@ -1,0 +1,82 @@
+/* components/scorer-list/scorer-list.wxss */
+.scorer-list {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm);
+  border: 1rpx solid var(--color-border);
+}
+
+.scorer-row {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid rgba(42, 42, 74, 0.3);
+}
+
+.scorer-row:last-child {
+  border-bottom: none;
+}
+
+.scorer-row:active {
+  background: var(--color-bg-hover);
+  border-radius: var(--radius-sm);
+}
+
+.scorer-row.gold { background: rgba(255, 215, 0, 0.05); }
+.scorer-row.silver { background: rgba(192, 192, 192, 0.05); }
+.scorer-row.bronze { background: rgba(205, 127, 50, 0.05); }
+
+.rank-badge {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-xs);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  background: var(--color-bg-primary);
+  flex-shrink: 0;
+  margin-right: var(--spacing-sm);
+}
+
+.rank-badge.gold { background: rgba(255, 215, 0, 0.2); color: #ffd700; }
+.rank-badge.silver { background: rgba(192, 192, 192, 0.2); color: #c0c0c0; }
+.rank-badge.bronze { background: rgba(205, 127, 50, 0.2); color: #cd7f32; }
+
+.scorer-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.scorer-name {
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.scorer-team {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  margin-top: 2rpx;
+}
+
+.scorer-stat {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.scorer-ppg {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.scorer-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}

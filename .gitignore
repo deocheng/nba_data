@@ -51,3 +51,30 @@ cookies.json
 ultimate_cookies.json
 
 # PMA/LDB files
+*.pma
+*.ldb
+
+# Build
+dist/
+build/
+static/dist/
+
+# CodeBuddy - local settings only (settings.json & context.md are tracked)
+.codebuddy/settings.local.json
+
+# WorkBuddy workspace data (personal, not for sharing)
+.workbuddy/
+
+# Large data exports (7.5GB+ CSV exports, 1.2GB+ 7z archives)
+CSV/export/
+CSV/nba_export_*.7z
+exports/
+
+# Large PBP CSV files (>100MB each)
+CSV/NBA_PBP_*.csv
+
+# Jupyter notebooks (data analysis artifacts)
+CSV/*.ipynb
+
+# Windows reserved device name (accidental redirect output)
+nul

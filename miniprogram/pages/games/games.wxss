@@ -1,0 +1,95 @@
+/* pages/games/games.wxss */
+
+.page-container {
+  padding: var(--spacing-sm);
+  padding-bottom: calc(var(--spacing-xl) + env(safe-area-inset-bottom));
+}
+
+.season-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.picker-label {
+  font-size: var(--font-md);
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.picker-value {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: var(--font-md);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.picker-arrow {
+  font-size: var(--font-sm);
+}
+
+.games-list {
+  margin-top: var(--spacing-sm);
+}
+
+.game-item {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-sm);
+  border: 1rpx solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.game-item:active {
+  background: var(--color-bg-hover);
+}
+
+.game-date {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  width: 100rpx;
+}
+
+.game-matchup {
+  flex: 1;
+  padding: 0 var(--spacing-sm);
+}
+
+.team-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4rpx 0;
+}
+
+.team-abbr {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--team-color, var(--color-text-primary));
+}
+
+.team-score {
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.team-score.winner {
+  color: var(--color-text-primary);
+}
+
+.game-status {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  text-align: right;
+  width: 80rpx;
+}
+
+.loading-wrapper {
+  padding: var(--spacing-md);
+}

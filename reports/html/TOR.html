@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toronto Raptors 2025-26 赛季报告</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#f5f5f5; color:#1a1a2e; line-height:1.6; }
+.header { background: linear-gradient(135deg, #ce1141, #000000); color:#fff; padding:48px 32px 36px; text-align:center; }
+.header h1 { font-size:42px; font-weight:800; letter-spacing:-1px; }
+.header .record { font-size:28px; margin-top:8px; font-weight:300; }
+.header .sub { margin-top:8px; opacity:0.85; font-size:16px; }
+.container { max-width:1100px; margin:0 auto; padding:32px 20px; }
+.section { background:#fff; border-radius:12px; padding:28px; margin-bottom:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.section h2 { font-size:22px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid #ce1141; color:#ce1141; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:16px; margin-bottom:20px; }
+.kpi { background:#f8fafc; border-radius:10px; padding:20px 16px; text-align:center; border:1px solid #e2e8f0; }
+.kpi .value { font-size:28px; font-weight:700; color:#ce1141; }
+.kpi .label { font-size:13px; color:#64748b; margin-top:4px; }
+.metrics { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+@media (max-width:768px) { .metrics { grid-template-columns: 1fr; } }
+.metric-group h3 { font-size:16px; margin-bottom:12px; }
+.metric-group ul { list-style:none; }
+.metric-group li { padding:8px 12px; margin:4px 0; border-radius:8px; font-size:14px; display:flex; justify-content:space-between; }
+.metric-group li.good { background:#f0fdf4; border-left:3px solid #16a34a; }
+.metric-group li.bad { background:#fef2f2; border-left:3px solid #dc2626; }
+.metric-group .metric-name { font-weight:500; }
+.metric-group .metric-val { font-weight:600; }
+.players-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
+.player-card { background:#f8fafc; border-radius:12px; padding:20px; border:1px solid #e2e8f0; }
+.player-card .pname { font-size:18px; font-weight:700; color:#ce1141; }
+.player-card .pmeta { font-size:13px; color:#64748b; margin-bottom:12px; }
+.player-card .stats-row { display:flex; gap:8px; flex-wrap:wrap; }
+.player-card .stat-chip { background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 10px; font-size:13px; font-weight:500; }
+.player-card .stat-chip strong { color:#ce1141; }
+.player-table { width:100%; border-collapse:collapse; font-size:13px; }
+.player-table th { background:#f1f5f9; padding:10px 8px; text-align:left; font-weight:600; color:#475569; border-bottom:2px solid #e2e8f0; white-space:nowrap; }
+.player-table td { padding:8px; border-bottom:1px solid #e2e8f0; }
+.player-table tr:hover { background:#f8fafc; }
+.summary { font-size:15px; line-height:1.8; }
+.summary .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; margin:0 4px; }
+.tag-green { background:#dcfce7; color:#16a34a; }
+.tag-red { background:#fee2e2; color:#dc2626; }
+.tag-blue { background:#dbeafe; color:#2563eb; }
+.footer { text-align:center; padding:24px; color:#94a3b8; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Toronto Raptors</h1>
+  <div class="record">46胜 - 36负 · 胜率 0.561</div>
+  <div class="sub">
+    NO.11 战绩 · 净效率 +2.9 (NO.11) · 
+    季后赛强队 · 攻守兼备 · 节奏 NO.20
+  </div>
+</div>
+
+<div class="container">
+<!-- KPI -->
+<div class="section">
+  <h2>📊 关键数据</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="value">115.9</div><div class="label">进攻效率 (NO.15)</div></div>
+    <div class="kpi"><div class="value">113.0</div><div class="label">防守效率 (NO.5)</div></div>
+    <div class="kpi"><div class="value">+2.9</div><div class="label">净效率 (NO.11)</div></div>
+    <div class="kpi"><div class="value">98.4</div><div class="label">节奏 (NO.20)</div></div>
+    <div class="kpi"><div class="value">56.1%</div><div class="label">胜率</div></div>
+    <div class="kpi"><div class="value">+2.8</div><div class="label">场均净胜分</div></div>
+  </div>
+</div>
+
+<!-- Offense -->
+<div class="section">
+  <h2>🏀 进攻分析 — 联盟排名 NO.15</h2>
+  <div class="metrics">
+    <div class="metric-group">
+      <h3>✅ 进攻优势</h3>
+      <ul><li class="good"><span class="metric-name">进攻效率</span><span class="metric-val">115.9 (联盟 115.8, +0.1)</span></li><li class="good"><span class="metric-name">失误率</span><span class="metric-val">12.2% (联盟 12.7, -0.5)</span></li></ul>
+    </div>
+    <div class="metric-group">
+      <h3>⚠️ 进攻短板</h3>
+      <ul><li class="bad"><span class="metric-name">真实命中率</span><span class="metric-val">58.1% (联盟 58.1, -0.0)</span></li><li class="bad"><span class="metric-name">有效命中率</span><span class="metric-val">54.6% (联盟 54.6, +0.0)</span></li><li class="bad"><span class="metric-name">三分出手占比</span><span class="metric-val">36.3% (联盟 41.5, -5.2)</span></li><li class="bad"><span class="metric-name">进攻篮板率</span><span class="metric-val">25.5% (联盟 26.0, -0.5)</span></li><li class="bad"><span class="metric-name">节奏</span><span class="metric-val">98.4 (联盟 99.4, -1.0)</span></li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Defense -->
+<div class="section">
+  <h2>🛡️ 防守分析 — 联盟排名 NO.5</h2>
+  <div class="metrics">
+    <div class="metric-group">
+      <h3>✅ 防守优势</h3>
+      <ul><li class="good"><span class="metric-name">防守效率</span><span class="metric-val">113.0 (联盟 115.7, -2.7)</span></li><li class="good"><span class="metric-name">对手有效命中率</span><span class="metric-val">54.0% (联盟 54.6, -0.6)</span></li><li class="good"><span class="metric-name">对手失误率</span><span class="metric-val">14.3% (联盟 12.7, +1.6)</span></li></ul>
+    </div>
+    <div class="metric-group">
+      <h3>⚠️ 防守短板</h3>
+      <ul><li class="bad"><span class="metric-name">防守篮板率</span><span class="metric-val">74.0% (联盟 74.0, +0.0)</span></li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Core Players -->
+<div class="section">
+  <h2>⭐ 核心球员</h2>
+  <div class="players-grid">
+    <div class="player-card">
+      <div class="pname">Scottie Barnes</div>
+      <div class="pmeta">PF · 24岁 · 80场 · 33.5分钟 · 主力得分手</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>18.1</strong> 分</div>
+        <div class="stat-chip"><strong>7.5</strong> 板</div>
+        <div class="stat-chip"><strong>5.9</strong> 助</div>
+        <div class="stat-chip"><strong>1.4</strong> 断</div>
+        <div class="stat-chip"><strong>1.5</strong> 帽</div>
+        <div class="stat-chip">FG <strong>50.7%</strong></div>
+        <div class="stat-chip">3P <strong>30.4%</strong></div>
+        <div class="stat-chip">TS <strong>57.7%</strong></div>
+        <div class="stat-chip">PER <strong>19.2</strong></div>
+        <div class="stat-chip">BPM <strong>+4.2</strong></div>
+        <div class="stat-chip">VORP <strong>4.2</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 23.4 · WS 7.8 · OBPM +1.9 · DBPM +2.3
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Immanuel Quickley</div>
+      <div class="pmeta">PG · 26岁 · 70场 · 31.9分钟 · 稳定输出点</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>16.4</strong> 分</div>
+        <div class="stat-chip"><strong>4.0</strong> 板</div>
+        <div class="stat-chip"><strong>5.9</strong> 助</div>
+        <div class="stat-chip"><strong>1.3</strong> 断</div>
+        <div class="stat-chip"><strong>0.1</strong> 帽</div>
+        <div class="stat-chip">FG <strong>44.3%</strong></div>
+        <div class="stat-chip">3P <strong>37.4%</strong></div>
+        <div class="stat-chip">TS <strong>57.7%</strong></div>
+        <div class="stat-chip">PER <strong>16.6</strong></div>
+        <div class="stat-chip">BPM <strong>+2.4</strong></div>
+        <div class="stat-chip">VORP <strong>2.5</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 21.1 · WS 6.5 · OBPM +1.9 · DBPM +0.6
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Sandro Mamukelashvili</div>
+      <div class="pmeta">C · 26岁 · 80场 · 21.9分钟 · 稳定输出点</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>11.2</strong> 分</div>
+        <div class="stat-chip"><strong>4.9</strong> 板</div>
+        <div class="stat-chip"><strong>1.9</strong> 助</div>
+        <div class="stat-chip"><strong>0.8</strong> 断</div>
+        <div class="stat-chip"><strong>0.5</strong> 帽</div>
+        <div class="stat-chip">FG <strong>52.3%</strong></div>
+        <div class="stat-chip">3P <strong>38.9%</strong></div>
+        <div class="stat-chip">TS <strong>63.7%</strong></div>
+        <div class="stat-chip">PER <strong>18.1</strong></div>
+        <div class="stat-chip">BPM <strong>+2.8</strong></div>
+        <div class="stat-chip">VORP <strong>2.1</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 18.8 · WS 6.2 · OBPM +2.1 · DBPM +0.7
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Brandon Ingram</div>
+      <div class="pmeta">SF · 28岁 · 77场 · 33.8分钟 · 主力得分手</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>21.5</strong> 分</div>
+        <div class="stat-chip"><strong>5.6</strong> 板</div>
+        <div class="stat-chip"><strong>3.7</strong> 助</div>
+        <div class="stat-chip"><strong>0.8</strong> 断</div>
+        <div class="stat-chip"><strong>0.7</strong> 帽</div>
+        <div class="stat-chip">FG <strong>47.7%</strong></div>
+        <div class="stat-chip">3P <strong>38.2%</strong></div>
+        <div class="stat-chip">TS <strong>57.3%</strong></div>
+        <div class="stat-chip">PER <strong>16.3</strong></div>
+        <div class="stat-chip">BPM <strong>+0.5</strong></div>
+        <div class="stat-chip">VORP <strong>1.7</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 26.9 · WS 4.6 · OBPM +1.0 · DBPM -0.5
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">RJ Barrett</div>
+      <div class="pmeta">SF · 25岁 · 57场 · 30.3分钟 · 主力得分手</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>19.3</strong> 分</div>
+        <div class="stat-chip"><strong>5.3</strong> 板</div>
+        <div class="stat-chip"><strong>3.3</strong> 助</div>
+        <div class="stat-chip"><strong>0.7</strong> 断</div>
+        <div class="stat-chip"><strong>0.3</strong> 帽</div>
+        <div class="stat-chip">FG <strong>49.1%</strong></div>
+        <div class="stat-chip">3P <strong>33.9%</strong></div>
+        <div class="stat-chip">TS <strong>58.5%</strong></div>
+        <div class="stat-chip">PER <strong>17.0</strong></div>
+        <div class="stat-chip">BPM <strong>+0.2</strong></div>
+        <div class="stat-chip">VORP <strong>1.0</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 25.8 · WS 4.0 · OBPM +1.0 · DBPM -0.7
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Roster -->
+<div class="section">
+  <h2>📋 完整阵容</h2>
+  <table class="player-table">
+    <thead><tr>
+      <th>球员</th><th>位置</th><th>场次</th><th>首发</th><th>分钟</th>
+      <th>得分</th><th>篮板</th><th>助攻</th><th>抢断</th><th>盖帽</th>
+      <th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th>
+      <th>USG%</th><th>BPM</th><th>VORP</th><th>WS</th>
+    </tr></thead>
+    <tbody><tr>
+      <td><strong>Scottie Barnes</strong></td><td>PF</td><td>80</td><td>80</td><td>33.5</td>
+      <td>18.1</td><td>7.5</td><td>5.9</td><td>1.4</td><td>1.5</td>
+      <td>50.7%</td><td>30.4%</td><td>81.5%</td><td>57.7%</td>
+      <td>23.4%</td><td>+4.2</td><td>4.2</td><td>7.8</td>
+    </tr><tr>
+      <td><strong>Brandon Ingram</strong></td><td>SF</td><td>77</td><td>77</td><td>33.8</td>
+      <td>21.5</td><td>5.6</td><td>3.7</td><td>0.8</td><td>0.7</td>
+      <td>47.7%</td><td>38.2%</td><td>82.0%</td><td>57.3%</td>
+      <td>26.9%</td><td>+0.5</td><td>1.7</td><td>4.6</td>
+    </tr><tr>
+      <td><strong>Immanuel Quickley</strong></td><td>PG</td><td>70</td><td>70</td><td>31.9</td>
+      <td>16.4</td><td>4.0</td><td>5.9</td><td>1.3</td><td>0.1</td>
+      <td>44.3%</td><td>37.4%</td><td>82.1%</td><td>57.7%</td>
+      <td>21.1%</td><td>+2.4</td><td>2.5</td><td>6.5</td>
+    </tr><tr>
+      <td><strong>RJ Barrett</strong></td><td>SF</td><td>57</td><td>57</td><td>30.3</td>
+      <td>19.3</td><td>5.3</td><td>3.3</td><td>0.7</td><td>0.3</td>
+      <td>49.1%</td><td>33.9%</td><td>71.7%</td><td>58.5%</td>
+      <td>25.8%</td><td>+0.2</td><td>1.0</td><td>4.0</td>
+    </tr><tr>
+      <td><strong>Jakob Poeltl</strong></td><td>C</td><td>46</td><td>44</td><td>25.0</td>
+      <td>10.7</td><td>7.0</td><td>2.0</td><td>0.9</td><td>0.7</td>
+      <td>70.0%</td><td>0.0%</td><td>60.2%</td><td>69.8%</td>
+      <td>15.3%</td><td>+1.6</td><td>1.0</td><td>4.3</td>
+    </tr><tr>
+      <td><strong>Collin Murray-Boyles</strong></td><td>PF</td><td>57</td><td>22</td><td>21.9</td>
+      <td>8.5</td><td>5.0</td><td>1.9</td><td>0.9</td><td>0.9</td>
+      <td>57.9%</td><td>34.0%</td><td>65.7%</td><td>62.1%</td>
+      <td>15.5%</td><td>+1.0</td><td>1.0</td><td>4.0</td>
+    </tr><tr>
+      <td><strong>Ja'Kobe Walter</strong></td><td>SG</td><td>72</td><td>19</td><td>20.5</td>
+      <td>7.5</td><td>2.6</td><td>1.2</td><td>1.0</td><td>0.2</td>
+      <td>44.6%</td><td>40.9%</td><td>78.9%</td><td>61.0%</td>
+      <td>14.0%</td><td>-0.3</td><td>0.6</td><td>3.7</td>
+    </tr><tr>
+      <td><strong>Sandro Mamukelashvili</strong></td><td>C</td><td>80</td><td>13</td><td>21.9</td>
+      <td>11.2</td><td>4.9</td><td>1.9</td><td>0.8</td><td>0.5</td>
+      <td>52.3%</td><td>38.9%</td><td>74.7%</td><td>63.7%</td>
+      <td>18.8%</td><td>+2.8</td><td>2.1</td><td>6.2</td>
+    </tr><tr>
+      <td><strong>Jamal Shead</strong></td><td>PG</td><td>82</td><td>12</td><td>22.6</td>
+      <td>6.6</td><td>1.7</td><td>5.4</td><td>0.9</td><td>0.2</td>
+      <td>36.7%</td><td>32.1%</td><td>78.4%</td><td>49.1%</td>
+      <td>15.5%</td><td>-2.3</td><td>-0.1</td><td>2.7</td>
+    </tr><tr>
+      <td><strong>Jamison Battle</strong></td><td>SF</td><td>61</td><td>2</td><td>8.5</td>
+      <td>3.1</td><td>1.5</td><td>0.4</td><td>0.1</td><td>0.0</td>
+      <td>51.0%</td><td>41.2%</td><td>64.3%</td><td>63.5%</td>
+      <td>14.1%</td><td>-2.6</td><td>-0.1</td><td>0.9</td>
+    </tr><tr>
+      <td><strong>Gradey Dick</strong></td><td>SG</td><td>76</td><td>1</td><td>14.0</td>
+      <td>6.0</td><td>1.9</td><td>0.7</td><td>0.6</td><td>0.1</td>
+      <td>41.9%</td><td>30.1%</td><td>87.5%</td><td>53.8%</td>
+      <td>18.7%</td><td>-3.6</td><td>-0.4</td><td>1.4</td>
+    </tr><tr>
+      <td><strong>A.J. Lawson</strong></td><td>SG</td><td>24</td><td>0</td><td>9.4</td>
+      <td>4.2</td><td>1.8</td><td>0.3</td><td>0.5</td><td>0.2</td>
+      <td>43.6%</td><td>42.2%</td><td>77.8%</td><td>58.8%</td>
+      <td>17.5%</td><td>-1.0</td><td>0.1</td><td>0.6</td>
+    </tr><tr>
+      <td><strong>Alijah Martin</strong></td><td>SG</td><td>23</td><td>0</td><td>6.3</td>
+      <td>2.2</td><td>0.9</td><td>0.5</td><td>0.3</td><td>0.2</td>
+      <td>32.0%</td><td>19.0%</td><td>78.9%</td><td>43.7%</td>
+      <td>19.5%</td><td>-4.3</td><td>-0.1</td><td>0.0</td>
+    </tr><tr>
+      <td><strong>Jonathan Mogbo</strong></td><td>PF</td><td>40</td><td>0</td><td>6.2</td>
+      <td>1.5</td><td>1.7</td><td>0.6</td><td>0.3</td><td>0.2</td>
+      <td>59.1%</td><td>0.0%</td><td>64.3%</td><td>60.8%</td>
+      <td>11.1%</td><td>-0.7</td><td>0.1</td><td>0.6</td>
+    </tr><tr>
+      <td><strong>Garrett Temple</strong></td><td>SG</td><td>22</td><td>0</td><td>3.3</td>
+      <td>0.8</td><td>0.4</td><td>0.4</td><td>0.2</td><td>0.1</td>
+      <td>26.7%</td><td>25.0%</td><td>66.7%</td><td>44.8%</td>
+      <td>15.3%</td><td>-4.9</td><td>-0.1</td><td>0.0</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<div class="footer">
+  数据来源: NBA 2025-26 赛季 · Basketball-Reference / NBA API · 
+  生成于 AutoPick NBA Data Platform · 报告含15名球员
+</div>
+</body>
+</html>

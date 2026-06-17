@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA 球队效率矩阵 · 进攻-防守象限图</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 24px 32px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 {
+    font-size: 22px; font-weight: 700; letter-spacing: -0.3px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  header h1 img { height: 28px; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .chart-wrap {
+    flex: 1; position: relative; margin: 16px 32px 24px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; min-height: 600px;
+  }
+  #chart { width: 100%; height: 100%; position: absolute; top:0; left:0; }
+  .legend-row {
+    display: flex; gap: 20px; padding: 0 32px 20px; flex-wrap: wrap;
+    justify-content: center;
+  }
+  .quad-legend { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .quad-dot { width: 10px; height: 10px; border-radius: 2px; }
+  .toggle-group {
+    display: flex; gap: 4px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2px; font-size: 12px;
+  }
+  .toggle-btn {
+    padding: 5px 10px; border-radius: 4px; cursor: pointer; color: var(--muted);
+    background: transparent; border: none; transition: all 0.15s;
+  }
+  .toggle-btn.active { background: var(--accent); color: #fff; }
+  .toggle-btn:hover:not(.active) { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>
+      <img src="NBAlogo/nba.svg" alt="NBA" onerror="this.style.display='none'">
+      球队效率矩阵
+    </h1>
+    <div class="meta">2025-26 赛季 · 进攻效率 vs 防守效率 · 拖拽/滚轮缩放 · 悬停查看详情</div>
+  </div>
+  <div class="toggle-group" id="sizeToggle">
+    <button class="toggle-btn active" data-size="n_rtg">净效率</button>
+    <button class="toggle-btn" data-size="win_pct">胜率</button>
+    <button class="toggle-btn" data-size="srs">SRS</button>
+  </div>
+</header>
+
+<div class="chart-wrap"><div id="chart"></div></div>
+
+<div class="legend-row">
+  <div class="quad-legend"><div class="quad-dot" style="background:#238636"></div> 争冠组 (高效进攻+铁血防守)</div>
+  <div class="quad-legend"><div class="quad-dot" style="background:#f0883e"></div> 进攻大队 (火力强/防守弱)</div>
+  <div class="quad-legend"><div class="quad-dot" style="background:#58a6ff"></div> 防守堡垒 (低失分/进攻乏力)</div>
+  <div class="quad-legend"><div class="quad-dot" style="background:#8b949e"></div> 重建中 (攻防两端待提升)</div>
+</div>
+
+<script>
+// ── 数据 ──
+const rawData = [{"team":"Boston Celtics","abbreviation":"BOS","w":56,"l":26,"win_pct":0.683,"o_rtg":120.8,"d_rtg":112.7,"n_rtg":8.1,"pace":94.8,"ts_pct":0.583,"srs":7.4},{"team":"Denver Nuggets","abbreviation":"DEN","w":54,"l":28,"win_pct":0.659,"o_rtg":122.6,"d_rtg":117.4,"n_rtg":5.2,"pace":98.4,"ts_pct":0.616,"srs":5.0},{"team":"Los Angeles Lakers","abbreviation":"LAL","w":53,"l":29,"win_pct":0.646,"o_rtg":118.2,"d_rtg":116.4,"n_rtg":1.8,"pace":98.3,"ts_pct":0.609,"srs":1.7},{"team":"New York Knicks","abbreviation":"NYK","w":53,"l":29,"win_pct":0.646,"o_rtg":119.8,"d_rtg":113.3,"n_rtg":6.5,"pace":96.8,"ts_pct":0.590,"srs":6.1},{"team":"Cleveland Cavaliers","abbreviation":"CLE","w":52,"l":30,"win_pct":0.634,"o_rtg":119.2,"d_rtg":115.1,"n_rtg":4.1,"pace":99.9,"ts_pct":0.595,"srs":3.8},{"team":"Houston Rockets","abbreviation":"HOU","w":52,"l":30,"win_pct":0.634,"o_rtg":118.6,"d_rtg":113.2,"n_rtg":5.4,"pace":96.1,"ts_pct":0.576,"srs":4.9},{"team":"Minnesota Timberwolves","abbreviation":"MIN","w":49,"l":33,"win_pct":0.598,"o_rtg":116.8,"d_rtg":113.5,"n_rtg":3.3,"pace":100.5,"ts_pct":0.592,"srs":3.1},{"team":"Atlanta Hawks","abbreviation":"ATL","w":46,"l":36,"win_pct":0.561,"o_rtg":116.1,"d_rtg":113.7,"n_rtg":2.4,"pace":101.7,"ts_pct":0.584,"srs":2.4},{"team":"Toronto Raptors","abbreviation":"TOR","w":46,"l":36,"win_pct":0.561,"o_rtg":115.9,"d_rtg":113.0,"n_rtg":2.9,"pace":98.4,"ts_pct":0.581,"srs":2.8},{"team":"Orlando Magic","abbreviation":"ORL","w":45,"l":37,"win_pct":0.549,"o_rtg":114.9,"d_rtg":114.3,"n_rtg":0.6,"pace":100.0,"ts_pct":0.576,"srs":0.8},{"team":"Philadelphia 76ers","abbreviation":"PHI","w":45,"l":37,"win_pct":0.549,"o_rtg":115.4,"d_rtg":115.5,"n_rtg":-0.1,"pace":99.4,"ts_pct":0.572,"srs":-0.3},{"team":"Phoenix Suns","abbreviation":"PHO","w":45,"l":37,"win_pct":0.549,"o_rtg":115.4,"d_rtg":113.9,"n_rtg":1.5,"pace":97.2,"ts_pct":0.568,"srs":1.8},{"team":"Charlotte Hornets","abbreviation":"CHO","w":44,"l":38,"win_pct":0.537,"o_rtg":119.4,"d_rtg":114.4,"n_rtg":5.0,"pace":96.8,"ts_pct":0.589,"srs":4.5},{"team":"Miami Heat","abbreviation":"MIA","w":43,"l":39,"win_pct":0.524,"o_rtg":116.7,"d_rtg":114.5,"n_rtg":2.2,"pace":103.4,"ts_pct":0.580,"srs":2.4},{"team":"Los Angeles Clippers","abbreviation":"LAC","w":42,"l":40,"win_pct":0.512,"o_rtg":117.3,"d_rtg":116.1,"n_rtg":1.2,"pace":96.5,"ts_pct":0.602,"srs":1.0},{"team":"Portland Trail Blazers","abbreviation":"POR","w":42,"l":40,"win_pct":0.512,"o_rtg":114.4,"d_rtg":114.7,"n_rtg":-0.3,"pace":100.5,"ts_pct":0.570,"srs":-0.3},{"team":"Golden State Warriors","abbreviation":"GSW","w":37,"l":45,"win_pct":0.451,"o_rtg":115.0,"d_rtg":115.6,"n_rtg":-0.6,"pace":99.0,"ts_pct":0.584,"srs":-0.3},{"team":"Milwaukee Bucks","abbreviation":"MIL","w":32,"l":50,"win_pct":0.390,"o_rtg":112.9,"d_rtg":119.3,"n_rtg":-6.4,"pace":97.6,"ts_pct":0.589,"srs":-6.1},{"team":"Chicago Bulls","abbreviation":"CHI","w":31,"l":51,"win_pct":0.378,"o_rtg":113.0,"d_rtg":118.1,"n_rtg":-5.1,"pace":102.5,"ts_pct":0.580,"srs":-5.1},{"team":"Dallas Mavericks","abbreviation":"DAL","w":26,"l":56,"win_pct":0.317,"o_rtg":111.2,"d_rtg":116.5,"n_rtg":-5.3,"pace":101.7,"ts_pct":0.564,"srs":-5.3},{"team":"New Orleans Pelicans","abbreviation":"NOP","w":26,"l":56,"win_pct":0.317,"o_rtg":114.4,"d_rtg":118.9,"n_rtg":-4.5,"pace":100.3,"ts_pct":0.568,"srs":-4.3},{"team":"Memphis Grizzlies","abbreviation":"MEM","w":25,"l":57,"win_pct":0.305,"o_rtg":112.9,"d_rtg":118.8,"n_rtg":-5.9,"pace":101.3,"ts_pct":0.570,"srs":-5.8},{"team":"Sacramento Kings","abbreviation":"SAC","w":22,"l":60,"win_pct":0.268,"o_rtg":111.4,"d_rtg":121.5,"n_rtg":-10.1,"pace":99.2,"ts_pct":0.560,"srs":-9.6},{"team":"Utah Jazz","abbreviation":"UTA","w":22,"l":60,"win_pct":0.268,"o_rtg":114.1,"d_rtg":122.3,"n_rtg":-8.2,"pace":102.3,"ts_pct":0.575,"srs":-8.1},{"team":"Brooklyn Nets","abbreviation":"BRK","w":20,"l":62,"win_pct":0.244,"o_rtg":108.7,"d_rtg":119.0,"n_rtg":-10.3,"pace":97.1,"ts_pct":0.559,"srs":-9.7},{"team":"Indiana Pacers","abbreviation":"IND","w":19,"l":63,"win_pct":0.232,"o_rtg":110.9,"d_rtg":118.8,"n_rtg":-7.9,"pace":101.0,"ts_pct":0.568,"srs":-7.6},{"team":"Washington Wizards","abbreviation":"WAS","w":17,"l":65,"win_pct":0.207,"o_rtg":111.0,"d_rtg":122.7,"n_rtg":-11.7,"pace":101.4,"ts_pct":0.566,"srs":-11.6}];
+
+// 数据库缩写 → 文件名映射（部分球队缩写在DB与logo文件名不一致）
+const abbrToFile = {
+  'PHO': 'phx',  // Phoenix Suns
+  'CHO': 'cha',  // Charlotte Hornets
+  'BRK': 'bkn',  // Brooklyn Nets
+  'UTH': 'uta',  // Utah Jazz (legacy)
+};
+function logoFile(abbr) {
+  const a = abbr.toLowerCase();
+  return abbrToFile[abbr] || a;
+}
+
+// ── 计算联盟平均 ──
+const ortgVals = rawData.map(d => d.o_rtg);
+const drtgVals = rawData.map(d => d.d_rtg);
+const avgOrtg = +(ortgVals.reduce((a,b)=>a+b,0) / ortgVals.length).toFixed(1);
+const avgDrtg = +(drtgVals.reduce((a,b)=>a+b,0) / drtgVals.length).toFixed(1);
+
+// ── 气泡大小指标 ──
+let sizeKey = 'n_rtg';
+
+function buildSeries() {
+  return [{
+    type: 'scatter',
+    data: rawData.map(d => {
+      const abbr = logoFile(d.abbreviation);
+      return {
+        value: [d.o_rtg, d.d_rtg, d[sizeKey], d.team, d.abbreviation, d.w, d.l, d.win_pct, d.n_rtg, d.pace, d.ts_pct, d.srs, abbr],
+        symbol: 'image://NBAlogo/' + abbr + '.svg',
+        symbolSize: Math.max(22, 18 + Math.abs(d[sizeKey]) * 2.5),
+      };
+    }),
+    symbolSize: val => val,
+    itemStyle: { borderColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderType: 'solid' },
+    emphasis: {
+      scale: 1.4,
+      itemStyle: { borderColor: '#fff', borderWidth: 2, shadowBlur: 16, shadowColor: 'rgba(255,255,255,0.25)' },
+    },
+  }];
+}
+
+// ── ECharts 配置 ──
+function buildOption() {
+  const sizeLabel = { n_rtg: '净效率', win_pct: '胜率', srs: 'SRS' }[sizeKey];
+  return {
+    backgroundColor: 'transparent',
+    toolbox: {
+      right: 20, top: 16,
+      feature: {
+        saveAsImage: { title: '保存图片', backgroundColor: '#161b22' },
+        restore: { title: '还原' },
+      },
+    },
+    tooltip: {
+      trigger: 'item',
+      backgroundColor: 'rgba(22,27,34,0.96)',
+      borderColor: '#30363d',
+      textStyle: { color: '#c9d1d9', fontSize: 13, fontFamily: '-apple-system,BlinkMacSystemFont,sans-serif' },
+      formatter: p => {
+        if (!p.data) return '';
+        const [o,d,sz,name,abbr,w,l,wp,nrtg,pace,ts,srs,fn] = p.data;
+        const record = `${w}胜-${l}负`;
+        const wpct = (wp*100).toFixed(1) + '%';
+        const diffClass = nrtg>0 ? 'color:#3fb950' : 'color:#f85149';
+        return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <img src="NBAlogo/${fn}.svg" style="width:28px;height:28px;" onerror="this.style.display='none'">
+          <div><b style="font-size:15px;">${name}</b><br><span style="color:#8b949e;font-size:12px;">${record} · 胜率 ${wpct}</span></div>
+        </div>
+        <table style="font-size:12px;line-height:1.7;">
+          <tr><td>进攻效率</td><td style="text-align:right;padding-left:12px;">${o}</td></tr>
+          <tr><td>防守效率</td><td style="text-align:right;padding-left:12px;">${d}</td></tr>
+          <tr><td style="${diffClass}">净效率</td><td style="text-align:right;padding-left:12px;${diffClass}">${nrtg>=0?'+':''}${nrtg}</td></tr>
+          <tr><td>节奏 Pace</td><td style="text-align:right;padding-left:12px;">${pace}</td></tr>
+          <tr><td>真实命中率</td><td style="text-align:right;padding-left:12px;">${(ts*100).toFixed(1)}%</td></tr>
+          <tr><td>SRS</td><td style="text-align:right;padding-left:12px;">${srs>=0?'+':''}${srs}</td></tr>
+        </table>
+        <div style="margin-top:6px;font-size:10px;color:#8b949e;">气泡大小 = ${sizeLabel}</div>`;
+      },
+    },
+    grid: { left: 56, right: 56, top: 64, bottom: 56 },
+    xAxis: {
+      name: '进攻效率 (Offensive Rating)',
+      nameLocation: 'center', nameGap: 36,
+      nameTextStyle: { color: '#8b949e', fontSize: 12 },
+      type: 'value',
+      min: avgOrtg - 8, max: avgOrtg + 8,
+      splitLine: { lineStyle: { color: '#21262d', type: 'dashed' } },
+      axisLine: { lineStyle: { color: '#30363d' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#8b949e', fontSize: 11 },
+    },
+    yAxis: {
+      name: '防守效率 (Defensive Rating)  ← 越低越好',
+      nameLocation: 'center', nameGap: 42,
+      nameTextStyle: { color: '#8b949e', fontSize: 12 },
+      type: 'value',
+      inverse: true,
+      min: avgDrtg - 7, max: avgDrtg + 7,
+      splitLine: { lineStyle: { color: '#21262d', type: 'dashed' } },
+      axisLine: { lineStyle: { color: '#30363d' } },
+      axisTick: { show: false },
+      axisLabel: { color: '#8b949e', fontSize: 11 },
+    },
+    series: buildSeries(),
+    // markLine 象限分割线
+  };
+}
+
+// ── 添加象限线和标注的增强版 ──
+function enhanceOption(opt) {
+  // 联盟平均线
+  opt.series.push({
+    type: 'line',
+    markLine: {
+      silent: true,
+      symbol: 'none',
+      label: { show: false },
+      lineStyle: { color: '#484f58', type: 'dashed', width: 1 },
+      data: [
+        { xAxis: avgOrtg, label: { formatter: `联盟进攻均值 ${avgOrtg}`, position: 'insideEndTop', color: '#8b949e', fontSize: 10 } },
+        { yAxis: avgDrtg, label: { formatter: `联盟防守均值 ${avgDrtg}`, position: 'insideEndTop', color: '#8b949e', fontSize: 10 } },
+      ],
+    },
+  });
+
+  // 象限标注（用 markArea）
+  opt.series.push({
+    type: 'scatter',
+    markArea: {
+      silent: true,
+      label: { show: true, color: '#fff', fontSize: 13, fontWeight: 600, fontFamily: '-apple-system,BlinkMacSystemFont,sans-serif' },
+      data: [
+        // 右上：争冠组
+        [{ xAxis: avgOrtg, yAxis: avgDrtg + 3, itemStyle: { color: 'rgba(35,134,54,0.06)', borderColor: 'rgba(35,134,54,0.15)', borderWidth: 1, borderType: 'dashed' } },
+         { xAxis: avgOrtg + 8, yAxis: avgDrtg - 7, itemStyle: { color: 'rgba(35,134,54,0.04)' } }],
+        // 左上：防守堡垒
+        [{ xAxis: avgOrtg - 8, yAxis: avgDrtg + 3, itemStyle: { color: 'rgba(88,166,255,0.06)', borderColor: 'rgba(88,166,255,0.15)', borderWidth: 1, borderType: 'dashed' } },
+         { xAxis: avgOrtg, yAxis: avgDrtg - 7, itemStyle: { color: 'rgba(88,166,255,0.04)' } }],
+        // 右下：进攻大队
+        [{ xAxis: avgOrtg, yAxis: avgDrtg + 7, itemStyle: { color: 'rgba(240,136,62,0.06)', borderColor: 'rgba(240,136,62,0.15)', borderWidth: 1, borderType: 'dashed' } },
+         { xAxis: avgOrtg + 8, yAxis: avgDrtg, itemStyle: { color: 'rgba(240,136,62,0.04)' } }],
+        // 左下：重建中
+        [{ xAxis: avgOrtg - 8, yAxis: avgDrtg + 7, itemStyle: { color: 'rgba(139,148,158,0.05)', borderColor: 'rgba(139,148,158,0.1)', borderWidth: 1, borderType: 'dashed' } },
+         { xAxis: avgOrtg, yAxis: avgDrtg, itemStyle: { color: 'rgba(139,148,158,0.03)' } }],
+      ],
+    },
+  });
+
+  // 象限标签
+  opt.series.push({
+    type: 'scatter',
+    markPoint: {
+      silent: true,
+      symbol: 'none',
+      label: { fontSize: 12, fontWeight: 600, fontFamily: '-apple-system,BlinkMacSystemFont,sans-serif' },
+      data: [
+        { coord: [avgOrtg + 3.8, avgDrtg - 5.5], name: '争冠组', value: '🏆 争冠组', itemStyle: { color: 'transparent' }, label: { color: '#3fb950', fontSize: 12 } },
+        { coord: [avgOrtg - 3.8, avgDrtg - 5.5], name: '防守堡垒', value: '🛡️ 防守堡垒', itemStyle: { color: 'transparent' }, label: { color: '#58a6ff', fontSize: 12 } },
+        { coord: [avgOrtg + 3.8, avgDrtg + 5], name: '进攻大队', value: '🔥 进攻大队', itemStyle: { color: 'transparent' }, label: { color: '#f0883e', fontSize: 12 } },
+        { coord: [avgOrtg - 3.8, avgDrtg + 5], name: '重建中', value: '🔧 重建中', itemStyle: { color: 'transparent' }, label: { color: '#8b949e', fontSize: 12 } },
+      ],
+    },
+  });
+
+  return opt;
+}
+
+// ── 渲染 ──
+const dom = document.getElementById('chart');
+const chart = echarts.init(dom, null, { renderer: 'canvas' });
+
+let option = buildOption();
+option = enhanceOption(option);
+chart.setOption(option);
+
+window.addEventListener('resize', () => chart.resize());
+
+// ── 气泡大小切换 ──
+document.querySelectorAll('#sizeToggle .toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#sizeToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sizeKey = btn.dataset.size;
+    chart.setOption({ series: buildSeries() });
+  });
+});
+</script>
+</body>
+</html>

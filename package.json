@@ -1,0 +1,25 @@
+{
+  "name": "nba-data-platform-frontend",
+  "version": "1.0.0",
+  "description": "NBA Data Platform - Frontend (Vite + TypeScript)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:watch": "vite build --watch",
+    "preview": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "chart.js": "^4.4.7",
+    "echarts": "^5.5.1"
+  },
+  "devDependencies": {
+    "@types/jquery": "^3.5.32",
+    "@types/node": "^25.9.3",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0"
+  }
+}

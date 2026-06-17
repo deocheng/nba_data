@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Houston Rockets 2025-26 赛季报告</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:#f5f5f5; color:#1a1a2e; line-height:1.6; }
+.header { background: linear-gradient(135deg, #ce1141, #000000); color:#fff; padding:48px 32px 36px; text-align:center; }
+.header h1 { font-size:42px; font-weight:800; letter-spacing:-1px; }
+.header .record { font-size:28px; margin-top:8px; font-weight:300; }
+.header .sub { margin-top:8px; opacity:0.85; font-size:16px; }
+.container { max-width:1100px; margin:0 auto; padding:32px 20px; }
+.section { background:#fff; border-radius:12px; padding:28px; margin-bottom:24px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.section h2 { font-size:22px; margin-bottom:20px; padding-bottom:12px; border-bottom:2px solid #ce1141; color:#ce1141; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:16px; margin-bottom:20px; }
+.kpi { background:#f8fafc; border-radius:10px; padding:20px 16px; text-align:center; border:1px solid #e2e8f0; }
+.kpi .value { font-size:28px; font-weight:700; color:#ce1141; }
+.kpi .label { font-size:13px; color:#64748b; margin-top:4px; }
+.metrics { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+@media (max-width:768px) { .metrics { grid-template-columns: 1fr; } }
+.metric-group h3 { font-size:16px; margin-bottom:12px; }
+.metric-group ul { list-style:none; }
+.metric-group li { padding:8px 12px; margin:4px 0; border-radius:8px; font-size:14px; display:flex; justify-content:space-between; }
+.metric-group li.good { background:#f0fdf4; border-left:3px solid #16a34a; }
+.metric-group li.bad { background:#fef2f2; border-left:3px solid #dc2626; }
+.metric-group .metric-name { font-weight:500; }
+.metric-group .metric-val { font-weight:600; }
+.players-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
+.player-card { background:#f8fafc; border-radius:12px; padding:20px; border:1px solid #e2e8f0; }
+.player-card .pname { font-size:18px; font-weight:700; color:#ce1141; }
+.player-card .pmeta { font-size:13px; color:#64748b; margin-bottom:12px; }
+.player-card .stats-row { display:flex; gap:8px; flex-wrap:wrap; }
+.player-card .stat-chip { background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:4px 10px; font-size:13px; font-weight:500; }
+.player-card .stat-chip strong { color:#ce1141; }
+.player-table { width:100%; border-collapse:collapse; font-size:13px; }
+.player-table th { background:#f1f5f9; padding:10px 8px; text-align:left; font-weight:600; color:#475569; border-bottom:2px solid #e2e8f0; white-space:nowrap; }
+.player-table td { padding:8px; border-bottom:1px solid #e2e8f0; }
+.player-table tr:hover { background:#f8fafc; }
+.summary { font-size:15px; line-height:1.8; }
+.summary .tag { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:600; margin:0 4px; }
+.tag-green { background:#dcfce7; color:#16a34a; }
+.tag-red { background:#fee2e2; color:#dc2626; }
+.tag-blue { background:#dbeafe; color:#2563eb; }
+.footer { text-align:center; padding:24px; color:#94a3b8; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>Houston Rockets</h1>
+  <div class="record">52胜 - 30负 · 胜率 0.634</div>
+  <div class="sub">
+    NO.8 战绩 · 净效率 +5.4 (NO.6) · 
+    顶级争冠球队 · 攻守兼备 · 节奏 NO.29
+  </div>
+</div>
+
+<div class="container">
+<!-- KPI -->
+<div class="section">
+  <h2>📊 关键数据</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="value">118.6</div><div class="label">进攻效率 (NO.8)</div></div>
+    <div class="kpi"><div class="value">113.2</div><div class="label">防守效率 (NO.6)</div></div>
+    <div class="kpi"><div class="value">+5.4</div><div class="label">净效率 (NO.6)</div></div>
+    <div class="kpi"><div class="value">96.1</div><div class="label">节奏 (NO.29)</div></div>
+    <div class="kpi"><div class="value">63.4%</div><div class="label">胜率</div></div>
+    <div class="kpi"><div class="value">+5.2</div><div class="label">场均净胜分</div></div>
+  </div>
+</div>
+
+<!-- Offense -->
+<div class="section">
+  <h2>🏀 进攻分析 — 联盟排名 NO.8</h2>
+  <div class="metrics">
+    <div class="metric-group">
+      <h3>✅ 进攻优势</h3>
+      <ul><li class="good"><span class="metric-name">进攻效率</span><span class="metric-val">118.6 (联盟 115.8, +2.8)</span></li><li class="good"><span class="metric-name">进攻篮板率</span><span class="metric-val">34.8% (联盟 26.0, +8.8)</span></li></ul>
+    </div>
+    <div class="metric-group">
+      <h3>⚠️ 进攻短板</h3>
+      <ul><li class="bad"><span class="metric-name">真实命中率</span><span class="metric-val">57.6% (联盟 58.1, -0.5)</span></li><li class="bad"><span class="metric-name">有效命中率</span><span class="metric-val">54.2% (联盟 54.6, -0.4)</span></li><li class="bad"><span class="metric-name">三分出手占比</span><span class="metric-val">35.0% (联盟 41.5, -6.5)</span></li><li class="bad"><span class="metric-name">失误率</span><span class="metric-val">13.3% (联盟 12.7, +0.6)</span></li><li class="bad"><span class="metric-name">节奏</span><span class="metric-val">96.1 (联盟 99.4, -3.3)</span></li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Defense -->
+<div class="section">
+  <h2>🛡️ 防守分析 — 联盟排名 NO.6</h2>
+  <div class="metrics">
+    <div class="metric-group">
+      <h3>✅ 防守优势</h3>
+      <ul><li class="good"><span class="metric-name">防守效率</span><span class="metric-val">113.2 (联盟 115.7, -2.5)</span></li><li class="good"><span class="metric-name">对手有效命中率</span><span class="metric-val">53.0% (联盟 54.6, -1.6)</span></li><li class="good"><span class="metric-name">防守篮板率</span><span class="metric-val">74.5% (联盟 74.0, +0.5)</span></li></ul>
+    </div>
+    <div class="metric-group">
+      <h3>⚠️ 防守短板</h3>
+      <ul><li class="bad"><span class="metric-name">对手失误率</span><span class="metric-val">12.1% (联盟 12.7, -0.6)</span></li></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Core Players -->
+<div class="section">
+  <h2>⭐ 核心球员</h2>
+  <div class="players-grid">
+    <div class="player-card">
+      <div class="pname">Kevin Durant</div>
+      <div class="pmeta">SF · 37岁 · 78场 · 36.4分钟 · 主力得分手</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>26.0</strong> 分</div>
+        <div class="stat-chip"><strong>5.5</strong> 板</div>
+        <div class="stat-chip"><strong>4.8</strong> 助</div>
+        <div class="stat-chip"><strong>0.8</strong> 断</div>
+        <div class="stat-chip"><strong>0.9</strong> 帽</div>
+        <div class="stat-chip">FG <strong>52.0%</strong></div>
+        <div class="stat-chip">3P <strong>41.3%</strong></div>
+        <div class="stat-chip">TS <strong>64.1%</strong></div>
+        <div class="stat-chip">PER <strong>21.1</strong></div>
+        <div class="stat-chip">BPM <strong>+4.5</strong></div>
+        <div class="stat-chip">VORP <strong>4.7</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 27.1 · WS 10.7 · OBPM +4.4 · DBPM +0.1
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Amen Thompson</div>
+      <div class="pmeta">PG · 23岁 · 79场 · 37.4分钟 · 稳定输出点</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>18.3</strong> 分</div>
+        <div class="stat-chip"><strong>7.8</strong> 板</div>
+        <div class="stat-chip"><strong>5.3</strong> 助</div>
+        <div class="stat-chip"><strong>1.5</strong> 断</div>
+        <div class="stat-chip"><strong>0.6</strong> 帽</div>
+        <div class="stat-chip">FG <strong>53.4%</strong></div>
+        <div class="stat-chip">3P <strong>21.6%</strong></div>
+        <div class="stat-chip">TS <strong>59.4%</strong></div>
+        <div class="stat-chip">PER <strong>18.9</strong></div>
+        <div class="stat-chip">BPM <strong>+2.6</strong></div>
+        <div class="stat-chip">VORP <strong>3.4</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 20.0 · WS 10.3 · OBPM +1.6 · DBPM +1.0
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Alperen Şengün</div>
+      <div class="pmeta">C · 23岁 · 72场 · 33.3分钟 · 主力得分手</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>20.4</strong> 分</div>
+        <div class="stat-chip"><strong>8.9</strong> 板</div>
+        <div class="stat-chip"><strong>6.2</strong> 助</div>
+        <div class="stat-chip"><strong>1.2</strong> 断</div>
+        <div class="stat-chip"><strong>1.1</strong> 帽</div>
+        <div class="stat-chip">FG <strong>51.9%</strong></div>
+        <div class="stat-chip">3P <strong>30.5%</strong></div>
+        <div class="stat-chip">TS <strong>56.9%</strong></div>
+        <div class="stat-chip">PER <strong>21.4</strong></div>
+        <div class="stat-chip">BPM <strong>+4.2</strong></div>
+        <div class="stat-chip">VORP <strong>3.7</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 26.6 · WS 8.0 · OBPM +2.7 · DBPM +1.5
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Reed Sheppard</div>
+      <div class="pmeta">SG · 21岁 · 82场 · 26.2分钟 · 稳定输出点</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>13.5</strong> 分</div>
+        <div class="stat-chip"><strong>2.9</strong> 板</div>
+        <div class="stat-chip"><strong>3.4</strong> 助</div>
+        <div class="stat-chip"><strong>1.5</strong> 断</div>
+        <div class="stat-chip"><strong>0.7</strong> 帽</div>
+        <div class="stat-chip">FG <strong>43.0%</strong></div>
+        <div class="stat-chip">3P <strong>39.4%</strong></div>
+        <div class="stat-chip">TS <strong>56.4%</strong></div>
+        <div class="stat-chip">PER <strong>15.7</strong></div>
+        <div class="stat-chip">BPM <strong>+2.7</strong></div>
+        <div class="stat-chip">VORP <strong>2.5</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 21.7 · WS 5.9 · OBPM +1.2 · DBPM +1.5
+      </div>
+    </div>
+    <div class="player-card">
+      <div class="pname">Jabari Smith Jr.</div>
+      <div class="pmeta">PF · 22岁 · 77场 · 35.1分钟 · 稳定输出点</div>
+      <div class="stats-row">
+        <div class="stat-chip"><strong>15.8</strong> 分</div>
+        <div class="stat-chip"><strong>6.9</strong> 板</div>
+        <div class="stat-chip"><strong>1.9</strong> 助</div>
+        <div class="stat-chip"><strong>0.7</strong> 断</div>
+        <div class="stat-chip"><strong>0.9</strong> 帽</div>
+        <div class="stat-chip">FG <strong>45.0%</strong></div>
+        <div class="stat-chip">3P <strong>36.3%</strong></div>
+        <div class="stat-chip">TS <strong>57.0%</strong></div>
+        <div class="stat-chip">PER <strong>13.5</strong></div>
+        <div class="stat-chip">BPM <strong>-0.7</strong></div>
+        <div class="stat-chip">VORP <strong>0.9</strong></div>
+      </div>
+      <div style="margin-top:8px;font-size:12px;color:#64748b;">
+        USG% 18.2 · WS 6.6 · OBPM -0.5 · DBPM -0.2
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Full Roster -->
+<div class="section">
+  <h2>📋 完整阵容</h2>
+  <table class="player-table">
+    <thead><tr>
+      <th>球员</th><th>位置</th><th>场次</th><th>首发</th><th>分钟</th>
+      <th>得分</th><th>篮板</th><th>助攻</th><th>抢断</th><th>盖帽</th>
+      <th>FG%</th><th>3P%</th><th>FT%</th><th>TS%</th>
+      <th>USG%</th><th>BPM</th><th>VORP</th><th>WS</th>
+    </tr></thead>
+    <tbody><tr>
+      <td><strong>Amen Thompson</strong></td><td>PG</td><td>79</td><td>79</td><td>37.4</td>
+      <td>18.3</td><td>7.8</td><td>5.3</td><td>1.5</td><td>0.6</td>
+      <td>53.4%</td><td>21.6%</td><td>77.9%</td><td>59.4%</td>
+      <td>20.0%</td><td>+2.6</td><td>3.4</td><td>10.3</td>
+    </tr><tr>
+      <td><strong>Kevin Durant</strong></td><td>SF</td><td>78</td><td>78</td><td>36.4</td>
+      <td>26.0</td><td>5.5</td><td>4.8</td><td>0.8</td><td>0.9</td>
+      <td>52.0%</td><td>41.3%</td><td>87.4%</td><td>64.1%</td>
+      <td>27.1%</td><td>+4.5</td><td>4.7</td><td>10.7</td>
+    </tr><tr>
+      <td><strong>Jabari Smith Jr.</strong></td><td>PF</td><td>77</td><td>77</td><td>35.1</td>
+      <td>15.8</td><td>6.9</td><td>1.9</td><td>0.7</td><td>0.9</td>
+      <td>45.0%</td><td>36.3%</td><td>77.5%</td><td>57.0%</td>
+      <td>18.2%</td><td>-0.7</td><td>0.9</td><td>6.6</td>
+    </tr><tr>
+      <td><strong>Alperen Şengün</strong></td><td>C</td><td>72</td><td>72</td><td>33.3</td>
+      <td>20.4</td><td>8.9</td><td>6.2</td><td>1.2</td><td>1.1</td>
+      <td>51.9%</td><td>30.5%</td><td>69.1%</td><td>56.9%</td>
+      <td>26.6%</td><td>+4.2</td><td>3.7</td><td>8.0</td>
+    </tr><tr>
+      <td><strong>Tari Eason</strong></td><td>PF</td><td>60</td><td>34</td><td>25.8</td>
+      <td>10.5</td><td>6.3</td><td>1.5</td><td>1.2</td><td>0.5</td>
+      <td>41.6%</td><td>35.8%</td><td>77.6%</td><td>51.4%</td>
+      <td>18.7%</td><td>-1.6</td><td>0.2</td><td>2.9</td>
+    </tr><tr>
+      <td><strong>Josh Okogie</strong></td><td>SG</td><td>78</td><td>32</td><td>17.4</td>
+      <td>4.5</td><td>2.6</td><td>0.9</td><td>0.8</td><td>0.2</td>
+      <td>42.5%</td><td>38.5%</td><td>59.4%</td><td>54.4%</td>
+      <td>11.3%</td><td>-1.2</td><td>0.3</td><td>2.7</td>
+    </tr><tr>
+      <td><strong>Reed Sheppard</strong></td><td>SG</td><td>82</td><td>21</td><td>26.2</td>
+      <td>13.5</td><td>2.9</td><td>3.4</td><td>1.5</td><td>0.7</td>
+      <td>43.0%</td><td>39.4%</td><td>80.2%</td><td>56.4%</td>
+      <td>21.7%</td><td>+2.7</td><td>2.5</td><td>5.9</td>
+    </tr><tr>
+      <td><strong>Steven Adams</strong></td><td>C</td><td>32</td><td>11</td><td>22.8</td>
+      <td>5.8</td><td>8.6</td><td>1.5</td><td>0.7</td><td>0.6</td>
+      <td>50.4%</td><td>0.0%</td><td>58.0%</td><td>53.5%</td>
+      <td>12.1%</td><td>-0.5</td><td>0.3</td><td>2.1</td>
+    </tr><tr>
+      <td><strong>Clint Capela</strong></td><td>C</td><td>75</td><td>3</td><td>12.3</td>
+      <td>3.8</td><td>4.6</td><td>0.7</td><td>0.5</td><td>0.8</td>
+      <td>52.0%</td><td>50.0%</td><td>57.7%</td><td>54.0%</td>
+      <td>13.7%</td><td>+0.4</td><td>0.6</td><td>3.0</td>
+    </tr><tr>
+      <td><strong>Dorian Finney-Smith</strong></td><td>PF</td><td>37</td><td>1</td><td>16.8</td>
+      <td>3.3</td><td>2.5</td><td>1.0</td><td>0.4</td><td>0.2</td>
+      <td>33.3%</td><td>27.0%</td><td>88.9%</td><td>45.2%</td>
+      <td>10.7%</td><td>-4.3</td><td>-0.4</td><td>0.5</td>
+    </tr><tr>
+      <td><strong>Aaron Holiday</strong></td><td>PG</td><td>57</td><td>1</td><td>13.7</td>
+      <td>5.5</td><td>1.0</td><td>1.1</td><td>0.5</td><td>0.1</td>
+      <td>41.7%</td><td>39.4%</td><td>85.4%</td><td>57.8%</td>
+      <td>16.6%</td><td>-2.4</td><td>-0.1</td><td>1.4</td>
+    </tr><tr>
+      <td><strong>Jae'Sean Tate</strong></td><td>SF</td><td>46</td><td>1</td><td>8.8</td>
+      <td>2.8</td><td>1.6</td><td>0.5</td><td>0.2</td><td>0.1</td>
+      <td>51.4%</td><td>31.3%</td><td>63.6%</td><td>56.7%</td>
+      <td>13.5%</td><td>-3.9</td><td>-0.2</td><td>0.8</td>
+    </tr><tr>
+      <td><strong>JD Davison</strong></td><td>PG</td><td>28</td><td>0</td><td>7.8</td>
+      <td>2.5</td><td>1.2</td><td>1.3</td><td>0.2</td><td>0.2</td>
+      <td>37.5%</td><td>25.0%</td><td>68.4%</td><td>47.7%</td>
+      <td>15.3%</td><td>-1.1</td><td>0.0</td><td>0.5</td>
+    </tr><tr>
+      <td><strong>Isaiah Crawford</strong></td><td>SF</td><td>14</td><td>0</td><td>6.6</td>
+      <td>2.0</td><td>1.1</td><td>0.4</td><td>0.1</td><td>0.2</td>
+      <td>41.7%</td><td>23.1%</td><td>83.3%</td><td>52.6%</td>
+      <td>14.0%</td><td>-3.0</td><td>0.0</td><td>0.1</td>
+    </tr><tr>
+      <td><strong>Jeff Green</strong></td><td>PF</td><td>30</td><td>0</td><td>5.8</td>
+      <td>2.2</td><td>0.8</td><td>0.3</td><td>0.1</td><td>0.1</td>
+      <td>36.8%</td><td>27.3%</td><td>100.0%</td><td>47.7%</td>
+      <td>17.8%</td><td>-5.6</td><td>-0.2</td><td>0.2</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<div class="footer">
+  数据来源: NBA 2025-26 赛季 · Basketball-Reference / NBA API · 
+  生成于 AutoPick NBA Data Platform · 报告含15名球员
+</div>
+</body>
+</html>

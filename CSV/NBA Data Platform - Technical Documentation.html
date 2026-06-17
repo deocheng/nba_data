@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- saved from url=(0179)file:///C:/Users/Administrator/AppData/Roaming/TRAE%20SOLO%20CN/ModularData/ai-agent/work-mode-projects/6a28fea3fc5b69077ff0a777/csv/nba-project-tech-doc/nba-project-tech-doc.html -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NBA Data Platform - Technical Documentation</title>
+<style>
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/Inter-Regular.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'Inter'; src: url('./_shared/fonts/Inter-Bold.ttf') format('truetype'); font-weight: 700; }
+@font-face { font-family: 'JetBrains Mono'; src: url('./_shared/fonts/JetBrainsMono-Regular.ttf') format('truetype'); }
+:root {
+  --bg: #0f1117;
+  --bg2: #1a1d27;
+  --ink: #e4e7ef;
+  --muted: #8b8fa3;
+  --rule: #2d3148;
+  --accent: #f97316;
+  --accent2: #06b6d4;
+  --green: #22c55e;
+  --red: #ef4444;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.7; }
+.container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+h2 { font-size: 1.4rem; font-weight: 700; color: var(--accent); margin: 3rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--rule); }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 0.8rem; color: var(--accent2); }
+h4 { font-size: 0.95rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--ink); }
+p { margin-bottom: 1rem; }
+code { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; background: var(--bg2); padding: 0.15em 0.4em; border-radius: 3px; color: var(--accent); }
+pre { background: var(--bg2); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; overflow-x: auto; margin: 1rem 0 1.5rem; font-size: 0.82rem; line-height: 1.5; }
+pre code { background: none; padding: 0; color: var(--ink); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--ink); font-weight: 700; }
+mark.key { background: none; color: var(--accent); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; overflow-y: auto; max-height: 600px; border: 1px solid var(--rule); border-radius: 6px; }
+.table-wrap table { margin: 0; }
+th { background: var(--bg2); color: var(--accent); font-weight: 600; text-align: left; padding: 0.6rem 0.8rem; border-bottom: 2px solid var(--rule); position: sticky; top: 0; z-index: 1; }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+tr:hover td { background: rgba(249,115,22,0.04); }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; }
+.badge { display: inline-block; padding: 0.15em 0.5em; border-radius: 3px; font-size: 0.75rem; font-weight: 600; }
+.badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge-orange { background: rgba(249,115,22,0.15); color: var(--accent); }
+.badge-cyan { background: rgba(6,182,212,0.15); color: var(--accent2); }
+.badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.stat-card { background: var(--bg2); border: 1px solid var(--rule); border-radius: 8px; padding: 1.2rem; }
+.stat-card .num { font-size: 1.8rem; font-weight: 700; color: var(--accent); }
+.stat-card .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+.diagram { margin: 2rem 0; text-align: center; }
+.diagram figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+.chart-figure { margin: 2rem 0; }
+.chart-figure figcaption { font-size: 0.9rem; font-weight: 600; color: var(--ink); margin-bottom: 0.75rem; }
+.section-intro { color: var(--muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+.callout { border-left: 4px solid var(--accent); padding: 1rem 1.2rem; background: var(--bg2); border-radius: 0 6px 6px 0; margin: 1.5rem 0; font-size: 0.9rem; }
+.callout-warn { border-left-color: var(--red); }
+.callout-info { border-left-color: var(--accent2); }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 1.5rem 0; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.tag { background: var(--bg2); border: 1px solid var(--rule); padding: 0.2em 0.6em; border-radius: 4px; font-size: 0.78rem; color: var(--muted); }
+footer { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
+footer p { color: var(--muted); font-size: 0.8rem; }
+@media (max-width: 768px) {
+  .two-col { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .container { padding: 1rem; }
+  h1 { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>NBA Data Platform</h1>
+<p style="color:var(--muted); margin-bottom: 2rem;">Technical Documentation — Crawler, Database, Visualization</p>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="num">26</div><div class="label">Core Tables</div></div>
+  <div class="stat-card"><div class="num">33.9M</div><div class="label">Total Records</div></div>
+  <div class="stat-card"><div class="num">80</div><div class="label">Season Coverage (1947-2026)</div></div>
+  <div class="stat-card"><div class="num">18.3M</div><div class="label">PBP Records</div></div>
+  <div class="stat-card"><div class="num">3</div><div class="label">Data Sources</div></div>
+  <div class="stat-card"><div class="num">69</div><div class="label">Chart Types Planned</div></div>
+</div>
+
+<h2>Project Overview</h2>
+<p class="section-intro">NBA Data Platform is a comprehensive basketball data system that covers data acquisition, storage, processing, and visualization. It integrates data from multiple sources into a unified PostgreSQL database, supports automated daily crawling, and provides season-based CSV export with GitHub backup.</p>
+
+<div class="two-col">
+<div>
+<h3>Data Sources</h3>
+<table>
+<tbody><tr><th>Source</th><th>Format</th><th>Coverage</th></tr>
+<tr><td><strong>NBA API</strong></td><td>JSON (nba_api library)</td><td>1946-2023</td></tr>
+<tr><td><strong>Basketball-Reference</strong></td><td>HTML (Playwright scraper)</td><td>1947-2026</td></tr>
+<tr><td><strong>Kaggle / BBR CSV</strong></td><td>CSV</td><td>1947-2026</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>Architecture</h3>
+<pre><code>C:\autopick\AutoPick\nba_data\
++-- CSV/                  # Raw data storage
+|   +-- 2026_season/     # Per-season PBP &amp; boxscores
+|   +-- export/          # Season-based CSV export (80 dirs)
+|   +-- 1947/            # Historical BBR/Kaggle data
++-- crawler/              # Crawler modules
+|   +-- nba_api_client.py
+|   +-- bbref_scraper.py
++-- data_importer/         # Import &amp; storage
+|   +-- pbp_storage.py
+|   +-- database.py
++-- api/                  # REST API layer
++-- etl/                  # ETL pipeline</code></pre>
+</div>
+</div>
+
+<h2>Database Schema</h2>
+<p class="section-intro">PostgreSQL on port 5433, database <code>nba</code>. 26 core tables organized into 5 domains. Total ~33.9 million records.</p>
+
+<h3>Table Inventory</h3>
+<div class="table-wrap">
+<table>
+<tbody><tr><th>Domain</th><th>Table</th><th>Records</th><th>Key Columns</th></tr>
+<tr><td rowspan="6"><strong>Games</strong></td><td>games</td><td>71,176</td><td>game_id, season, team, pts, opp_pts</td></tr>
+<tr><td>game_metadata</td><td>1,060</td><td>game_id, date, home_team, away_team, overtime</td></tr>
+<tr><td>game_id_mapping</td><td>1,240</td><td>id, game_id, old_game_id</td></tr>
+<tr><td>pbp_g5_raw</td><td>521</td><td>event_id, game_id, period, description</td></tr>
+<tr><td>g5_boxscore</td><td>14</td><td>game_id, team, player, pts, plus_minus</td></tr>
+<tr><td>player_game_details</td><td>668,339</td><td>game_id, team, player, pts, game_score</td></tr>
+<tr><td rowspan="2"><strong>PBP</strong></td><td>play_by_play</td><td>18,296,191</td><td>gameid, eventnum, period, clock, team, description</td></tr>
+<tr><td>play_by_play_api</td><td>14,592,899</td><td>game_id, event_num, period, wc_time, description</td></tr>
+<tr><td rowspan="7"><strong>Player</strong></td><td>player_per_game</td><td>33,339</td><td>season, player, team_id, pts, trb, ast</td></tr>
+<tr><td>player_advanced</td><td>33,339</td><td>season, player, per, ts_percent, ws, bpm</td></tr>
+<tr><td>player_totals</td><td>33,339</td><td>season, player, fg, fga, x3p, reb, ast</td></tr>
+<tr><td>player_per_100_poss</td><td>27,692</td><td>season, player, fg, trb, ast, pts</td></tr>
+<tr><td>player_per_36_minutes</td><td>32,256</td><td>season, player, fg, trb, ast, pts</td></tr>
+<tr><td>player_shooting</td><td>18,254</td><td>season, player, fg_percent, avg_dist_fga</td></tr>
+<tr><td>player_play_by_play</td><td>18,254</td><td>season, player, points, assists, plus_minus</td></tr>
+<tr><td rowspan="4"><strong>Team</strong></td><td>team_stats_per_game</td><td>1,818</td><td>season, team, mp_per_game, pts, trb, ast + opp_*</td></tr>
+<tr><td>team_totals</td><td>1,818</td><td>season, team, fg, fga, x3p, reb, ast + opp_*</td></tr>
+<tr><td>team_summaries</td><td>1,818</td><td>season, team, w, l, pace, o_rtg, d_rtg, srs</td></tr>
+<tr><td>team_stats_per_100_poss</td><td>1,818</td><td>season, team, off_rtg, def_rtg + opp_*</td></tr>
+<tr><td rowspan="5"><strong>Reference</strong></td><td>team_mapping</td><td>36</td><td>team_code, current_code, team_name, is_active</td></tr>
+<tr><td>league_averages</td><td>178</td><td>season, fg, fga, x3p, trb, ast, pts</td></tr>
+<tr><td>draft_pick_history</td><td>8,383</td><td>season, round, pick, team, player, college</td></tr>
+<tr><td>all_star_selections</td><td>2,058</td><td>season, player, selection_type</td></tr>
+<tr><td>end_of_season_teams</td><td>6,706</td><td>season, team, w, l, srs, o_rtg, d_rtg</td></tr>
+</tbody></table>
+</div>
+
+<h3>Game ID Formats</h3>
+<div class="callout callout-info">
+Three distinct game ID formats coexist in the database. Understanding these is critical for any query or import operation.
+</div>
+<table>
+<tbody><tr><th>Format</th><th>Pattern</th><th>Example</th><th>Usage</th></tr>
+<tr><td><strong>Regular Season</strong></td><td><code>2YYxxxxxx</code></td><td><code>22500001</code></td><td>8-digit, prefix 2 + 2-digit season + game number</td></tr>
+<tr><td><strong>Playoff</strong></td><td><code>4YYxxxxx</code></td><td><code>42500101</code></td><td>8-digit, prefix 4 + series_id(3) + game_num(2)</td></tr>
+<tr><td><strong>BR Format</strong></td><td><code>YYYYMMDD0TEAM</code></td><td><code>202604010CHI</code></td><td>BR boxscore URL suffix (used during crawl, converted to 8-digit)</td></tr>
+</tbody></table>
+
+<h3>Playoff Series ID Convention</h3>
+<p>Playoff game IDs follow <code>4YY{series_id:03d}{game_num:02d}</code>. Series IDs are assigned sequentially by date within each round:</p>
+<pre><code>42500101-42500107  Round 1, Series 1 (7 games max)
+42500201-42500206  Round 1, Series 2
+...
+42500901-42500904  Round 2, Series 1
+...
+42501501-42501505  NBA Finals</code></pre>
+<p>2025-26 season has 15 series (8 R1 + 4 R2 + 2 Conf + 1 Finals), 85 total playoff games.</p>
+
+<h2>Crawler System</h2>
+<p class="section-intro">Three crawler modules handle different data sources. All crawlers implement retry with exponential backoff.</p>
+
+<h3>NBA API Client</h3>
+<table>
+<tbody><tr><th>File</th><td><code>crawler/nba_api_client.py</code></td></tr>
+<tr><th>Library</th><td><code>nba_api.stats.endpoints</code></td></tr>
+<tr><th>Endpoints</th><td><code>leaguedashteamstats</code>, <code>leaguedashplayerstats</code>, <code>playergamelog</code>, <code>teamgamelog</code>, <code>boxscoretraditionalv2</code>, <code>playbyplayv3</code>, <code>scoreboardv2</code>, <code>leaguestandingsv3</code></td></tr>
+<tr><th>Retry</th><td>Exponential backoff, max 3 retries, base delay 2s</td></tr>
+</tbody></table>
+
+<h3>BR Scraper (Playwright)</h3>
+<table>
+<tbody><tr><th>File</th><td><code>scrape_single_game.py</code></td></tr>
+<tr><th>Engine</th><td>Playwright headless Chromium</td></tr>
+<tr><th>Input</th><td>BR boxscore URL (e.g., <code>https://www.basketball-reference.com/boxscores/202604010CHI.html</code>)</td></tr>
+<tr><th>Output</th><td>PBP JSON saved to <code>CSV/{season}_season/pbp/</code></td></tr>
+<tr><th>Anti-block</th><td>Custom User-Agent, rate limit 1 req/s</td></tr>
+</tbody></table>
+
+<h3>PBP Data Storage</h3>
+<table>
+<tbody><tr><th>File</th><td><code>data_importer/pbp_storage.py</code></td></tr>
+<tr><th>Class</th><td><code>PBPDataStorage</code></td></tr>
+<tr><th>Directory</th><td><code>CSV/{season_end}_season/pbp/</code> (JSON files)</td></tr>
+<tr><th>DB Column</th><td><code>gameid</code> (not <code>game_id</code>)</td></tr>
+<tr><th>Format</th><td>BR HTML table cells array: <code>[{"cells": ["Time", "Away", "", "Score", "", "Home"]}, ...]</code></td></tr>
+</tbody></table>
+
+<div class="callout callout-warn">
+<strong>Pitfall:</strong> The BR PBP JSON format uses a <code>cells</code> array (not key-value pairs). Column mapping: col[0]=time, col[1]=away_action, col[3]=score (e.g. "95-105"), col[5]=home_action. The <code>current_team</code> field in DB is varchar(10), requiring truncation for long names like "Golden State" to "Golden Sta".
+</div>
+
+<h2>Data Processing Pipeline</h2>
+
+<h3>Table Unification History</h3>
+<p>The database was consolidated from 33 tables down to 26 through several rounds of unification:</p>
+<pre><code>games_api + games_bbr + game_metadata  --&gt;  games (unified)
+player_per_game + player_per_game_bbr --&gt;  player_per_game
+team_stats_per_game (merged opp_*)   --&gt;  team_stats_per_game + opp_ columns
+opponent_stats_per_game (deleted)    --&gt;  merged into team tables
+League Average rows (extracted)      --&gt;  league_averages (separate table)
+game_supplement (redundant)         --&gt;  deleted
+team_mapping + team_id_mapping + team_abbrev --&gt;  team_mapping</code></pre>
+
+<h3>Key Data Rules</h3>
+<table>
+<tbody><tr><th>Rule</th><th>Detail</th></tr>
+<tr><td><strong>Season Calculation</strong></td><td>From <code>game_date</code>: if month &gt;= 10, season_end = year + 1</td></tr>
+<tr><td><strong>Nets History</strong></td><td>NJN (New Jersey, 1978-2012), BRK (Brooklyn, 2013-present). Never mix.</td></tr>
+<tr><td><strong>League Average</strong></td><td>Stored in separate <code>league_averages</code> table, excluded from team counts (exactly 30 teams per season).</td></tr>
+<tr><td><strong>PBP Dedup</strong></td><td>BR format (YYYYMMDD0TEAM) duplicates 8-digit format data. BR format records are deleted after conversion.</td></tr>
+<tr><td><strong>Playoff Attribution</strong></td><td>Game IDs with prefix 4 belong to the season indicated by the 2-digit year (e.g., 424 = 2023-24 season playoffs).</td></tr>
+</tbody></table>
+
+<h2>Export &amp; Backup</h2>
+
+<h3>Season-based CSV Export</h3>
+<p>Using PostgreSQL <code>COPY</code> command for high-speed export. Each season gets its own directory under <code>CSV/export/season_YYYY/</code>.</p>
+<pre><code>CSV/export/
++-- season_1947/    # 11 files (games, player_per_game, team_stats_per_game, ...)
++-- season_1948/
++-- ...
++-- season_2026/    # 12 files including play_by_play
+Total: 80 season directories, ~1520 CSV files, compressed to ~468MB (7z)</code></pre>
+
+<h3>GitHub Release Backup</h3>
+<table>
+<tbody><tr><th>Tag Pattern</th><td><code>db_export_YYYYMMDD</code></td></tr>
+<tr><th>Format</th><td>7z (LZMA2, compression level 5)</td></tr>
+<tr><th>Repository</th><td><code>deocheng/nba_data</code></td></tr>
+<tr><th>Latest</th><td><code>db_export_20260615</code></td></tr>
+</tbody></table>
+
+<h2>Automated Tasks</h2>
+<p class="section-intro">A daily scheduled task runs at 10:00 AM (Asia/Shanghai) to maintain data freshness.</p>
+
+<table>
+<tbody><tr><th>Name</th><td>Daily BR Data Crawl &amp; Maintenance</td></tr>
+<tr><th>Schedule</th><td><code>0 10 * * *</code> (daily at 10:00)</td></tr>
+<tr><th>Priority 1</th><td>Fill missing <code>game_date</code> for 2026 season (808 games missing dates)</td></tr>
+<tr><th>Priority 2</th><td>Check for new season data (2026-27)</td></tr>
+<tr><th>Priority 3</th><td>Backfill historical PBP data (pre-1997)</td></tr>
+<tr><th>Validation</th><td>Dedup check, team name validation (NJN/BRK), data integrity</td></tr>
+<tr><th>Backup</th><td>Export + compress + upload to GitHub on data changes</td></tr>
+<tr><th>Rate Limit</th><td>1 request/second to BR website</td></tr>
+<tr><th>Log</th><td><code>C:\autopick\AutoPick\nba_data\logs\crawl_YYYYMMDD.log</code></td></tr>
+</tbody></table>
+
+<h2>Visualization Plan</h2>
+<p class="section-intro">69 chart types organized into 9 categories, with NBA-specific recommendations and implementation tracking.</p>
+
+<h3>Chart Categories</h3>
+<div class="two-col">
+<div>
+<table>
+<tbody><tr><th>Category</th><th>Count</th><th>Priority</th></tr>
+<tr><td>Basic Statistical</td><td>22</td><td>High</td></tr>
+<tr><td>Time Series</td><td>7</td><td>Medium</td></tr>
+<tr><td>Relationship &amp; Flow</td><td>8</td><td>Medium</td></tr>
+<tr><td>Geospatial</td><td>7</td><td>Low</td></tr>
+<tr><td>Multidimensional</td><td>9</td><td>High</td></tr>
+<tr><td>Comparison</td><td>4</td><td>High</td></tr>
+<tr><td>Text &amp; Symbol</td><td>4</td><td>Medium</td></tr>
+<tr><td>Special Purpose</td><td>4</td><td>Low</td></tr>
+<tr><td>Advanced Interactive</td><td>4</td><td>High</td></tr>
+</tbody></table>
+</div>
+<div>
+<h4>NBA Priority Charts</h4>
+<ul>
+<li><strong>Player Analysis:</strong> Radar, Scatter, Bubble, Box Plot, Heatmap</li>
+<li><strong>Team Analysis:</strong> Stacked Bar, Area, Sankey, Network</li>
+<li><strong>Game Analysis:</strong> Line, Step, Gantt, Small Multiples</li>
+<li><strong>Season Analysis:</strong> Calendar, Slope, Bump, Bar Chart Race</li>
+<li><strong>Advanced:</strong> Circular Dot Plot, Interactive Detail Panel, Radial Progress Ring</li>
+</ul>
+</div>
+</div>
+
+<h3>Recommended Tech Stack</h3>
+<table>
+<tbody><tr><th>Scenario</th><th>Library</th><th>Rationale</th></tr>
+<tr><td>Fast Development</td><td><strong>ECharts</strong></td><td>Full-featured, Chinese docs, 65+ chart types</td></tr>
+<tr><td>Custom Visualization</td><td><strong>D3.js</strong></td><td>Maximum flexibility, any chart shape</td></tr>
+<tr><td>Simple Charts</td><td><strong>Chart.js</strong></td><td>Lightweight, easy to learn</td></tr>
+<tr><td>3D Visualization</td><td><strong>ECharts GL / Three.js</strong></td><td>3D scene support</td></tr>
+<tr><td>Geographic Data</td><td><strong>Mapbox / Leaflet</strong></td><td>Professional map rendering</td></tr>
+<tr><td>Interactive Dashboard</td><td><strong>Dash / Streamlit</strong></td><td>Python ecosystem, rapid prototyping</td></tr>
+</tbody></table>
+
+<h2>Connection Reference</h2>
+<div class="callout">
+<strong>Database:</strong> PostgreSQL<br>
+Host: <code>localhost</code> | Port: <code>5433</code> | Database: <code>nba</code><br>
+User: <code>postgres</code> | Password: <code>postgres</code><br><br>
+<strong>Key Paths:</strong><br>
+Project root: <code>C:\autopick\AutoPick\nba_data\</code><br>
+BR Scraper: <code>scrape_single_game.py</code><br>
+PBP Storage: <code>data_importer\pbp_storage.py</code><br>
+NBA API: <code>crawler\nba_api_client.py</code><br>
+Export dir: <code>CSV\export\</code><br>
+GitHub repo: <code>deocheng/nba_data</code>
+</div>
+
+</div>
+
+<footer>
+<p>NBA Data Platform Technical Documentation — Generated 2026-06-15</p>
+</footer>
+
+
+
+</body></html>

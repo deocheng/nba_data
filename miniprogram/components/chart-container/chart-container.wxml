@@ -1,0 +1,11 @@
+<!-- components/chart-container/chart-container.wxml -->
+<view class="chart-container" style="height:{{height}};">
+  <canvas type="2d"
+          id="{{chartId}}"
+          class="chart-canvas"
+          disable-scroll="true"
+          bindtouchstart="onTouchStart"
+          bindtouchmove="onTouchMove"
+          bindtouchend="onTouchEnd">
+  </canvas>
+</view>
